@@ -1,0 +1,557 @@
+{
+  "1b5aJt0Be88": {
+    "free_flights": [
+      {
+        "frame": 1774,
+        "video_s": 70.96,
+        "repeated_states": 1,
+        "video_clock": {
+          "damping": 1.8699570263169951,
+          "rmse_px": 2.6639220249964626,
+          "rmse_at_1_33_px": 3.737989010500797
+        },
+        "collapsed_duplicates": {
+          "damping": 1.8651850786414146,
+          "rmse_px": 2.600232199787371,
+          "rmse_at_1_33_px": 3.650354778991277
+        }
+      },
+      {
+        "frame": 1943,
+        "video_s": 77.72,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.658444513131282,
+          "rmse_px": 2.4321484935471256,
+          "rmse_at_1_33_px": 3.267424645134921
+        },
+        "collapsed_duplicates": {
+          "damping": 1.658444513131282,
+          "rmse_px": 2.4321484935471256,
+          "rmse_at_1_33_px": 3.267424645134921
+        }
+      },
+      {
+        "frame": 2428,
+        "video_s": 97.12,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.205423983163322,
+          "rmse_px": 0.988738301335726,
+          "rmse_at_1_33_px": 1.0416845700006832
+        },
+        "collapsed_duplicates": {
+          "damping": 1.205423983163322,
+          "rmse_px": 0.988738301335726,
+          "rmse_at_1_33_px": 1.0416845700006832
+        }
+      },
+      {
+        "frame": 2809,
+        "video_s": 112.36,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.5193939659773985,
+          "rmse_px": 2.219666848886146,
+          "rmse_at_1_33_px": 2.345690328206205
+        },
+        "collapsed_duplicates": {
+          "damping": 1.5193939659773985,
+          "rmse_px": 2.219666848886146,
+          "rmse_at_1_33_px": 2.345690328206205
+        }
+      },
+      {
+        "frame": 4130,
+        "video_s": 165.2,
+        "repeated_states": 2,
+        "video_clock": {
+          "damping": 1.345860328026086,
+          "rmse_px": 2.0211348794524095,
+          "rmse_at_1_33_px": 2.021571218716774
+        },
+        "collapsed_duplicates": {
+          "damping": 1.353737533350135,
+          "rmse_px": 1.5771406775517935,
+          "rmse_at_1_33_px": 1.5785208531099326
+        }
+      }
+    ],
+    "side_bounces": [
+      {
+        "frame": 1701,
+        "video_s": 68.04,
+        "transition_step_px": 3.946280342485467,
+        "video_clock": {
+          "impulse_field_s": 0.2231471847723882,
+          "position_gap_px": 0.5610549586918969,
+          "max_side_rmse_px": 3.181635323154869,
+          "phase_ms": -27.050286627127498,
+          "restitution": 0.8277513443390507,
+          "distance_from_line_px": 33.39763695869681
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.2231471847723882,
+          "position_gap_px": 0.5610549586918969,
+          "max_side_rmse_px": 3.181635323154869,
+          "phase_ms": -27.050286627127498,
+          "restitution": 0.8277513443390507,
+          "distance_from_line_px": 33.39763695869681
+        }
+      },
+      {
+        "frame": 3240,
+        "video_s": 129.6,
+        "transition_step_px": 0.8429684797560228,
+        "video_clock": {
+          "impulse_field_s": 0.1294223952628198,
+          "position_gap_px": 0.12471371139672396,
+          "max_side_rmse_px": 2.8527057019265425,
+          "phase_ms": -9.336419279856143,
+          "restitution": 0.6040917631498993,
+          "distance_from_line_px": 26.132500569271826
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.13669090706050038,
+          "position_gap_px": 0.1419133449939667,
+          "max_side_rmse_px": 1.961096468565189,
+          "phase_ms": -16.937158901333984,
+          "restitution": 0.5628779573164158,
+          "distance_from_line_px": 25.507178928782423
+        }
+      },
+      {
+        "frame": 4183,
+        "video_s": 167.32,
+        "transition_step_px": 8.710075529456116,
+        "video_clock": {
+          "impulse_field_s": 0.4916121599010642,
+          "position_gap_px": 0.1421532445494415,
+          "max_side_rmse_px": 6.087785695113295,
+          "phase_ms": -31.870003466214193,
+          "restitution": 1.0890895322381846,
+          "distance_from_line_px": 23.94416082163292
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.5029689467533468,
+          "position_gap_px": 0.18231779137483595,
+          "max_side_rmse_px": 6.087785695113295,
+          "phase_ms": -29.49669567225475,
+          "restitution": 1.1441010651164059,
+          "distance_from_line_px": 23.013235157269037
+        }
+      }
+    ],
+    "foreign_impulses": [],
+    "local_impulses": [
+      {
+        "frame": 1534,
+        "on": 1528,
+        "off": 1532,
+        "note": "The player is alone near the ball as it is launched. The next defending contact limits the outgoing fit.",
+        "video_s": 61.36,
+        "transition_step_px": 22.47881418764203,
+        "video_clock": {
+          "impulse_field_s": 0.3309651920101882,
+          "position_gap_px": 10.746321660933619,
+          "max_side_rmse_px": 4.463203088612424,
+          "phase_ms": -38.212564269742856
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.3289914885337333,
+          "position_gap_px": 10.8567034418804,
+          "max_side_rmse_px": 4.463203088612424,
+          "phase_ms": -37.9974618960833
+        },
+        "elapsed_from_visible_run_onset_ms": 240.0,
+        "visible_run_ms": 160.0,
+        "onset_observed": false,
+        "previous_frame_distance_px": 49.585436108024275
+      },
+      {
+        "frame": 1629,
+        "on": 1627,
+        "off": 1629,
+        "note": "The ball travels up from the local player towards the opponent.",
+        "video_s": 65.16,
+        "transition_step_px": 21.10040975149545,
+        "video_clock": {
+          "impulse_field_s": 0.32731852930914385,
+          "position_gap_px": 3.2199115705449053,
+          "max_side_rmse_px": 3.6251007901420844,
+          "phase_ms": -39.99999999999204
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.332049578032984,
+          "position_gap_px": 0.3962727524301565,
+          "max_side_rmse_px": 3.6251007901420844,
+          "phase_ms": -46.28107543961746
+        },
+        "elapsed_from_visible_run_onset_ms": 80.0,
+        "visible_run_ms": 80.0,
+        "onset_observed": true,
+        "previous_frame_distance_px": 57.957159795788755
+      },
+      {
+        "frame": 2313,
+        "on": 2312,
+        "off": 2314,
+        "note": "The first clearly accelerating step occurs while the local outline is still visible.",
+        "video_s": 92.52,
+        "transition_step_px": 12.74054103793301,
+        "video_clock": {
+          "impulse_field_s": 0.43654705830938445,
+          "position_gap_px": 0.23649990459790443,
+          "max_side_rmse_px": 5.500929729687722,
+          "phase_ms": -15.347356694469553
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.43654705830938445,
+          "position_gap_px": 0.23649990459790443,
+          "max_side_rmse_px": 5.500929729687722,
+          "phase_ms": -15.347356694469553
+        },
+        "elapsed_from_visible_run_onset_ms": 40.0,
+        "visible_run_ms": 80.0,
+        "onset_observed": true,
+        "previous_frame_distance_px": 49.944444943825765
+      },
+      {
+        "frame": 3750,
+        "on": 3724,
+        "off": 3748,
+        "note": "The outline reappears near the impulse. Approach follows a glowing ball from a side bounce, so this is not a clean charge comparison.",
+        "video_s": 150.0,
+        "transition_step_px": 13.062971476577806,
+        "video_clock": {
+          "impulse_field_s": 0.3822648303149874,
+          "position_gap_px": 3.207857107225451,
+          "max_side_rmse_px": 4.361206981459428,
+          "phase_ms": -11.493726364959302
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.3712976158360789,
+          "position_gap_px": 3.5591541614684217,
+          "max_side_rmse_px": 4.361206981459428,
+          "phase_ms": -9.058050190604382
+        },
+        "elapsed_from_visible_run_onset_ms": 1040.0,
+        "visible_run_ms": 960.0,
+        "onset_observed": true,
+        "previous_frame_distance_px": 52.0571616149696
+      }
+    ],
+    "holds_without_plain_kick": [
+      {
+        "on": 2624,
+        "off": 2648,
+        "note": "Long uninterrupted outline and a smooth inbound ball before a contested contact.",
+        "duration_ms": 960.0,
+        "min_distance_while_on_px": 70.37676692991539,
+        "last_on_distance_px": 70.37676692991539,
+        "first_off_distance_px": 66.84198993361447,
+        "steps_around_off_px": [
+          4.355623138582603,
+          2.049784336610298,
+          3.309176378346086
+        ]
+      },
+      {
+        "on": 1623,
+        "off": 1625,
+        "note": "The ball continues approaching. The outline returns and a launch follows at frame 1629.",
+        "duration_ms": 80.0,
+        "min_distance_while_on_px": 77.48742665272195,
+        "last_on_distance_px": 77.48746641642803,
+        "first_off_distance_px": 63.55321764226121,
+        "steps_around_off_px": [
+          0.01434475543974586,
+          5.611837158845325,
+          3.479343064558708
+        ]
+      }
+    ]
+  },
+  "gWQGfvGPWBA": {
+    "free_flights": [
+      {
+        "frame": 1396,
+        "video_s": 55.84,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.373990946207379,
+          "rmse_px": 2.661912200893,
+          "rmse_at_1_33_px": 2.6713954751791618
+        },
+        "collapsed_duplicates": {
+          "damping": 1.373990946207379,
+          "rmse_px": 2.661912200893,
+          "rmse_at_1_33_px": 2.6713954751791618
+        }
+      },
+      {
+        "frame": 1471,
+        "video_s": 58.84,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.3535875925181884,
+          "rmse_px": 1.2775621692800527,
+          "rmse_at_1_33_px": 1.284378194781962
+        },
+        "collapsed_duplicates": {
+          "damping": 1.3535875925181884,
+          "rmse_px": 1.2775621692800527,
+          "rmse_at_1_33_px": 1.284378194781962
+        }
+      },
+      {
+        "frame": 1678,
+        "video_s": 67.12,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.1404735050345594,
+          "rmse_px": 1.726725901632551,
+          "rmse_at_1_33_px": 1.9153938410312186
+        },
+        "collapsed_duplicates": {
+          "damping": 1.1404735050345594,
+          "rmse_px": 1.726725901632551,
+          "rmse_at_1_33_px": 1.9153938410312186
+        }
+      },
+      {
+        "frame": 1892,
+        "video_s": 75.68,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.345790310433698,
+          "rmse_px": 1.901413471904495,
+          "rmse_at_1_33_px": 1.9036049901804253
+        },
+        "collapsed_duplicates": {
+          "damping": 1.345790310433698,
+          "rmse_px": 1.901413471904495,
+          "rmse_at_1_33_px": 1.9036049901804253
+        }
+      },
+      {
+        "frame": 3254,
+        "video_s": 130.16,
+        "repeated_states": 0,
+        "video_clock": {
+          "damping": 1.114165176766709,
+          "rmse_px": 2.003771917090856,
+          "rmse_at_1_33_px": 2.2783877562218144
+        },
+        "collapsed_duplicates": {
+          "damping": 1.114165176766709,
+          "rmse_px": 2.003771917090856,
+          "rmse_at_1_33_px": 2.2783877562218144
+        }
+      }
+    ],
+    "side_bounces": [
+      {
+        "frame": 3340,
+        "video_s": 133.6,
+        "transition_step_px": 12.323129510085849,
+        "video_clock": {
+          "impulse_field_s": 0.2923970730600569,
+          "position_gap_px": 0.3845897025966438,
+          "max_side_rmse_px": 2.5899119914430755,
+          "phase_ms": -4.813001253155861,
+          "restitution": 0.6923677099488837,
+          "distance_from_line_px": 24.767208546537063
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.2923970730600569,
+          "position_gap_px": 0.3845897025966438,
+          "max_side_rmse_px": 2.5899119914430755,
+          "phase_ms": -4.813001253155861,
+          "restitution": 0.6923677099488837,
+          "distance_from_line_px": 24.767208546537063
+        }
+      },
+      {
+        "frame": 3399,
+        "video_s": 135.96,
+        "transition_step_px": 16.696503303435893,
+        "video_clock": {
+          "impulse_field_s": 0.16903405455241335,
+          "position_gap_px": 2.3522186079171186,
+          "max_side_rmse_px": 1.5070951890914526,
+          "phase_ms": -28.35781251971022,
+          "restitution": 0.603160210927954,
+          "distance_from_line_px": 23.253772197463547
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.16903405455241335,
+          "position_gap_px": 2.3522186079171186,
+          "max_side_rmse_px": 1.5070951890914526,
+          "phase_ms": -28.35781251971022,
+          "restitution": 0.603160210927954,
+          "distance_from_line_px": 23.253772197463547
+        }
+      },
+      {
+        "frame": 3475,
+        "video_s": 139.0,
+        "transition_step_px": 15.354559225599683,
+        "video_clock": {
+          "impulse_field_s": 0.2811171051725132,
+          "position_gap_px": 2.1579704982621886,
+          "max_side_rmse_px": 5.0947441284089034,
+          "phase_ms": -35.69127330412502,
+          "restitution": 0.8322719243954312,
+          "distance_from_line_px": 25.720918961764824
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.2811171051725132,
+          "position_gap_px": 2.1579704982621886,
+          "max_side_rmse_px": 5.0947441284089034,
+          "phase_ms": -35.69127330412502,
+          "restitution": 0.8322719243954312,
+          "distance_from_line_px": 25.720918961764824
+        }
+      }
+    ],
+    "foreign_impulses": [
+      {
+        "frame": 1503,
+        "video_s": 60.12,
+        "transition_step_px": 18.938211109362054,
+        "video_clock": {
+          "impulse_field_s": 0.37216178731224475,
+          "position_gap_px": 2.2844862270585757,
+          "max_side_rmse_px": 2.4307582719943697,
+          "phase_ms": -30.329062236971932
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.36724380863036943,
+          "position_gap_px": 1.512519655070285,
+          "max_side_rmse_px": 1.8908178906658715,
+          "phase_ms": -28.4285866158342
+        }
+      },
+      {
+        "frame": 1692,
+        "video_s": 67.68,
+        "transition_step_px": 8.15128454524048,
+        "video_clock": {
+          "impulse_field_s": 0.33239467372732695,
+          "position_gap_px": 0.5976441442393112,
+          "max_side_rmse_px": 0.6516274580331526,
+          "phase_ms": -12.921842815074308
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.33239467372732695,
+          "position_gap_px": 0.5976441442393112,
+          "max_side_rmse_px": 0.6516274580331526,
+          "phase_ms": -12.921842815074308
+        }
+      },
+      {
+        "frame": 1982,
+        "video_s": 79.28,
+        "transition_step_px": 17.158323521309033,
+        "video_clock": {
+          "impulse_field_s": 0.3464000066329617,
+          "position_gap_px": 9.418488705982782,
+          "max_side_rmse_px": 1.4816801798553074,
+          "phase_ms": -28.94818042478831
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.3465147045602375,
+          "position_gap_px": 9.581015320959725,
+          "max_side_rmse_px": 1.4816801798553074,
+          "phase_ms": -29.107893395759273
+        }
+      },
+      {
+        "frame": 2676,
+        "video_s": 107.04,
+        "transition_step_px": 14.338322017611011,
+        "video_clock": {
+          "impulse_field_s": 0.33940547266327453,
+          "position_gap_px": 0.13547012264570493,
+          "max_side_rmse_px": 1.575116895348126,
+          "phase_ms": -18.599229446675704
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.33940547266327453,
+          "position_gap_px": 0.13547012264570493,
+          "max_side_rmse_px": 1.575116895348126,
+          "phase_ms": -18.599229446675704
+        }
+      },
+      {
+        "frame": 2760,
+        "video_s": 110.4,
+        "transition_step_px": 9.91647455993024,
+        "video_clock": {
+          "impulse_field_s": 0.26156753636163926,
+          "position_gap_px": 0.3991572309583272,
+          "max_side_rmse_px": 2.905894956017925,
+          "phase_ms": -15.337701155135088
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.26156753636163926,
+          "position_gap_px": 0.3991572309583272,
+          "max_side_rmse_px": 2.905894956017925,
+          "phase_ms": -15.337701155135088
+        }
+      }
+    ],
+    "local_impulses": [
+      {
+        "frame": 1776,
+        "on": 1774,
+        "off": 1777,
+        "note": "The outline stays on as the ball accelerates. The opponent is also within contact distance, so attribution is uncertain.",
+        "video_s": 71.04,
+        "transition_step_px": 26.13342852178983,
+        "video_clock": {
+          "impulse_field_s": 0.33126804154736883,
+          "position_gap_px": 0.5317707488344732,
+          "max_side_rmse_px": 1.5634028041359316,
+          "phase_ms": -27.300749960142113
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.33126804154736883,
+          "position_gap_px": 0.5317707488344732,
+          "max_side_rmse_px": 1.5634028041359316,
+          "phase_ms": -27.300749960142113
+        },
+        "elapsed_from_visible_run_onset_ms": 80.0,
+        "visible_run_ms": 120.0,
+        "onset_observed": false,
+        "previous_frame_distance_px": null
+      },
+      {
+        "frame": 2432,
+        "on": 2429,
+        "off": null,
+        "note": "The outline persists and a bright trail appears on the ball. Excluded from ordinary-kick and bounce estimates.",
+        "video_s": 97.28,
+        "transition_step_px": 23.5129569693323,
+        "video_clock": {
+          "impulse_field_s": 0.383348037687736,
+          "position_gap_px": 4.703497992732357,
+          "max_side_rmse_px": 3.5254774961900246,
+          "phase_ms": -29.731858107071055
+        },
+        "collapsed_duplicates": {
+          "impulse_field_s": 0.383348037687736,
+          "position_gap_px": 4.703497992732357,
+          "max_side_rmse_px": 3.5254774961900246,
+          "phase_ms": -29.731858107071055
+        },
+        "elapsed_from_visible_run_onset_ms": 120.0,
+        "visible_run_ms": null,
+        "onset_observed": false,
+        "previous_frame_distance_px": 50.610841004383786
+      }
+    ],
+    "holds_without_plain_kick": []
+  }
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Арена Megaball</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="arena">
+    <header class="toolbar">
+      <h1>Арена Megaball</h1>
+      <p class="controls" id="controls">WASD или стрелки — движение, удерживайте Shift для рывка.</p>
+      <div class="settings">
+        <label for="theme">Оформление</label>
+        <select id="theme">
+          <option value="stadium">Стадион</option>
+          <option value="jungle">Джунгли</option>
+        </select>
+        <label for="formation">Расстановка</label>
+        <select id="formation">
+          <option value="1v1">1 × 1</option>
+          <option value="3v3">3 × 3</option>
+        </select>
+      </div>
+    </header>
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" tabindex="0" role="img" aria-label="Футбольное поле с воротами, игроками двух команд и мячом" aria-describedby="controls"></canvas>
+    </div>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "1b5aJt0Be88": {
+    "free_flights": [1774, 1943, 2428, 2809, 4130],
+    "side_bounces": [1701, 3240, 4183],
+    "foreign_impulses": [],
+    "local_impulses": [
+      {"frame": 1534, "on": 1528, "off": 1532, "note": "The player is alone near the ball as it is launched. The next defending contact limits the outgoing fit."},
+      {"frame": 1629, "on": 1627, "off": 1629, "note": "The ball travels up from the local player towards the opponent."},
+      {"frame": 2313, "on": 2312, "off": 2314, "note": "The first clearly accelerating step occurs while the local outline is still visible."},
+      {"frame": 3750, "on": 3724, "off": 3748, "note": "The outline reappears near the impulse. Approach follows a glowing ball from a side bounce, so this is not a clean charge comparison."}
+    ],
+    "holds_without_plain_kick": [
+      {"on": 2624, "off": 2648, "note": "Long uninterrupted outline and a smooth inbound ball before a contested contact."},
+      {"on": 1623, "off": 1625, "note": "The ball continues approaching. The outline returns and a launch follows at frame 1629."}
+    ]
+  },
+  "gWQGfvGPWBA": {
+    "free_flights": [1396, 1471, 1678, 1892, 3254],
+    "side_bounces": [3340, 3399, 3475],
+    "foreign_impulses": [1503, 1692, 1982, 2676, 2760],
+    "local_impulses": [
+      {"frame": 1776, "on": 1774, "off": 1777, "note": "The outline stays on as the ball accelerates. The opponent is also within contact distance, so attribution is uncertain."},
+      {"frame": 2432, "on": 2429, "off": null, "note": "The outline persists and a bright trail appears on the ball. Excluded from ordinary-kick and bounce estimates."}
+    ],
+    "holds_without_plain_kick": []
+  }
+}

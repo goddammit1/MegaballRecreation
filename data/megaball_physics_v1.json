@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "reference_field_width_px": 1629.5,
+  "step_hz": 60,
+  "ball_damping_s_inverse": 1.33,
+  "ball_radius_ref_px": 9.8,
+  "player_radius_ref_px": 35.7,
+  "player_ball_contact_distance_ref_px": 45.5,
+  "ball_inverse_mass": 1,
+  "player_inverse_mass": 0.5,
+  "player_ball_restitution": 0.3,
+  "side_wall_restitution": 0.77,
+  "end_wall_restitution": 0.68,
+  "wall_tangential_multiplier": 0.98,
+  "effective_side_wall_ball_center_inset_ref_px": 22.6,
+  "effective_end_wall_ball_center_inset_ref_px": 22.6,
+  "kick_velocity_increment_field_per_s": 0.334,
+  "kick_direction": "centers",
+  "kick_charging": false,
+  "kick_range_center_distance_ref_px": 62,
+  "kick_range_sensitivity_ref_px": [58, 68]
+}

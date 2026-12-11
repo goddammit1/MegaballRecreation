@@ -1,0 +1,41 @@
+{
+  "Yn3ZQafecNY": {
+    "ordinary": [3308, 3422, 4246, 4462, 4640, 5034, 5524, 5956, 6020, 6176, 7414, 7464, 8348, 8798, 11914, 11990, 13036],
+    "review": {
+      "4528": "Wrong actor trajectory. Offender visible close to the ball; matched measurement in the earlier motion audit is about 50 px.",
+      "4902": "Wrong distant actor. Akashi is already next to the ball when the direction changes.",
+      "5274": "The fit puts the impact after the acceleration. The ball starts gaining speed at frames 5269–5270; the distance to ingannamorte at the last pre-change state is about 54 px.",
+      "5580": "Wrong distant actor. Khenaro is next to the ball; this is a previously annotated passive contact.",
+      "8680": "Plausible long candidate. A mainly vertical jump opposes inbound motion near deepexsense, but the outgoing ball continues nearly horizontally. Repeated states leave the onset and its attribution less clean than at 11990 and 7414.",
+      "9484": "Several clustered actors, including a closer player on the opposite side of the line of action.",
+      "9646": "The ball is already visually touching Strdzh and another player is close. An ordinary strike and a simultaneous collision cannot be resolved.",
+      "10680": "The ball is already overlapping ingannamorte's visible sprite; the contact and the velocity change are not separately measurable.",
+      "11066": "The ball is already in contact with deepexsense and its path changes again quickly.",
+      "11248": "Visible bright trail after the launch.",
+      "12422": "The ball is already accelerating at frames 12416–12417. Khenaro is within contact distance throughout the later change; the early acceleration and later deflection are not isolated.",
+      "12602": "Previously verified passive contact with Strdzh.",
+      "12830": "Two overlapping candidate actors and pre-impact compression.",
+      "7364": "Wrong selected actor: the close player is deepexsense; the red team candidate is farther away."
+    }
+  },
+  "1b5aJt0Be88": {
+    "ordinary": [2313, 2789, 4095, 4473, 4711],
+    "review": {
+      "2728": "Two candidate players and bright flare on the outgoing ball. The 62.8 px attribution is too uncertain for the ordinary edge.",
+      "3835": "The ball overlaps the local player's visible body before accelerating; the separation fit is 38.7 px.",
+      "4790": "Long view shows a bright trail and a visible ability effect on the shooter."
+    }
+  },
+  "gWQGfvGPWBA": {
+    "ordinary": [1654, 1692, 1933, 2077, 2132, 2676, 3239, 3328, 3368, 3743, 3935],
+    "review": {
+      "1092": "Bright trail already visible on the incoming ball.",
+      "2432": "Bright yellow trail on the outgoing ball.",
+      "2872": "Local player and pato both overlap the impact window.",
+      "3784": "False long-range association. The ball is next to ElManzho and another player when it accelerates.",
+      "3992": "Group at the goal and visible ability indicators.",
+      "4192": "Bright effect below the ball.",
+      "4309": "The marked distant actor misses the nearby NeymarJunior; attribution is ambiguous."
+    }
+  }
+}

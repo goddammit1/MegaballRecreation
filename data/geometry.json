@@ -1,0 +1,98 @@
+{
+  "frame_size": [
+    1920,
+    1080
+  ],
+  "field": {
+    "x_left": 108.0,
+    "x_right": 1737.5,
+    "x_center": 923.0,
+    "y_top": 42.0,
+    "y_bot": 852.5,
+    "y_mid": 447.2,
+    "width_px": 1629.5,
+    "height_px": 810.5,
+    "aspect_W_over_H": 2.0105,
+    "line_thickness_px": [
+      9,
+      7
+    ],
+    "center_circle_r_px": 110.0,
+    "center_circle_r_over_H": 0.1357,
+    "grass_stripes_count": 7,
+    "grass_stripe_widths_px": [
+      227,
+      233,
+      205,
+      258,
+      227,
+      231,
+      228
+    ]
+  },
+  "penalty_box": {
+    "depth_px_left": 253.0,
+    "depth_px_right": 252.5,
+    "height_px": 453.5,
+    "y_top": 221.0,
+    "y_bot": 674.5
+  },
+  "gk_colored_box": {
+    "left_depth_px": 162.0,
+    "left_height_px": 306,
+    "left_y_range": [
+      294,
+      600
+    ],
+    "right_depth_px": 185.5,
+    "right_height_px": 355,
+    "right_y_range": [
+      294,
+      649
+    ]
+  },
+  "ball": {
+    "cx": 947.5,
+    "cy": 447.0,
+    "diam_px": [
+      10,
+      29
+    ],
+    "radius_px": 9.75,
+    "radius_over_field_H": 0.01203
+  },
+  "players_detected": [
+    {
+      "team": "blue",
+      "cx": 819.5,
+      "cy": 447.0,
+      "w": 67,
+      "h": 66,
+      "r_est": 33.25
+    },
+    {
+      "team": "red",
+      "cx": 1175.5,
+      "cy": 351.5,
+      "w": 71,
+      "h": 71,
+      "r_est": 35.5
+    },
+    {
+      "team": "red",
+      "cx": 1100.0,
+      "cy": 444.0,
+      "w": 68,
+      "h": 60,
+      "r_est": 32.0
+    },
+    {
+      "team": "red",
+      "cx": 1175.5,
+      "cy": 547.0,
+      "w": 71,
+      "h": 70,
+      "r_est": 35.25
+    }
+  ]
+}

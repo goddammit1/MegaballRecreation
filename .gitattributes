@@ -1,0 +1,2 @@
+references/video/*.mp4 filter=lfs diff=lfs merge=lfs -text
+references/clips/*.mp4 filter=lfs diff=lfs merge=lfs -text

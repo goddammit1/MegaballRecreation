@@ -1,0 +1,63 @@
+{
+  "054": {
+    "source": "Yn3ZQafecNY.mp4",
+    "fit_end_frame": 3280,
+    "events": [
+      {"kind": "contact", "actor": "Offender", "frame_before": 3300, "frame_after": 3301},
+      {"kind": "kick", "actor": "Offender", "frame_before": 3307, "frame_after": 3309, "before_fit": [3301, 3307], "after_fit": [3311, 3325]},
+      {"kind": "contact", "actor": "ingannamorte", "frame_before": 3377, "frame_after": 3378},
+      {"kind": "kick", "actor": "ingannamorte", "frame_before": 3419, "frame_after": 3420},
+      {"kind": "wall", "actor": "top", "frame_before": 3545, "frame_after": 3547}
+    ]
+  },
+  "130": {
+    "source": "Yn3ZQafecNY.mp4",
+    "fit_end_frame": 5423,
+    "events": [
+      {"kind": "contact", "actor": "Offender", "frame_before": 5437, "frame_after": 5439},
+      {"kind": "kick", "actor": "Offender", "frame_before": 5457, "frame_after": 5458, "before_fit": [5450, 5457], "after_fit": [5460, 5470]},
+      {"kind": "kick", "actor": "deepexsense", "frame_before": 5524, "frame_after": 5525},
+      {"kind": "wall", "actor": "top", "frame_before": 5544, "frame_after": 5545},
+      {"kind": "contact", "actor": "Khenaro", "frame_before": 5580, "frame_after": 5581}
+    ]
+  },
+  "226": {
+    "source": "Yn3ZQafecNY.mp4",
+    "fit_end_frame": 8775,
+    "events": [
+      {"kind": "contact", "actor": "Offender", "frame_before": 8789, "frame_after": 8790},
+      {"kind": "kick", "actor": "Offender", "frame_before": 8797, "frame_after": 8798, "before_fit": [8790, 8797], "after_fit": [8800, 8820]},
+      {"kind": "contact", "actor": "deepexsense", "frame_before": 8877, "frame_after": 8878},
+      {"kind": "kick", "actor": "deepexsense", "frame_before": 8917, "frame_after": 8918},
+      {"kind": "wall", "actor": "bottom", "frame_before": 8925, "frame_after": 8926},
+      {"kind": "contact", "actor": "Strdzh", "frame_before": 8937, "frame_after": 8938},
+      {"kind": "contact", "actor": "Akashi", "frame_before": 8973, "frame_after": 8975},
+      {"kind": "kick", "actor": "Akashi", "frame_before": 8981, "frame_after": 8982},
+      {"kind": "contact", "actor": "ingannamorte", "frame_before": 9011, "frame_after": 9012},
+      {"kind": "kick", "actor": "ingannamorte", "frame_before": 9093, "frame_after": 9094},
+      {"kind": "wall", "actor": "top", "frame_before": 9097, "frame_after": 9098},
+      {"kind": "contact", "actor": "deepexsense", "frame_before": 9153, "frame_after": 9154, "confidence": "ambiguous_contact_cluster"},
+      {"kind": "contact", "actor": "Akashi", "frame_before": 9198, "frame_after": 9199},
+      {"kind": "kick", "actor": "deepexsense", "frame_before": 9213, "frame_after": 9214, "confidence": "ambiguous_contact_cluster"},
+      {"kind": "wall", "actor": "bottom", "frame_before": 9245, "frame_after": 9246}
+    ]
+  },
+  "318": {
+    "source": "Yn3ZQafecNY.mp4",
+    "fit_end_frame": 11874,
+    "events": [
+      {"kind": "wall", "actor": "right", "frame_before": 11883, "frame_after": 11885, "before_fit": [11866, 11883], "after_fit": [11886, 11899]},
+      {"kind": "contact", "actor": "Akashi", "frame_before": 11908, "frame_after": 11909},
+      {"kind": "kick", "actor": "Akashi", "frame_before": 11914, "frame_after": 11915, "before_fit": [11909, 11914], "after_fit": [11917, 11925]},
+      {"kind": "wall", "actor": "top", "frame_before": 11925, "frame_after": 11926},
+      {"kind": "contact", "actor": "Strdzh", "frame_before": 11943, "frame_after": 11944},
+      {"kind": "kick", "actor": "ingannamorte", "frame_before": 11988, "frame_after": 11990, "before_fit": [11978, 11988], "after_fit": [11992, 12007]},
+      {"kind": "kick", "actor": "deepexsense", "frame_before": 12060, "frame_after": 12061},
+      {"kind": "wall", "actor": "right", "frame_before": 12083, "frame_after": 12084, "before_fit": [12069, 12083], "after_fit": [12086, 12096]},
+      {"kind": "contact", "actor": "Khenaro", "frame_before": 12097, "frame_after": 12098},
+      {"kind": "kick", "actor": "Akashi", "frame_before": 12131, "frame_after": 12132, "confidence": "near_following_contacts"},
+      {"kind": "kick", "actor": "ingannamorte", "frame_before": 12140, "frame_after": 12142, "confidence": "ambiguous_contact_cluster"},
+      {"kind": "kick", "actor": "Akashi", "frame_before": 12150, "frame_after": 12151, "confidence": "ambiguous_contact_cluster"}
+    ]
+  }
+}

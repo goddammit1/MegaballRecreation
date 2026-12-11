@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестовая площадка мяча</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #eef4ed; background: #101914; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 28px 18px; }
+    main { width: min(100%, 1050px); }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 15px; }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 39px); letter-spacing: -.045em; font-weight: 720; }
+    nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    button { padding: .65rem .82rem; border: 1px solid #688575; color: #eef4ed; border-radius: 6px; background: #193024; cursor: pointer; font: inherit; }
+    button[aria-pressed="true"], button:active { background: #d7ed9f; color: #152014; border-color: #d7ed9f; }
+    button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid #eedc83; outline-offset: 3px; }
+    .court { background: #14251e; padding: 12px; border: 1px solid #557564; border-radius: 12px; }
+    canvas { display: block; width: 100%; aspect-ratio: 1 / .62; border-radius: 5px; background: #203d2f; }
+    .panel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px 0; }
+    .metric { padding: 7px 10px; min-height: 48px; background: #1a2a21; border-radius: 6px; }
+    .metric span, .metric small { display: block; color: #bed0bf; font-size: .73rem; }
+    .metric output { display: block; font-size: .93rem; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    footer { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-top: 6px; }
+    footer label { display: flex; align-items: center; gap: .6rem; }
+    input[type="range"] { accent-color: #d7ed9f; width: 100px; }
+    kbd { font: inherit; font-size: .8rem; border: 1px solid #688575; padding: .14rem .3rem; border-radius: 4px; }
+    .keys { color: #bed0bf; font-size: .9rem; }
+    @media (max-width: 720px) { header { display: block; } h1 { margin-bottom: 12px; } .panel { grid-template-columns: repeat(2, 1fr); } .court { padding: 7px; } }
+    @media (max-height: 940px) and (min-width: 730px) { main { max-width: min(1050px, max(670px, calc(161vh - 420px))); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Тестовая площадка мяча</h1>
+      <nav aria-label="Упражнения">
+        <button type="button" data-mode="range" aria-pressed="true">Дальность</button>
+        <button type="button" data-mode="dribble" aria-pressed="false">Ведение</button>
+        <button type="button" data-mode="rebound" aria-pressed="false">Отскок</button>
+      </nav>
+    </header>
+    <div class="court">
+      <canvas tabindex="0" aria-label="Площадка. WASD или стрелки перемещают игрока. Пробел выполняет удар.">
+        Для отображения площадки нужен браузер с Canvas.
+      </canvas>
+    </div>
+    <div class="panel">
+      <div class="metric"><span>Расстояние до мяча</span><output id="distance">60,0 px</output></div>
+      <div class="metric"><span>Скорость мяча</span><output id="speed">0,000 поля/с</output></div>
+      <div class="metric"><span>Последний удар</span><output id="strike">—</output></div>
+      <div class="metric"><span>Контакты / отскоки</span><output id="counts">0 / 0</output></div>
+    </div>
+    <footer>
+      <label for="reach">Дальность <input id="reach" type="range" min="58" max="68" step="1" value="62">
+        <output id="reach-value" for="reach">62 px</output>
+      </label>
+      <div class="keys"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> ход · <kbd>Shift</kbd> спринт · <kbd>Пробел</kbd> удар</div>
+      <button id="kick" type="button">Удар</button>
+      <button id="reset" type="button">Сброс</button>
+    </footer>
+  </main>
+  <script src="physics.js"></script>
+  <script>
+    (() => {
+      const Physics = window.CourtPhysics;
+      const playerSpriteRadius = 35.5 / Physics.REFERENCE;
+      const ballSpriteRadius = 15.5 / Physics.REFERENCE;
+      const canvas = document.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
+      const readout = ["distance", "speed", "strike", "counts"].map((id) => document.getElementById(id));
+      const reach = document.getElementById("reach");
+      const select = Array.from(document.querySelectorAll("[data-mode]"));
+      const keys = new Set();
+      const controls = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight",
+        "ShiftLeft", "ShiftRight", "Space", "KeyR"]);
+      let scenario = "range";
+      let state = Physics.makeState();
+      let kick = false;
+      let last = performance.now();
+      let accumulator = 0;
+      const trail = [];
+      const asText = (value, digits) => value.toLocaleString("ru-RU", {
+        minimumFractionDigits: digits, maximumFractionDigits: digits,
+      });
+
+      function reset(mode = scenario) {
+        scenario = mode;
+        state = Physics.makeState(mode);
+        state.range = Number(reach.value);
+        trail.length = 0;
+        keys.clear();
+        kick = false;
+        for (const button of select) button.setAttribute("aria-pressed", String(button.dataset.mode === scenario));
+      }
+
+      for (const button of select) button.addEventListener("click", () => {
+        reset(button.dataset.mode);
+        canvas.focus();
+      });
+      document.getElementById("reset").addEventListener("click", () => {
+        reset();
+        canvas.focus();
+      });
+      document.getElementById("kick").addEventListener("click", () => {
+        kick = true;
+        canvas.focus();
+      });
+      reach.addEventListener("input", () => {
+        state.range = Number(reach.value);
+        document.getElementById("reach-value").value = reach.value + " px";
+      });
+      window.addEventListener("keydown", (event) => {
+        if (!controls.has(event.code) || event.target instanceof HTMLInputElement ||
+            (event.code === "Space" && event.target instanceof HTMLButtonElement)) return;
+        event.preventDefault();
+        keys.add(event.code);
+        if (event.code === "Space" && !event.repeat) kick = true;
+        if (event.code === "KeyR" && !event.repeat) reset();
+      });
+      window.addEventListener("keyup", (event) => keys.delete(event.code));
+      window.addEventListener("blur", () => { keys.clear(); kick = false; });
+      function update() {
+        const pressed = (first, second) => Number(keys.has(first) || keys.has(second));
+        Physics.step(state, {
+          direction: [pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft"),
+            pressed("KeyS", "ArrowDown") - pressed("KeyW", "ArrowUp")],
+          sprint: Boolean(pressed("ShiftLeft", "ShiftRight")),
+          kick,
+        });
+        kick = false;
+        if (Math.hypot(...state.ball.velocity) > .005) {
+          trail.push([...state.ball.position]);
+          if (trail.length > 33) trail.shift();
+        }
+      }
+
+      function circle(x, y, radius, fill, stroke) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+      }
+
+      function draw() {
+        const pixelWidth = Math.max(1, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)));
+        const pixelHeight = Math.round(pixelWidth * Physics.HEIGHT);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth; canvas.height = pixelHeight;
+        }
+        ctx.setTransform(pixelWidth, 0, 0, pixelWidth, 0, 0);
+        ctx.fillStyle = "#203d2f"; ctx.fillRect(0, 0, 1, Physics.HEIGHT);
+        ctx.strokeStyle = "#8aac97"; ctx.lineWidth = .0015;
+        ctx.strokeRect(0, 0, 1, Physics.HEIGHT);
+        for (let x = .10; x < .96; x += .05) {
+          for (let y = .06; y < .57; y += .05) circle(x, y, .00105, "#4a6c58");
+        }
+        if (scenario === "range") {
+          ctx.lineWidth = .002;
+          circle(.83, .31, .035, null, "#8aac97");
+          circle(.83, .31, .018, null, "#8aac97");
+        }
+        for (const [i, position] of trail.entries()) {
+          ctx.globalAlpha = .45 * (i + 1) / trail.length;
+          circle(...position, .0031, "#ffe88f");
+        }
+        ctx.globalAlpha = 1;
+        const player = state.player.position;
+        const ball = state.ball.position;
+        const distance = Math.hypot(ball[0] - player[0], ball[1] - player[1]) * Physics.REFERENCE;
+        ctx.lineWidth = .0018;
+        ctx.setLineDash([.004, .003]);
+        circle(...player, state.range / Physics.REFERENCE, null, distance <= state.range ? "#e5eea6" : "#7f9989");
+        ctx.setLineDash([]);
+        circle(...player, playerSpriteRadius, "#70cbb4", "#0c2e25");
+        circle(...player, .006, "#19382e");
+        circle(...ball, ballSpriteRadius, "#ffec9c", "#533d1c");
+        readout[0].value = asText(distance, 1) + " px";
+        readout[1].value = asText(Math.hypot(...state.ball.velocity), 3) + " поля/с";
+        readout[2].value = state.kick
+          ? (state.kick.hit ? "Попадание" : "Вне дальности") + " · " + asText(state.kick.distance, 1) + " px"
+          : "—";
+        readout[3].value = state.contactCount + " / " + state.rebounds;
+      }
+
+      function animate(now) {
+        accumulator += Math.min(.09, (now - last) / 1000);
+        last = now;
+        while (accumulator >= Physics.DT) {
+          update();
+          accumulator -= Physics.DT;
+        }
+        draw();
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

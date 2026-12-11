@@ -1,0 +1,618 @@
+{
+  "kicks": [
+    {
+      "frame": 3309,
+      "actor": "Offender",
+      "confidence_note": null,
+      "impulse_before_frame": 3307,
+      "outline_on_frame": 3304,
+      "outline_last_on_frame": 3306,
+      "outline_off_frame": 3307,
+      "off_minus_kick_frames": -2,
+      "off_minus_kick_ticks": -2,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": true,
+      "outline_to_kick_ms": 100.0,
+      "outline_to_kick_video_ms": 83.33333333333333,
+      "impulse_field_s": 0.32771695288596203,
+      "impulse_sigma_field_s": 0.018755130913483714,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 3420,
+      "actor": "ingannamorte",
+      "confidence_note": null,
+      "impulse_before_frame": 3419,
+      "outline_on_frame": 3419,
+      "outline_last_on_frame": 3423,
+      "outline_off_frame": 3424,
+      "off_minus_kick_frames": 4,
+      "off_minus_kick_ticks": 3,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 16.666666666666668,
+      "outline_to_kick_video_ms": 16.666666666666668,
+      "impulse_field_s": 0.3158861085583309,
+      "impulse_sigma_field_s": 0.015715298269840253,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 4527,
+      "actor": "Offender",
+      "confidence_note": null,
+      "impulse_before_frame": 4526,
+      "outline_on_frame": 4523,
+      "outline_last_on_frame": 4534,
+      "outline_off_frame": 4535,
+      "off_minus_kick_frames": 8,
+      "off_minus_kick_ticks": 7,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 66.66666666666667,
+      "outline_to_kick_video_ms": 66.66666666666667,
+      "impulse_field_s": 0.32622278735761495,
+      "impulse_sigma_field_s": 0.013540262424866072,
+      "clean_flight": true,
+      "source": "motion audit"
+    },
+    {
+      "frame": 5458,
+      "actor": "Offender",
+      "confidence_note": null,
+      "impulse_before_frame": 5457,
+      "outline_on_frame": 5427,
+      "outline_last_on_frame": 5460,
+      "outline_off_frame": 5461,
+      "off_minus_kick_frames": 3,
+      "off_minus_kick_ticks": 4,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 500.0,
+      "outline_to_kick_video_ms": 516.6666666666666,
+      "impulse_field_s": 0.3473517517438003,
+      "impulse_sigma_field_s": 0.01836755648955035,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 5525,
+      "actor": "deepexsense",
+      "confidence_note": null,
+      "impulse_before_frame": 5524,
+      "outline_on_frame": null,
+      "outline_last_on_frame": null,
+      "outline_off_frame": null,
+      "off_minus_kick_frames": null,
+      "off_minus_kick_ticks": null,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": false,
+      "outline_to_kick_ms": null,
+      "outline_to_kick_video_ms": null,
+      "impulse_field_s": 0.34421079687716055,
+      "impulse_sigma_field_s": 0.01514152017996174,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 5955,
+      "actor": "Offender",
+      "confidence_note": null,
+      "impulse_before_frame": 5954,
+      "outline_on_frame": 5951,
+      "outline_last_on_frame": 5957,
+      "outline_off_frame": 5958,
+      "off_minus_kick_frames": 3,
+      "off_minus_kick_ticks": 3,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 66.66666666666667,
+      "outline_to_kick_video_ms": 66.66666666666667,
+      "impulse_field_s": 0.3068960968067798,
+      "impulse_sigma_field_s": 0.01414676730720786,
+      "clean_flight": false,
+      "source": "motion audit"
+    },
+    {
+      "frame": 8798,
+      "actor": "Offender",
+      "confidence_note": null,
+      "impulse_before_frame": 8797,
+      "outline_on_frame": 8794,
+      "outline_last_on_frame": 8796,
+      "outline_off_frame": 8797,
+      "off_minus_kick_frames": -1,
+      "off_minus_kick_ticks": -1,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": true,
+      "outline_to_kick_ms": 66.66666666666667,
+      "outline_to_kick_video_ms": 66.66666666666667,
+      "impulse_field_s": 0.3268294206593789,
+      "impulse_sigma_field_s": 0.015553147385808446,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 8918,
+      "actor": "deepexsense",
+      "confidence_note": null,
+      "impulse_before_frame": 8917,
+      "outline_on_frame": null,
+      "outline_last_on_frame": null,
+      "outline_off_frame": null,
+      "off_minus_kick_frames": null,
+      "off_minus_kick_ticks": null,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": false,
+      "outline_to_kick_ms": null,
+      "outline_to_kick_video_ms": null,
+      "impulse_field_s": null,
+      "impulse_sigma_field_s": null,
+      "clean_flight": false,
+      "source": "video"
+    },
+    {
+      "frame": 8982,
+      "actor": "Akashi",
+      "confidence_note": null,
+      "impulse_before_frame": 8981,
+      "outline_on_frame": null,
+      "outline_last_on_frame": null,
+      "outline_off_frame": null,
+      "off_minus_kick_frames": null,
+      "off_minus_kick_ticks": null,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": false,
+      "outline_to_kick_ms": null,
+      "outline_to_kick_video_ms": null,
+      "impulse_field_s": 0.3480707370216773,
+      "impulse_sigma_field_s": 0.023090757687614632,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 9094,
+      "actor": "ingannamorte",
+      "confidence_note": null,
+      "impulse_before_frame": 9093,
+      "outline_on_frame": 9093,
+      "outline_last_on_frame": 9097,
+      "outline_off_frame": 9098,
+      "off_minus_kick_frames": 4,
+      "off_minus_kick_ticks": 3,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 16.666666666666668,
+      "outline_to_kick_video_ms": 16.666666666666668,
+      "impulse_field_s": null,
+      "impulse_sigma_field_s": null,
+      "clean_flight": false,
+      "source": "video"
+    },
+    {
+      "frame": 9214,
+      "actor": "deepexsense",
+      "confidence_note": "ambiguous_contact_cluster",
+      "impulse_before_frame": 9213,
+      "outline_on_frame": 9210,
+      "outline_last_on_frame": 9213,
+      "outline_off_frame": 9214,
+      "off_minus_kick_frames": 0,
+      "off_minus_kick_ticks": 0,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": true,
+      "outline_to_kick_ms": 50.0,
+      "outline_to_kick_video_ms": 66.66666666666667,
+      "impulse_field_s": null,
+      "impulse_sigma_field_s": null,
+      "clean_flight": false,
+      "source": "video"
+    },
+    {
+      "frame": 11915,
+      "actor": "Akashi",
+      "confidence_note": null,
+      "impulse_before_frame": 11914,
+      "outline_on_frame": null,
+      "outline_last_on_frame": null,
+      "outline_off_frame": null,
+      "off_minus_kick_frames": null,
+      "off_minus_kick_ticks": null,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": false,
+      "outline_to_kick_ms": null,
+      "outline_to_kick_video_ms": null,
+      "impulse_field_s": 0.3502743670088136,
+      "impulse_sigma_field_s": 0.028325974831993592,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 11990,
+      "actor": "ingannamorte",
+      "confidence_note": null,
+      "impulse_before_frame": 11988,
+      "outline_on_frame": 11988,
+      "outline_last_on_frame": 11991,
+      "outline_off_frame": 11992,
+      "off_minus_kick_frames": 2,
+      "off_minus_kick_ticks": 3,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 16.666666666666668,
+      "outline_to_kick_video_ms": 33.333333333333336,
+      "impulse_field_s": 0.3150574263394497,
+      "impulse_sigma_field_s": 0.014501496044429851,
+      "clean_flight": true,
+      "source": "video"
+    },
+    {
+      "frame": 12061,
+      "actor": "deepexsense",
+      "confidence_note": null,
+      "impulse_before_frame": 12060,
+      "outline_on_frame": 12060,
+      "outline_last_on_frame": 12062,
+      "outline_off_frame": 12063,
+      "off_minus_kick_frames": 2,
+      "off_minus_kick_ticks": 2,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 16.666666666666668,
+      "outline_to_kick_video_ms": 16.666666666666668,
+      "impulse_field_s": 0.41260521580598,
+      "impulse_sigma_field_s": 0.017039647861640028,
+      "clean_flight": false,
+      "source": "video"
+    },
+    {
+      "frame": 12132,
+      "actor": "Akashi",
+      "confidence_note": "near_following_contacts",
+      "impulse_before_frame": 12131,
+      "outline_on_frame": 12128,
+      "outline_last_on_frame": 12130,
+      "outline_off_frame": 12131,
+      "off_minus_kick_frames": -1,
+      "off_minus_kick_ticks": -1,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": true,
+      "outline_to_kick_ms": 66.66666666666667,
+      "outline_to_kick_video_ms": 66.66666666666667,
+      "impulse_field_s": null,
+      "impulse_sigma_field_s": null,
+      "clean_flight": false,
+      "source": "video"
+    },
+    {
+      "frame": 12142,
+      "actor": "ingannamorte",
+      "confidence_note": "ambiguous_contact_cluster",
+      "impulse_before_frame": 12140,
+      "outline_on_frame": null,
+      "outline_last_on_frame": null,
+      "outline_off_frame": null,
+      "off_minus_kick_frames": null,
+      "off_minus_kick_ticks": null,
+      "visible_in_impulse_frame": 0,
+      "onset_observed": false,
+      "outline_to_kick_ms": null,
+      "outline_to_kick_video_ms": null,
+      "impulse_field_s": null,
+      "impulse_sigma_field_s": null,
+      "clean_flight": false,
+      "source": "video"
+    },
+    {
+      "frame": 12151,
+      "actor": "Akashi",
+      "confidence_note": "ambiguous_contact_cluster",
+      "impulse_before_frame": 12150,
+      "outline_on_frame": 12150,
+      "outline_last_on_frame": 12152,
+      "outline_off_frame": 12153,
+      "off_minus_kick_frames": 2,
+      "off_minus_kick_ticks": 2,
+      "visible_in_impulse_frame": 1,
+      "onset_observed": true,
+      "outline_to_kick_ms": 16.666666666666668,
+      "outline_to_kick_video_ms": 16.666666666666668,
+      "impulse_field_s": null,
+      "impulse_sigma_field_s": null,
+      "clean_flight": false,
+      "source": "video"
+    }
+  ],
+  "duration_test": {
+    "adjusted_clock": {
+      "count": 6,
+      "frames": [
+        3309,
+        3420,
+        4527,
+        5458,
+        8798,
+        11990
+      ],
+      "duration_ms": [
+        16.666666666666668,
+        500.0
+      ],
+      "impulse_field_s": [
+        0.3150574263394497,
+        0.3473517517438003
+      ],
+      "slope_field_s2": 0.05933707180115353,
+      "spearman_rho": 0.9710083124552246
+    },
+    "video_durations": {
+      "count": 6,
+      "frames": [
+        3309,
+        3420,
+        4527,
+        5458,
+        8798,
+        11990
+      ],
+      "duration_ms": [
+        16.666666666666668,
+        516.6666666666666
+      ],
+      "impulse_field_s": [
+        0.3150574263394497,
+        0.3473517517438003
+      ],
+      "slope_field_s2": 0.056688686222912066,
+      "spearman_rho": 0.9276336570439174
+    },
+    "by_actor": {
+      "Offender": {
+        "count": 4,
+        "frames": [
+          3309,
+          4527,
+          5458,
+          8798
+        ],
+        "duration_ms": [
+          66.66666666666667,
+          500.0
+        ],
+        "impulse_field_s": [
+          0.32622278735761495,
+          0.3473517517438003
+        ],
+        "slope_field_s2": 0.04831401602274036,
+        "spearman_rho": 0.9486832980505139
+      },
+      "ingannamorte": {
+        "count": 2
+      }
+    },
+    "without_longest": {
+      "count": 5,
+      "frames": [
+        3309,
+        3420,
+        4527,
+        8798,
+        11990
+      ],
+      "duration_ms": [
+        16.666666666666668,
+        100.0
+      ],
+      "impulse_field_s": [
+        0.3150574263394497,
+        0.32771695288596203
+      ],
+      "slope_field_s2": 0.16587273740160788,
+      "spearman_rho": 0.9486832980505137
+    },
+    "without_longest_by_actor": {
+      "count": 3,
+      "frames": [
+        3309,
+        4527,
+        8798
+      ],
+      "duration_ms": [
+        66.66666666666667,
+        100.0
+      ],
+      "impulse_field_s": [
+        0.32622278735761495,
+        0.32771695288596203
+      ],
+      "slope_field_s2": 0.035725466323952494,
+      "spearman_rho": 0.8660254037844387
+    }
+  },
+  "off_without_assigned_kick": [
+    {
+      "frame": 3541,
+      "actor": "Akashi",
+      "last_on_frame": 3540,
+      "distance_on_px": 75.31129643319785,
+      "distance_off_px": 82.1851612293375,
+      "nearest_other_player_px": 266.12308629506856,
+      "estimated_impulse_field_s": 0.003465371416863818,
+      "free_flight_rmse_px": 0.15985790291460353,
+      "nearby_events": [
+        "wall/top/3547"
+      ]
+    },
+    {
+      "frame": 3319,
+      "actor": "Khenaro",
+      "last_on_frame": 3318,
+      "distance_on_px": 99.90562808572997,
+      "distance_off_px": 103.01691594393226,
+      "nearest_other_player_px": 138.0936457828209,
+      "estimated_impulse_field_s": 0.009545944808978664,
+      "free_flight_rmse_px": 0.4477937504589848,
+      "nearby_events": []
+    },
+    {
+      "frame": 5609,
+      "actor": "deepexsense",
+      "last_on_frame": 5608,
+      "distance_on_px": 76.94383534213836,
+      "distance_off_px": 75.61566163189474,
+      "nearest_other_player_px": 60.84280593044669,
+      "estimated_impulse_field_s": null,
+      "free_flight_rmse_px": null,
+      "nearby_events": []
+    },
+    {
+      "frame": 9187,
+      "actor": "Akashi",
+      "last_on_frame": 9186,
+      "distance_on_px": 72.19697648082077,
+      "distance_off_px": 71.16492456512837,
+      "nearest_other_player_px": 102.72729409606485,
+      "estimated_impulse_field_s": 0.0020977539293829126,
+      "free_flight_rmse_px": 0.11742099104506888,
+      "nearby_events": []
+    },
+    {
+      "frame": 9131,
+      "actor": "Khenaro",
+      "last_on_frame": 9130,
+      "distance_on_px": 74.59421156415891,
+      "distance_off_px": 72.99429597969488,
+      "nearest_other_player_px": 94.26915232895702,
+      "estimated_impulse_field_s": 0.002096608315569509,
+      "free_flight_rmse_px": 0.11101310364332044,
+      "nearby_events": []
+    },
+    {
+      "frame": 9123,
+      "actor": "ingannamorte",
+      "last_on_frame": 9122,
+      "distance_on_px": 85.8396646331811,
+      "distance_off_px": 89.9760931838658,
+      "nearest_other_player_px": 80.4968782804433,
+      "estimated_impulse_field_s": 0.03853432617976386,
+      "free_flight_rmse_px": 1.5055557505856256,
+      "nearby_events": []
+    },
+    {
+      "frame": 9164,
+      "actor": "deepexsense",
+      "last_on_frame": 9163,
+      "distance_on_px": 68.84864002697216,
+      "distance_off_px": 73.2201684893698,
+      "nearest_other_player_px": 54.05153113699278,
+      "estimated_impulse_field_s": 0.004282289927704465,
+      "free_flight_rmse_px": 0.22431871663059255,
+      "nearby_events": []
+    },
+    {
+      "frame": 11857,
+      "actor": "Akashi",
+      "last_on_frame": 11856,
+      "distance_on_px": 65.443648156093,
+      "distance_off_px": 72.57306942461784,
+      "nearest_other_player_px": 140.17473932599876,
+      "estimated_impulse_field_s": null,
+      "free_flight_rmse_px": null,
+      "nearby_events": []
+    },
+    {
+      "frame": 12120,
+      "actor": "Akashi",
+      "last_on_frame": 12119,
+      "distance_on_px": 83.39112795247826,
+      "distance_off_px": 80.58295536486669,
+      "nearest_other_player_px": 76.09433312348166,
+      "estimated_impulse_field_s": 0.003173596168861236,
+      "free_flight_rmse_px": 0.10217320536730456,
+      "nearby_events": []
+    },
+    {
+      "frame": 12015,
+      "actor": "Khenaro",
+      "last_on_frame": 12014,
+      "distance_on_px": 93.36681462882247,
+      "distance_off_px": 95.66325356737772,
+      "nearest_other_player_px": 107.07386609700094,
+      "estimated_impulse_field_s": 0.007249474951689085,
+      "free_flight_rmse_px": 0.24632037228631065,
+      "nearby_events": []
+    },
+    {
+      "frame": 11936,
+      "actor": "ingannamorte",
+      "last_on_frame": 11935,
+      "distance_on_px": 82.53791866465079,
+      "distance_off_px": 84.51903056227873,
+      "nearest_other_player_px": 80.8686902676889,
+      "estimated_impulse_field_s": 0.007071599999795312,
+      "free_flight_rmse_px": 0.41915503016363553,
+      "nearby_events": []
+    },
+    {
+      "frame": 11969,
+      "actor": "ingannamorte",
+      "last_on_frame": 11968,
+      "distance_on_px": 79.79709156242536,
+      "distance_off_px": 79.48644870221148,
+      "nearest_other_player_px": 85.38589434256988,
+      "estimated_impulse_field_s": 0.00400447334955031,
+      "free_flight_rmse_px": 0.12012901258131414,
+      "nearby_events": []
+    },
+    {
+      "frame": 12108,
+      "actor": "deepexsense",
+      "last_on_frame": 12107,
+      "distance_on_px": 98.37041466227338,
+      "distance_off_px": 95.56208389336221,
+      "nearest_other_player_px": 53.74814659250772,
+      "estimated_impulse_field_s": 0.005863059795510682,
+      "free_flight_rmse_px": 0.25777041420541913,
+      "nearby_events": []
+    },
+    {
+      "frame": 12116,
+      "actor": "deepexsense",
+      "last_on_frame": 12115,
+      "distance_on_px": 85.94054975962389,
+      "distance_off_px": 82.60798440830578,
+      "nearest_other_player_px": 68.44690340658589,
+      "estimated_impulse_field_s": 0.002422094922170666,
+      "free_flight_rmse_px": 0.09187134796109567,
+      "nearby_events": []
+    },
+    {
+      "frame": 12128,
+      "actor": "deepexsense",
+      "last_on_frame": 12127,
+      "distance_on_px": 65.9848654081737,
+      "distance_off_px": 62.67785745200375,
+      "nearest_other_player_px": 57.6996660000012,
+      "estimated_impulse_field_s": 0.09445242251453788,
+      "free_flight_rmse_px": 3.237947494111603,
+      "nearby_events": [
+        "kick/Akashi/12132"
+      ]
+    },
+    {
+      "frame": 12135,
+      "actor": "deepexsense",
+      "last_on_frame": 12134,
+      "distance_on_px": 59.250757317645316,
+      "distance_off_px": 61.36101978141171,
+      "nearest_other_player_px": 60.22459241075859,
+      "estimated_impulse_field_s": 0.18909705082605222,
+      "free_flight_rmse_px": 5.503746636804563,
+      "nearby_events": [
+        "kick/Akashi/12132",
+        "kick/ingannamorte/12142"
+      ]
+    }
+  ]
+}
