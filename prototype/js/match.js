@@ -87,6 +87,7 @@ export function createMatch(format, human, seconds = 120, random = Math.random) 
       match.delay = ticks(3);
     }
     if (--match.remaining === 0) match.phase = 'finished';
+    return inputs;
   }
   kickoff();
   return match;

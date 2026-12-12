@@ -96,3 +96,21 @@ body {
 #restart:hover { background: #d3ffa2; }
 .controls { order: 2; width: 100%; }
 .toolbar { row-gap: 6px; }
+button:not(#restart), dialog {
+  background: #192f4a;
+  border: 1px solid #547da3;
+  color: #eef7ff;
+  font: inherit;
+  border-radius: 7px;
+  padding: 6px 12px;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+button:not(#restart):enabled:hover { background: #285071; }
+#notice, .developer { color: #a9defa; }
+#notice:not(:empty) { position: absolute; z-index: 1; bottom: 1rem; left: 1rem; padding: 6px 12px; background: #10233aed; border-radius: 6px; pointer-events: none; }
+dialog { width: min(460px, 90vw); padding: 24px; line-height: 1.5; }
+dialog::backdrop { background: #081322a8; }
+dialog h2 { margin: 0; }
+dialog button { width: 100%; }
+#seek { flex: 1; min-width: 150px; accent-color: #b7ee76; }

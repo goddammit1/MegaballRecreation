@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Арена · Разбор эпизода</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="arena">
+    <header class="toolbar">
+      <h1>Разбор эпизода</h1>
+      <input type="file" id="file" accept=".json,application/json" aria-label="Запись матча">
+      <select id="events" disabled aria-label="Зажатия"><option>Зажатия</option></select>
+      <div class="settings" style="width:100%">
+        <button id="prev" disabled aria-label="Предыдущий тик">◀</button>
+        <button id="play" disabled>Смотреть</button>
+        <button id="next" disabled aria-label="Следующий тик">▶</button>
+        <select id="rate" aria-label="Скорость"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option><option value=".1">⅒×</option></select>
+        <input id="seek" type="range" min="0" max="0" value="0" disabled aria-label="Тик">
+        <output id="time"></output>
+      </div>
+      <p class="controls" id="details">Выберите JSON-файл, сохранённый в игре. Пробел — пауза, стрелки — по одному тику.</p>
+    </header>
+    <div class="canvas-wrap"><canvas id="game-canvas"></canvas></div>
+  </main>
+  <script type="module" src="./js/viewer.js"></script>
+</body>
+</html>
