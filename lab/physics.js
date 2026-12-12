@@ -3,6 +3,42 @@
   const REFERENCE = 1629.5;
   const WIDTH = 1;
   const HEIGHT = 0.62;
+  // BEGIN movement_config.py
+  const PLAYER_MOVEMENT = {
+    runSpeed: 0.108, // оценка по Akashi, поля/с
+    sprintSpeed: 0.154, // оценка по Akashi, поля/с
+    driveResponseRate: 16, // старты обычного бега, с⁻¹
+    coastDampingRate: 10, // остановки с обычного бега, с⁻¹
+    sprintResponseRate: 16, // допущение, вход в спринт, с⁻¹
+    sprintCoastDampingRate: 10, // допущение, остановка со спринта, с⁻¹
+    normalizeRunDiagonal: true, // поддержано обычным бегом
+    normalizeSprintDiagonal: true, // допущение, три диагонали
+    turnResponseRate: null, // допущение, null наследует активный отклик
+    reverseResponseRate: null, // допущение, null наследует активный отклик
+  };
+  function movementInput(player, x, y, sprint) {
+    const c = PLAYER_MOVEMENT;
+    const length = Math.hypot(x, y);
+    if (!length) {
+      player.lastInputX = player.lastInputY = 0;
+      return {rate: player.lastSprint ? c.sprintCoastDampingRate : c.coastDampingRate, divisor: 1};
+    }
+    const normalized = sprint ? c.normalizeSprintDiagonal : c.normalizeRunDiagonal;
+    const active = sprint ? c.sprintResponseRate : c.driveResponseRate;
+    const dx = x / length, dy = y / length;
+    if (dx !== player.lastInputX || dy !== player.lastInputY) {
+      const dot = dx * (player.lastInputX || 0) + dy * (player.lastInputY || 0);
+      player.turnRate = dot < -0.999999 ? c.reverseResponseRate :
+        (player.lastInputX || player.lastInputY) ? c.turnResponseRate : null;
+    } else if (player.lastSprint !== !!sprint) {
+      player.turnRate = null;
+    }
+    player.lastInputX = dx;
+    player.lastInputY = dy;
+    player.lastSprint = !!sprint;
+    return {rate: player.turnRate ?? active, divisor: normalized ? length : 1};
+  }
+  // END movement_config.py
   const HZ = 60;
   const DT = 1 / HZ;
   const PLAYER_RADIUS = 35.7 / REFERENCE;
@@ -14,9 +50,15 @@
   const INSET = 22.6 / REFERENCE;
   const DAMPING = 1.33;
   const WALL_BOUNCE = [0.68, 0.77];
-  const TANGENT = 0.98;
+  // Effective per-impact retention calibrated only at 60 Hz. Not a friction
+  // coefficient or a dt law. Other tick rates in tests probe stability only.
+  const WALL_TANGENT_60HZ = 0.98;
   const KICK = 0.334;
   const RANGE = 62;
+  const EXTENTS = [WIDTH, HEIGHT];
+  const MAX_PASSES = 4;
+  const POSITION_EPS = 0.01 / REFERENCE;
+  const SPEED_EPS = 0.01 / REFERENCE;
   const ZERO = [0, 0];
 
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -26,6 +68,7 @@
     const setups = {
       range: [[0.32, 0.31], [0.32 + 60 / REFERENCE, 0.31], ZERO],
       dribble: [[0.26, 0.39], [0.26 + SEPARATION, 0.39], ZERO],
+      oblique: [[0.38, 0.31], [0.55, 0.33], [-0.38, 0]],
       rebound: [[0.20, 0.48], [0.37, 0.30], [0.22, -0.65]],
     };
     const [player, ball, speed] = setups[scenario];
@@ -33,7 +76,10 @@
       player: { position: vector(player), velocity: vector(ZERO) },
       ball: { position: vector(ball), velocity: vector(speed) },
       range: RANGE,
+      firstImpactMs: null,
       contactCount: 0,
+      contactTicks: 0,
+      touching: false,
       rebounds: 0,
       kick: null,
     };
@@ -47,14 +93,70 @@
     }
   }
 
-  function boundBall(ball) {
-    ball.position[0] = clamp(ball.position[0], INSET, WIDTH - INSET);
-    ball.position[1] = clamp(ball.position[1], INSET, HEIGHT - INSET);
+  // Projection is not a wall impact. Only advanceBall applies wall restitution.
+  function constrainBall(ball) {
+    let blocked = false;
+    for (let axis = 0; axis < 2; axis++) {
+      const high = EXTENTS[axis] - INSET;
+      const x = ball.position[axis];
+      ball.position[axis] = clamp(x, INSET, high);
+      const v = ball.velocity[axis];
+      if (x !== ball.position[axis]) blocked = true;
+      if ((x <= INSET && v < 0) || (x >= high && v > 0)) {
+        ball.velocity[axis] = 0;
+        blocked = true;
+      }
+    }
+    return blocked;
+  }
+
+  function stabilize(player, ball) {
+    let pinned = constrainBall(ball);
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      const dx = ball.position[0] - player.position[0];
+      const dy = ball.position[1] - player.position[1];
+      const distance = Math.hypot(dx, dy);
+      const n = distance > 1e-10 ? [dx / distance, dy / distance] : [1, 0];
+      const depth = SEPARATION - distance;
+      if (depth <= POSITION_EPS) break;
+
+      // Prefer moving the player when the ball is pinned. In a corner the
+      // player may also be blocked, so use only available separation axes.
+      const movePlayer = [0, 0], moveBall = [0, 0];
+      let weight = 0;
+      for (let i = 0; i < 2; i++) {
+        const p = player.position[i], b = ball.position[i];
+        const playerFree = n[i] > 0 ? p > PLAYER_RADIUS : p < EXTENTS[i] - PLAYER_RADIUS;
+        const ballFree = n[i] > 0 ? b < EXTENTS[i] - INSET : b > INSET;
+        if (playerFree && (pinned || !ballFree)) movePlayer[i] = -n[i];
+        else if (ballFree) moveBall[i] = n[i];
+        else continue;
+        weight += n[i] * n[i];
+      }
+      if (weight < 1e-12) break;
+      for (let i = 0; i < 2; i++) {
+        player.position[i] = clamp(player.position[i] + depth * movePlayer[i] / weight,
+          PLAYER_RADIUS, EXTENTS[i] - PLAYER_RADIUS);
+        ball.position[i] += depth * moveBall[i] / weight;
+      }
+      pinned = constrainBall(ball) || pinned;
+    }
+    if (!pinned) return;
+    // Use the final normal. Remove only relative closing, without restitution.
+    const dx = ball.position[0] - player.position[0];
+    const dy = ball.position[1] - player.position[1];
+    const distance = Math.hypot(dx, dy);
+    if (distance < 1e-10) return;
+    const closing = (dx * (player.velocity[0] - ball.velocity[0])
+                   + dy * (player.velocity[1] - ball.velocity[1])) / distance;
+    if (closing > SPEED_EPS) {
+      player.velocity[0] -= closing * dx / distance;
+      player.velocity[1] -= closing * dy / distance;
+    }
   }
 
   function advanceBall(state, duration) {
     const { ball } = state;
-    const limits = [WIDTH, HEIGHT];
     let remaining = duration;
     while (remaining > 1e-10) {
       let until = remaining;
@@ -62,7 +164,7 @@
       for (let axis = 0; axis < 2; axis++) {
         const speed = ball.velocity[axis];
         if (Math.abs(speed) < 1e-10) continue;
-        const edge = speed > 0 ? limits[axis] - INSET : INSET;
+        const edge = speed > 0 ? EXTENTS[axis] - INSET : INSET;
         const fraction = Math.max(0, (edge - ball.position[axis]) * DAMPING / speed);
         if (fraction >= 1) continue;
         const duration = -Math.log1p(-fraction) / DAMPING;
@@ -74,47 +176,102 @@
       travel(ball, until);
       remaining -= until;
       if (hit === -1) break;
-      ball.position[hit] = ball.velocity[hit] > 0 ? limits[hit] - INSET : INSET;
+      ball.position[hit] = ball.velocity[hit] > 0 ? EXTENTS[hit] - INSET : INSET;
       ball.velocity[hit] *= -WALL_BOUNCE[hit];
-      ball.velocity[1 - hit] *= TANGENT;
+      ball.velocity[1 - hit] *= WALL_TANGENT_60HZ;
       state.rebounds++;
     }
+  }
+
+  function contactImpulse(player, ball, normal) {
+    const approach = normal.reduce((sum, component, axis) =>
+      sum + (ball.velocity[axis] - player.velocity[axis]) * component, 0);
+    return -Math.min(approach, 0) * (1 + CONTACT_RESTITUTION)
+      / (BALL_INVERSE_MASS + PLAYER_INVERSE_MASS);
+  }
+
+  // Optional refinement for isolated entries. The player's input was integrated
+  // once for this tick. Reject wall encounters and retain the standard solver.
+  function refineEntry(state, duration) {
+    const { player, ball } = state;
+    const inside = (p, margin) => p.every((x, i) =>
+      x > margin + POSITION_EPS && x < EXTENTS[i] - margin - POSITION_EPS);
+    const playerAt = t => player.position.map((x, i) => x + (t - duration) * player.velocity[i]);
+    const ballAt = t => ball.position.map((x, i) => x - Math.expm1(-DAMPING * t) * ball.velocity[i] / DAMPING);
+    const gap = t => {
+      const p = playerAt(t), b = ballAt(t);
+      return Math.hypot(b[0] - p[0], b[1] - p[1]) - SEPARATION;
+    };
+    if (gap(duration) >= 0 || gap(0) <= POSITION_EPS ||
+        !inside(ball.position, INSET) || !inside(ballAt(duration), INSET) ||
+        !inside(playerAt(0), PLAYER_RADIUS) || !inside(player.position, PLAYER_RADIUS)) return false;
+
+    let lo = 0, hi = duration;
+    for (let j = 0; j < 24; j++) {
+      const mid = (lo + hi) / 2;
+      if (gap(mid) > 0) lo = mid;
+      else hi = mid;
+    }
+    const p = playerAt(hi);
+    const candidate = {position: vector(ball.position), velocity: vector(ball.velocity)};
+    travel(candidate, hi);
+    const delta = candidate.position.map((x, i) => x - p[i]);
+    const length = Math.hypot(...delta);
+    const normal = delta.map(x => x / length);
+    const impulse = contactImpulse(player, candidate, normal);
+    if (!(impulse > 0)) return false;
+    const velocity = player.velocity.map((v, i) => v - normal[i] * impulse * PLAYER_INVERSE_MASS);
+    const target = p.map((x, i) => x + velocity[i] * (duration - hi));
+    for (let i = 0; i < 2; i++) candidate.velocity[i] += normal[i] * impulse * BALL_INVERSE_MASS;
+    travel(candidate, duration - hi);
+    if (!inside(candidate.position, INSET) || !inside(target, PLAYER_RADIUS)) return false;
+    for (let i = 0; i < 2; i++) {
+      player.position[i] = target[i];
+      player.velocity[i] = velocity[i];
+      ball.position[i] = candidate.position[i];
+      ball.velocity[i] = candidate.velocity[i];
+    }
+    if (state.firstImpactMs === null) state.firstImpactMs = hi * 1000;
+    return true;
   }
 
   function step(state, input, duration = DT) {
     const { player, ball } = state;
     const length = Math.hypot(...input.direction);
-    const speed = input.sprint ? 0.154 : 0.108;
-    const blend = -Math.expm1(-(length ? 16 : 10) * duration);
-    const extents = [WIDTH, HEIGHT];
+    const speed = input.sprint ? PLAYER_MOVEMENT.sprintSpeed : PLAYER_MOVEMENT.runSpeed;
+    const {rate, divisor} = movementInput(player, ...input.direction, input.sprint);
+    const blend = -Math.expm1(-rate * duration);
     for (let axis = 0; axis < 2; axis++) {
-      const desired = length ? input.direction[axis] * speed / length : 0;
+      const desired = length ? input.direction[axis] * speed / divisor : 0;
       player.velocity[axis] += (desired - player.velocity[axis]) * blend;
       const start = player.position[axis];
       player.position[axis] = clamp(start + player.velocity[axis] * duration,
-        PLAYER_RADIUS, extents[axis] - PLAYER_RADIUS);
+        PLAYER_RADIUS, EXTENTS[axis] - PLAYER_RADIUS);
       player.velocity[axis] = (player.position[axis] - start) / duration;
     }
-    advanceBall(state, duration);
+    const refined = input.refine && !input.kick && !state.touching && refineEntry(state, duration);
+    if (!refined) advanceBall(state, duration);
     const offset = ball.position.map((value, axis) => value - player.position[axis]);
     const distance = Math.hypot(...offset);
     const normal = distance > 1e-10 ? offset.map((value) => value / distance) : [1, 0];
+    const touching = distance <= SEPARATION + POSITION_EPS;
+    if ((touching || refined) && !state.touching) state.contactCount++;
+    if (touching || refined) state.contactTicks++;
+    state.touching = touching;
     if (distance < SEPARATION) {
       const overlap = SEPARATION - distance;
-      const approach = normal.reduce((total, component, axis) =>
-        total + (ball.velocity[axis] - player.velocity[axis]) * component, 0);
       const totalInverseMass = BALL_INVERSE_MASS + PLAYER_INVERSE_MASS;
-      const impulse = -Math.min(approach, 0) * (1 + CONTACT_RESTITUTION) / totalInverseMass;
+      const impulse = refined ? 0 : contactImpulse(player, ball, normal);
+      if (impulse > 0 && state.firstImpactMs === null) state.firstImpactMs = duration * 1000;
       for (let axis = 0; axis < 2; axis++) {
         const correction = normal[axis] * overlap / totalInverseMass;
         ball.position[axis] += correction * BALL_INVERSE_MASS;
         player.position[axis] = clamp(player.position[axis] - correction * PLAYER_INVERSE_MASS,
-          PLAYER_RADIUS, extents[axis] - PLAYER_RADIUS);
+          PLAYER_RADIUS, EXTENTS[axis] - PLAYER_RADIUS);
         ball.velocity[axis] += normal[axis] * impulse * BALL_INVERSE_MASS;
         player.velocity[axis] -= normal[axis] * impulse * PLAYER_INVERSE_MASS;
       }
-      boundBall(ball);
-      if (impulse > 1e-8) state.contactCount++;
+      stabilize(player, ball);
     }
     if (input.kick) {
       const rangeDistance = Math.max(distance, SEPARATION) * REFERENCE;
@@ -126,7 +283,7 @@
     }
   }
 
-  const api = { REFERENCE, WIDTH, HEIGHT, DT, PLAYER_RADIUS, BALL_RADIUS, INSET, RANGE, makeState, step };
+  const api = { PLAYER_MOVEMENT, REFERENCE, WIDTH, HEIGHT, DT, PLAYER_RADIUS, BALL_RADIUS, INSET, RANGE, makeState, step };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.CourtPhysics = api;
 })();

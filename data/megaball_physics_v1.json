@@ -18,5 +18,50 @@
   "kick_direction": "centers",
   "kick_charging": false,
   "kick_range_center_distance_ref_px": 62,
-  "kick_range_sensitivity_ref_px": [58, 68]
+  "kick_range_sensitivity_ref_px": [
+    58,
+    68
+  ],
+  "player_movement": {
+    "runSpeed": {
+      "value": 0.108,
+      "status": "оценка по Akashi, поля/с"
+    },
+    "sprintSpeed": {
+      "value": 0.154,
+      "status": "оценка по Akashi, поля/с"
+    },
+    "driveResponseRate": {
+      "value": 16,
+      "status": "старты обычного бега, с⁻¹"
+    },
+    "coastDampingRate": {
+      "value": 10,
+      "status": "остановки с обычного бега, с⁻¹"
+    },
+    "sprintResponseRate": {
+      "value": 16,
+      "status": "допущение, вход в спринт, с⁻¹"
+    },
+    "sprintCoastDampingRate": {
+      "value": 10,
+      "status": "допущение, остановка со спринта, с⁻¹"
+    },
+    "normalizeRunDiagonal": {
+      "value": true,
+      "status": "поддержано обычным бегом"
+    },
+    "normalizeSprintDiagonal": {
+      "value": true,
+      "status": "допущение, три диагонали"
+    },
+    "turnResponseRate": {
+      "value": null,
+      "status": "допущение, null наследует активный отклик"
+    },
+    "reverseResponseRate": {
+      "value": null,
+      "status": "допущение, null наследует активный отклик"
+    }
+  }
 }

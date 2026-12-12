@@ -1,14 +1,12 @@
-import { FIELD, PLAYER_MOVEMENT } from './config.js';
+import { FIELD, movementInput } from './config.js';
 
 const TRAIL_LIFETIME = 0.36;
 // Less than 0.02 px of remaining travel at the coasting rate.
 const STOP_SPEED = 0.0001;
 
 export function stepPlayerMovement(player, inputX, inputY, sprinting, dt) {
-  const { driveResponseRate, coastDampingRate } = PLAYER_MOVEMENT;
   const inputLength = Math.hypot(inputX, inputY);
-  const rate = inputLength ? driveResponseRate : coastDampingRate;
-  const directionLength = inputLength || 1;
+  const {rate, divisor: directionLength} = movementInput(player, inputX, inputY, sprinting);
   const speed = sprinting ? player.sprintSpeed : player.runSpeed;
   const targetVX = inputX * speed / directionLength;
   const targetVY = inputY * speed / directionLength;

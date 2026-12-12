@@ -37,6 +37,7 @@
       <nav aria-label="Упражнения">
         <button type="button" data-mode="range" aria-pressed="true">Дальность</button>
         <button type="button" data-mode="dribble" aria-pressed="false">Ведение</button>
+        <button type="button" data-mode="oblique" aria-pressed="false">Косое касание</button>
         <button type="button" data-mode="rebound" aria-pressed="false">Отскок</button>
       </nav>
     </header>
@@ -49,8 +50,12 @@
       <div class="metric"><span>Расстояние до мяча</span><output id="distance">60,0 px</output></div>
       <div class="metric"><span>Скорость мяча</span><output id="speed">0,000 поля/с</output></div>
       <div class="metric"><span>Последний удар</span><output id="strike">—</output></div>
-      <div class="metric"><span>Контакты / отскоки</span><output id="counts">0 / 0</output></div>
+      <div class="metric"><span>Контакты / тики контакта / отскоки</span><output id="counts">0 / 0 / 0</output></div>
     </div>
+    <footer>
+      <label><input id="refine" type="checkbox" autocomplete="off"> Уточнять вход в контакт внутри тика</label>
+      <span>Первый импульс в тике <output id="impact">—</output></span>
+    </footer>
     <footer>
       <label for="reach">Дальность <input id="reach" type="range" min="58" max="68" step="1" value="62">
         <output id="reach-value" for="reach">62 px</output>
@@ -69,6 +74,8 @@
       const canvas = document.querySelector("canvas");
       const ctx = canvas.getContext("2d");
       const readout = ["distance", "speed", "strike", "counts"].map((id) => document.getElementById(id));
+      const refine = document.getElementById("refine");
+      const impact = document.getElementById("impact");
       const reach = document.getElementById("reach");
       const select = Array.from(document.querySelectorAll("[data-mode]"));
       const keys = new Set();
@@ -92,6 +99,7 @@
         keys.clear();
         kick = false;
         for (const button of select) button.setAttribute("aria-pressed", String(button.dataset.mode === scenario));
+        draw();
       }
 
       for (const button of select) button.addEventListener("click", () => {
@@ -106,6 +114,7 @@
         kick = true;
         canvas.focus();
       });
+      refine.addEventListener("change", () => { reset(); canvas.focus(); });
       reach.addEventListener("input", () => {
         state.range = Number(reach.value);
         document.getElementById("reach-value").value = reach.value + " px";
@@ -123,6 +132,7 @@
       function update() {
         const pressed = (first, second) => Number(keys.has(first) || keys.has(second));
         Physics.step(state, {
+          refine: refine.checked,
           direction: [pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft"),
             pressed("KeyS", "ArrowDown") - pressed("KeyW", "ArrowUp")],
           sprint: Boolean(pressed("ShiftLeft", "ShiftRight")),
@@ -180,7 +190,8 @@
         readout[2].value = state.kick
           ? (state.kick.hit ? "Попадание" : "Вне дальности") + " · " + asText(state.kick.distance, 1) + " px"
           : "—";
-        readout[3].value = state.contactCount + " / " + state.rebounds;
+        impact.value = state.firstImpactMs === null ? "—" : asText(state.firstImpactMs, 2) + " мс";
+        readout[3].value = [state.contactCount, state.contactTicks, state.rebounds].join(" / ");
       }
 
       function animate(now) {

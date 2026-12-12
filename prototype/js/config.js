@@ -29,10 +29,39 @@ export const BALL_CONTACT = {
 };
 
 // Field-width units are used on both axes.
+// BEGIN movement_config.py
 export const PLAYER_MOVEMENT = {
-  runSpeed: 0.108,
-  sprintSpeed: 0.154,
-  // Exponential response rates in inverse seconds.
-  driveResponseRate: 16,
-  coastDampingRate: 10
+  runSpeed: 0.108, // оценка по Akashi, поля/с
+  sprintSpeed: 0.154, // оценка по Akashi, поля/с
+  driveResponseRate: 16, // старты обычного бега, с⁻¹
+  coastDampingRate: 10, // остановки с обычного бега, с⁻¹
+  sprintResponseRate: 16, // допущение, вход в спринт, с⁻¹
+  sprintCoastDampingRate: 10, // допущение, остановка со спринта, с⁻¹
+  normalizeRunDiagonal: true, // поддержано обычным бегом
+  normalizeSprintDiagonal: true, // допущение, три диагонали
+  turnResponseRate: null, // допущение, null наследует активный отклик
+  reverseResponseRate: null, // допущение, null наследует активный отклик
 };
+export function movementInput(player, x, y, sprint) {
+  const c = PLAYER_MOVEMENT;
+  const length = Math.hypot(x, y);
+  if (!length) {
+    player.lastInputX = player.lastInputY = 0;
+    return {rate: player.lastSprint ? c.sprintCoastDampingRate : c.coastDampingRate, divisor: 1};
+  }
+  const normalized = sprint ? c.normalizeSprintDiagonal : c.normalizeRunDiagonal;
+  const active = sprint ? c.sprintResponseRate : c.driveResponseRate;
+  const dx = x / length, dy = y / length;
+  if (dx !== player.lastInputX || dy !== player.lastInputY) {
+    const dot = dx * (player.lastInputX || 0) + dy * (player.lastInputY || 0);
+    player.turnRate = dot < -0.999999 ? c.reverseResponseRate :
+      (player.lastInputX || player.lastInputY) ? c.turnResponseRate : null;
+  } else if (player.lastSprint !== !!sprint) {
+    player.turnRate = null;
+  }
+  player.lastInputX = dx;
+  player.lastInputY = dy;
+  player.lastSprint = !!sprint;
+  return {rate: player.turnRate ?? active, divisor: normalized ? length : 1};
+}
+// END movement_config.py
