@@ -9,8 +9,7 @@ const CONTACT_RADIUS = physics.PLAYER_RADIUS * width;
 const SPRINT_SECONDS = 1.7;
 const RECOVERY_SECONDS = 2.4;
 const CHARGE_SECONDS = 1;
-// Experimental full-charge median for group C, docs/charge.md.
-const FULL_KICK = 0.431;
+const SUPER_KICK_MULTIPLIER = 1.3;
 
 export function createArena(players) {
   const state = {
@@ -41,7 +40,7 @@ export function createArena(players) {
     }
 
     const full = action === 'release' && controlled.charge >= 1;
-    const strength = full ? FULL_KICK : physics.KICK;
+    const strength = physics.KICK * (full ? SUPER_KICK_MULTIPLIER : 1);
     controlled.charge = charging ? Math.min(1, controlled.charge + DT / CHARGE_SECONDS) : 0;
     controlled.kickRing = charging ? (controlled.charge >= 1 ? 'super' : 'normal') : null;
 
