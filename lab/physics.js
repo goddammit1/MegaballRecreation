@@ -315,26 +315,104 @@
     }
   }
 
-  // Arena bodies use field widths for both position and velocity.
-  function stepArena(state, players, kickStrength) {
-    advanceBall(state, DT, state.extents);
-    if (state.concedingTeam) return;
-    for (const player of players) {
-      if (Math.hypot(player.position[0] - state.ball.position[0],
-          player.position[1] - state.ball.position[1]) < SEPARATION) {
-        state.lastContact = player.id;
-        resolveContact(state.ball, player, state.extents);
-        const [x, y] = state.ball.position;
-        if (state.ball.goal && !inset(state.ball, 0, y) && (x <= 0 || x >= state.extents[0])) {
-          state.concedingTeam = x <= 0 ? 'blue' : 'red';
-          return;
+  // Jacobi sweeps: every pair reads the same snapshot. A displacement can
+  // create a new contact, including one with a player already checked.
+  function solveContacts(state, players, includeBall = true) {
+    const { ball, extents } = state;
+    const bodies = [...players].sort((a, b) =>
+      a.position[0] - b.position[0] || a.position[1] - b.position[1] ||
+      a.velocity[0] - b.velocity[0] || a.velocity[1] - b.velocity[1] ||
+      String(a.id).localeCompare(String(b.id)));
+    if (includeBall) bodies.unshift(ball);
+    const delta = bodies.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, count: 0 }));
+    const touched = new Set();
+    const contacts = [];
+    let strongest = -1;
+    for (let pass = 0; pass < 96; pass++) {
+      contacts.length = 0;
+      for (let i = 0; i < bodies.length; i++) {
+        const a = bodies[i], isBall = a === ball;
+        const radius = isBall ? SEPARATION : 2 * PLAYER_RADIUS;
+        const wa = isBall ? BALL_INVERSE_MASS : PLAYER_INVERSE_MASS;
+        const wb = PLAYER_INVERSE_MASS;
+        for (let j = i + 1; j < bodies.length; j++) {
+          const b = bodies[j];
+          const dx = a.position[0] - b.position[0], dy = a.position[1] - b.position[1];
+          if (Math.abs(dx) > radius + POSITION_EPS || Math.abs(dy) > radius + POSITION_EPS) continue;
+          const d = Math.hypot(dx, dy), depth = radius - d;
+          if (depth < -POSITION_EPS) continue;
+          const nx = d ? dx / d : 1, ny = d ? dy / d : 0;
+          const closing = (b.velocity[0] - a.velocity[0]) * nx + (b.velocity[1] - a.velocity[1]) * ny;
+          if (depth <= POSITION_EPS / 10 && closing <= SPEED_EPS) continue;
+          const bounce = isBall && !touched.has(b) ? CONTACT_RESTITUTION : 0;
+          const impulse = Math.max(0, closing) * (1 + bounce) / (wa + wb);
+          const correction = Math.max(0, depth) / (wa + wb);
+          if (isBall) {
+            touched.add(b);
+            if (impulse > strongest) {
+              state.lastContact = b.id;
+              strongest = impulse;
+            }
+          }
+          const da = delta[i], db = delta[j];
+          da.count++;
+          db.count++;
+          contacts.push({ da, db, nx, ny, wa, wb, impulse, correction });
         }
       }
+      if (!contacts.length) break;
+      // Only damp shared contacts. A squeeze elsewhere on the pitch must
+      // not reduce restitution for a separate, isolated collision.
+      for (const { da, db, nx, ny, wa, wb, impulse, correction } of contacts) {
+        const degree = Math.max(da.count, db.count);
+        const push = correction / degree, kick = impulse / degree;
+        da.x += nx * push * wa;
+        da.y += ny * push * wa;
+        db.x -= nx * push * wb;
+        db.y -= ny * push * wb;
+        da.vx += nx * kick * wa;
+        da.vy += ny * kick * wa;
+        db.vx -= nx * kick * wb;
+        db.vy -= ny * kick * wb;
+      }
+      for (const [i, body] of bodies.entries()) {
+        const change = delta[i];
+        if (!change.count) continue;
+        body.position[0] += change.x;
+        body.position[1] += change.y;
+        body.velocity[0] += change.vx;
+        body.velocity[1] += change.vy;
+        change.x = change.y = change.vx = change.vy = change.count = 0;
+        if (body === ball) {
+          constrainBall(ball, extents);
+        } else {
+          const limit = body.inset ?? PLAYER_RADIUS;
+          for (let axis = 0; axis < 2; axis++) {
+            const high = extents[axis] - limit;
+            const x = body.position[axis], v = body.velocity[axis];
+            body.position[axis] = clamp(x, limit, high);
+            if ((x <= limit && v < 0) || (x >= high && v > 0)) body.velocity[axis] = 0;
+          }
+        }
+      }
+    }
+  }
+
+  // Arena bodies use field widths for both position and velocity.
+  function stepArena(state, players, kickStrength) {
+    state.lastContact = null;
+    advanceBall(state, DT, state.extents);
+    if (state.concedingTeam) return;
+    solveContacts(state, players);
+    const [x, y] = state.ball.position;
+    if (state.ball.goal && !inset(state.ball, 0, y) && (x <= 0 || x >= state.extents[0])) {
+      state.concedingTeam = x <= 0 ? 'blue' : 'red';
+      return;
     }
     if (kickStrength) kickBall(state, players[0], kickStrength);
   }
 
-  const api = { PLAYER_MOVEMENT, REFERENCE, WIDTH, HEIGHT, DT, PLAYER_RADIUS, BALL_RADIUS, INSET, RANGE, KICK, WALL_BOUNCE, WALL_TANGENT_60HZ, kickBall, advanceBall, makeState, step, stepArena };
+  const api = { PLAYER_MOVEMENT, REFERENCE, WIDTH, HEIGHT, DT, PLAYER_RADIUS, BALL_RADIUS, INSET, RANGE, KICK, DAMPING, WALL_BOUNCE, WALL_TANGENT_60HZ, kickBall, advanceBall, makeState, step, stepArena, solveContacts };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.CourtPhysics = api;
 })();

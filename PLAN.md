@@ -31,3 +31,7 @@ node prototype/server.js
 ## ИИ
 
 [Контроллер](prototype/js/controller.js) подключает [спарринг-бота](prototype/js/bot.js) и [командную тактику](prototype/js/team_ai.js). [Сверка с видео и допущения](docs/megaball_ai_improvement.md). Для проверки всех режимов запустите `node scripts/check_matches.mjs`.
+
+## Проверка контактов
+
+[Покадровый повтор по видео и проверка порядка столкновений](docs/contact_replay.md) доступны через ссылку «Проверка контактов» в прототипе.

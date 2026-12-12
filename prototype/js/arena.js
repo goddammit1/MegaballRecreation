@@ -5,7 +5,6 @@ import { stepPlayerMovement } from './player_movement.js';
 export const physics = solver.default ?? globalThis.CourtPhysics;
 export const DT = physics.DT;
 const { width, height } = FIELD;
-const radius = physics.PLAYER_RADIUS * width;
 export const SPRINT_SECONDS = 1.7;
 const goal = { top: GOAL_TOP / width + physics.BALL_RADIUS, bottom: GOAL_BOTTOM / width - physics.BALL_RADIUS };
 
@@ -25,26 +24,6 @@ function move(p, { x = 0, y = 0, shift, charging, action }) {
   p.kickRing = charging ? (p.charge >= 1 ? 'super' : 'normal') : null;
   stepPlayerMovement(p, x, y, sprint, DT, 0);
   return action ? physics.KICK * (full ? 1.3 : 1) : 0;
-}
-
-// Equal-mass players share the correction and cancel relative closing speed.
-function separate(players) {
-  for (let i = 0; i < players.length; i++) {
-    for (let j = i + 1; j < players.length; j++) {
-      const a = players[i], b = players[j];
-      const d = Math.hypot(b.x - a.x, b.y - a.y);
-      if (d >= 2 * radius) continue;
-      const nx = d ? (b.x - a.x) / d : 1, ny = d ? (b.y - a.y) / d : 0;
-      const impulse = Math.max(0, (a.vx - b.vx) * nx + (a.vy - b.vy) * ny) / 2;
-      for (const p of [a, b]) {
-        const sign = p === a ? -1 : 1;
-        p.x = Math.min(width, Math.max(0, p.x + sign * nx * (radius - d / 2)));
-        p.y = Math.min(height, Math.max(0, p.y + sign * ny * (radius - d / 2)));
-        p.vx += sign * impulse * nx;
-        p.vy += sign * impulse * ny;
-      }
-    }
-  }
 }
 
 export function createArena(players) {
@@ -80,7 +59,9 @@ export function createArena(players) {
       move(p, {});
       p.strikeFlash = null;
     }
-    separate(players);
+    syncBodies();
+    physics.solveContacts(state, bodies, false);
+    syncPlayers();
     const dir = state.concedingTeam === 'red' ? 1 : -1;
     ball.x += dir * Math.min(500, Math.abs(ball.vx)) * DT;
     ball.x = Math.min(width + FIELD.goalDepth - ball.r, Math.max(ball.r - FIELD.goalDepth, ball.x));
@@ -89,27 +70,36 @@ export function createArena(players) {
     ball.vy = 0;
   }
 
-  function step(inputs) {
-    if (!Array.isArray(inputs)) inputs = [inputs];
-    tick++;
-    const kicks = players.map((p, i) => move(p, inputs[i] ?? {}));
-    separate(players);
+  function syncBodies() {
     for (const [i, p] of players.entries()) {
       bodies[i].position = [p.x / width, p.y / width];
       bodies[i].velocity = [p.vx, p.vy];
     }
+  }
+
+  function syncPlayers() {
+    for (const [i, body] of bodies.entries()) {
+      const p = players[i];
+      p.x = body.position[0] * width;
+      p.y = body.position[1] * width;
+      [p.vx, p.vy] = body.velocity;
+    }
+  }
+
+  function step(inputs) {
+    if (!Array.isArray(inputs)) inputs = [inputs];
+    tick++;
+    const kicks = players.map((p, i) => move(p, inputs[i] ?? {}));
+    syncBodies();
     const before = state.rebounds;
-    state.lastContact = null;
     physics.stepArena(state, bodies, 0);
+    syncPlayers();
     if (state.rebounds !== before) {
       ball.lastWallBounceTick = tick;
       ball.lastWallKickerId = ball.lastKickPlayerId;
     }
     for (const [i, body] of bodies.entries()) {
       const p = players[i];
-      p.x = body.position[0] * width;
-      p.y = body.position[1] * width;
-      [p.vx, p.vy] = body.velocity;
       if (state.lastContact === p.id) ball.lastTouchedBy = p.team;
       if (p.strikeFlash && (p.strikeFlash.progress += DT / 0.16) >= 1) p.strikeFlash = null;
       if (kicks[i] && !state.concedingTeam) {

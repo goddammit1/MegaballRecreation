@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка контактов · Megaball</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:1.35rem;margin:0}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+a{color:#98d7ff;margin-left:auto}
+canvas{width:100%;display:block;border-radius:12px;background:#102e36}
+button,select{font:inherit;color:inherit;background:#203555;border:1px solid #506585;border-radius:6px;padding:7px;cursor:pointer;max-width:100%}
+input{width:100%;margin:16px 0;accent-color:#83dbbb}
+#play{background:#96ebcd;color:#0c2432;min-width:105px}
+#stats{font-variant-numeric:tabular-nums;color:#ffe599}
+p{color:#c6d6e5;line-height:1.5}
+</style>
+<main>
+<header><h1>Проверка контактов</h1><a href="./">К матчу</a></header>
+<div class="row">
+<select id="case" aria-label="Эпизод"></select>
+<select id="speed" aria-label="Скорость"><option value="0.125">×⅛</option><option value="0.25">×¼</option><option value="0.5">×½</option><option value="1">×1</option></select>
+<label><input style="width:auto;margin:0" id="reverse" type="checkbox"> Обратный порядок игроков</label>
+</div>
+<canvas width="1080" height="500" aria-label="Расчёт движка поверх траектории из видео"></canvas>
+<input type="range" min="0" value="0" id="seek" aria-label="Шаг">
+<div class="row">
+<button id="prev" aria-label="Шаг назад">◀</button><button id="play">Пуск</button><button id="next" aria-label="Шаг вперёд">▶</button>
+<output id="time"></output><output id="stats"></output>
+</div>
+<p id="note"></p>
+<p>Источник — Yn3ZQafecNY, 60 кадров/с. Камера следует за эпизодом. Дробные номера обозначают интерполяцию пропущенных шагов. Все расстояния приведены к ширине поля 1629,5 px.</p>
+</main>
+<script type="module" src="./js/replay_view.js"></script>
+</html>
