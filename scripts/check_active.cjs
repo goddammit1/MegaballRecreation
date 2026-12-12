@@ -29,3 +29,25 @@ for(const vy of [-.12,0,.12]) for(const direction of [[0,0],[1,0],[0,1],[-1,1]])
 }
 assert.ok(maxSpeed>.5);
 console.log({n,maxSpeed});
+
+// Stabilization against a wall can rotate the line between the centers.
+const wall=P.makeState();
+const separation=P.PLAYER_RADIUS+P.BALL_RADIUS;
+wall.ball.position=[P.WIDTH-P.INSET,.31];
+wall.player.position=[
+  wall.ball.position[0]-separation*Math.cos(Math.PI/6),
+  wall.ball.position[1]-separation*Math.sin(Math.PI/6),
+];
+wall.player.velocity=[.154,0];
+const wallKick=structuredClone(wall);
+const push={direction:[1,0],sprint:true};
+P.step(wall,push);
+P.step(wallKick,{...push,kick:true});
+assert.ok(wallKick.kick.hit);
+const wallOffset=wall.ball.position.map((x,i)=>x-wall.player.position[i]);
+const wallDistance=Math.hypot(...wallOffset);
+for(let i=0;i<2;i++){
+  const impulse=wallKick.ball.velocity[i]-wall.ball.velocity[i];
+  assert.ok(Math.abs(impulse-J*wallOffset[i]/wallDistance)<1e-10,
+    'Kick at the wall must follow the centers after stabilization');
+}

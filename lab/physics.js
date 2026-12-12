@@ -274,11 +274,14 @@
       stabilize(player, ball);
     }
     if (input.kick) {
-      const rangeDistance = Math.max(distance, SEPARATION) * REFERENCE;
+      const kickOffset = ball.position.map((value, axis) => value - player.position[axis]);
+      const kickDistance = Math.hypot(...kickOffset);
+      const rangeDistance = Math.max(kickDistance, SEPARATION) * REFERENCE;
       const hit = rangeDistance <= state.range + 1e-9;
       state.kick = { hit, distance: rangeDistance };
       if (hit) {
-        for (let axis = 0; axis < 2; axis++) ball.velocity[axis] += normal[axis] * KICK;
+        const kickNormal = kickDistance > 1e-10 ? kickOffset.map((value) => value / kickDistance) : normal;
+        for (let axis = 0; axis < 2; axis++) ball.velocity[axis] += kickNormal[axis] * KICK;
       }
     }
   }
