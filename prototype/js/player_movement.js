@@ -4,7 +4,7 @@ const TRAIL_LIFETIME = 0.36;
 // Less than 0.02 px of remaining travel at the coasting rate.
 const STOP_SPEED = 0.0001;
 
-export function stepPlayerMovement(player, inputX, inputY, sprinting, dt) {
+export function stepPlayerMovement(player, inputX, inputY, sprinting, dt, radius = player.r) {
   const inputLength = Math.hypot(inputX, inputY);
   const {rate, divisor: directionLength} = movementInput(player, inputX, inputY, sprinting);
   const speed = sprinting ? player.sprintSpeed : player.runSpeed;
@@ -21,8 +21,8 @@ export function stepPlayerMovement(player, inputX, inputY, sprinting, dt) {
   const previousY = player.y;
   const nextX = previousX + dx * FIELD.width;
   const nextY = previousY + dy * FIELD.width;
-  player.x = Math.min(FIELD.width - player.r, Math.max(player.r, nextX));
-  player.y = Math.min(FIELD.height - player.r, Math.max(player.r, nextY));
+  player.x = Math.min(FIELD.width - radius, Math.max(radius, nextX));
+  player.y = Math.min(FIELD.height - radius, Math.max(radius, nextY));
   player.vx = nextX === player.x ? vx : 0;
   player.vy = nextY === player.y ? vy : 0;
   if (!inputLength && Math.hypot(player.vx, player.vy) < STOP_SPEED) {

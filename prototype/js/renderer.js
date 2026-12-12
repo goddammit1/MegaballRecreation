@@ -956,6 +956,17 @@ export class GameRenderer {
     ctx.strokeStyle = darkRing;
     ctx.stroke();
 
+    if (p.stamina !== undefined) {
+      const top = p.y - p.r - 22;
+      const barY = top < 0 ? p.y + p.r + 22 : top;
+      ctx.fillStyle = '#17243f';
+      ctx.fillRect(p.x - 26, barY, 52, 12);
+      ctx.fillStyle = '#52e783';
+      ctx.fillRect(p.x - 25, barY + 1, 50 * p.stamina, 4);
+      ctx.fillStyle = p.charge >= 1 ? '#ffce43' : '#ff5757';
+      ctx.fillRect(p.x - 25, barY + 7, 50 * p.charge, 4);
+    }
+
     // Player nameplate
     ctx.font = '700 13px "Inter", system-ui, sans-serif';
     ctx.textAlign = 'center';

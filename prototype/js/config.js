@@ -20,14 +20,6 @@ export const GOAL_BOTTOM = (FIELD.height + FIELD.goalHeight) / 2;
 export const PLAYER_RADIUS = 35.5;
 export const BALL_RADIUS = 15.5;
 
-// Starting values for the contact solver.
-export const BALL_CONTACT = {
-  ballInverseMass: 1,
-  playerInverseMass: 0.5,
-  wallBounceNormal: 0.77,
-  playerBounceNormal: 0.30
-};
-
 // Field-width units are used on both axes.
 // BEGIN movement_config.py
 export const PLAYER_MOVEMENT = {

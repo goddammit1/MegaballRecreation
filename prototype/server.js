@@ -23,9 +23,10 @@ const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
   let relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
-  const fullPath = path.join(ROOT, safePath);
+  const physics = urlPath === '/lab/physics.js';
+  const fullPath = physics ? path.join(ROOT, '../lab/physics.js') : path.join(ROOT, safePath);
 
-  if (!fullPath.startsWith(ROOT)) {
+  if (!physics && !fullPath.startsWith(ROOT)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
