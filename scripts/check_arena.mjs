@@ -31,12 +31,15 @@ double.step(quick);
 double.step(idle);
 near(double.ball.x, center + travel(kick) * (2 + Math.exp(-damping * DT)));
 
-const charged = createArena([player(-50)]);
-for (let i = 0; i < 90; i++) charged.step({ ...idle, charging: true });
-near(charged.ball.x, center);
-charged.step({ ...idle, action: 'release' });
-charged.step(idle);
-near(charged.ball.x, center + travel(0.431));
+for (const ticks of [0, 1, 30, 59, 60, 90]) {
+  const charged = createArena([player(-50)]);
+  for (let i = 0; i < ticks; i++) charged.step({ ...idle, charging: true });
+  near(charged.ball.x, center);
+  charged.step({ ...idle, action: 'release' });
+  near(charged.players[0].charge, 0);
+  charged.step(idle);
+  near(charged.ball.x, center + travel(kick * (ticks >= 60 ? 1.3 : 1)));
+}
 
 const players = [-50, -190, -270, 100, 190, 270].map(player);
 const group = createArena(players);
