@@ -17,11 +17,20 @@
           <option value="stadium">Стадион</option>
           <option value="jungle">Джунгли</option>
         </select>
-        <label for="formation">Расстановка</label>
+        <label for="formation">Формат</label>
         <select id="formation">
           <option value="1v1">1 × 1</option>
           <option value="3v3">3 × 3</option>
         </select>
+        <select id="mode" aria-label="Участие">
+          <option value="human">Играть за синих</option>
+          <option value="bots">Боты против ботов</option>
+        </select>
+        <select id="duration" aria-label="Время матча">
+          <option value="120">2 мин</option>
+          <option value="300">5 мин</option>
+        </select>
+        <button id="restart">Новый матч</button>
       </div>
     </header>
     <div class="canvas-wrap">

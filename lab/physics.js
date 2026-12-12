@@ -94,15 +94,22 @@
   }
 
   // Projection is not a wall impact. Only advanceBall applies wall restitution.
+  // Match balls can enter the goal mouth. Lab scenarios retain closed walls.
+  function inset(ball, axis, y = ball.position[1]) {
+    const goal = ball.goal;
+    return axis === 0 && goal && y > goal.top && y < goal.bottom ? 0 : INSET;
+  }
+
   function constrainBall(ball, extents) {
     let blocked = false;
     for (let axis = 0; axis < 2; axis++) {
-      const high = extents[axis] - INSET;
+      const low = inset(ball, axis);
+      const high = extents[axis] - low;
       const x = ball.position[axis];
-      ball.position[axis] = clamp(x, INSET, high);
+      ball.position[axis] = clamp(x, low, high);
       const v = ball.velocity[axis];
       if (x !== ball.position[axis]) blocked = true;
-      if ((x <= INSET && v < 0) || (x >= high && v > 0)) {
+      if ((x <= low && v < 0) || (x >= high && v > 0)) {
         ball.velocity[axis] = 0;
         blocked = true;
       }
@@ -111,6 +118,7 @@
   }
 
   function stabilize(player, ball, extents) {
+    const limit = player.inset ?? PLAYER_RADIUS;
     let pinned = constrainBall(ball, extents);
     for (let pass = 0; pass < MAX_PASSES; pass++) {
       const dx = ball.position[0] - player.position[0];
@@ -126,8 +134,8 @@
       let weight = 0;
       for (let i = 0; i < 2; i++) {
         const p = player.position[i], b = ball.position[i];
-        const playerFree = n[i] > 0 ? p > PLAYER_RADIUS : p < extents[i] - PLAYER_RADIUS;
-        const ballFree = n[i] > 0 ? b < extents[i] - INSET : b > INSET;
+        const playerFree = n[i] > 0 ? p > limit : p < extents[i] - limit;
+        const ballFree = n[i] > 0 ? b < extents[i] - inset(ball, i) : b > inset(ball, i);
         if (playerFree && (pinned || !ballFree)) movePlayer[i] = -n[i];
         else if (ballFree) moveBall[i] = n[i];
         else continue;
@@ -136,7 +144,7 @@
       if (weight < 1e-12) break;
       for (let i = 0; i < 2; i++) {
         player.position[i] = clamp(player.position[i] + depth * movePlayer[i] / weight,
-          PLAYER_RADIUS, extents[i] - PLAYER_RADIUS);
+          limit, extents[i] - limit);
         ball.position[i] += depth * moveBall[i] / weight;
       }
       pinned = constrainBall(ball, extents) || pinned;
@@ -164,7 +172,14 @@
       for (let axis = 0; axis < 2; axis++) {
         const speed = ball.velocity[axis];
         if (Math.abs(speed) < 1e-10) continue;
-        const edge = speed > 0 ? extents[axis] - INSET : INSET;
+        let edge = speed > 0 ? extents[axis] - INSET : INSET;
+        if (axis === 0 && ball.goal) {
+          const yAtWall = ball.position[1] + ball.velocity[1] * (edge - ball.position[0]) / speed;
+          if (!inset(ball, axis, yAtWall) || !inset(ball, axis) &&
+              (ball.position[0] < INSET || ball.position[0] > extents[0] - INSET)) {
+            edge = speed > 0 ? extents[0] : 0;
+          }
+        }
         const fraction = Math.max(0, (edge - ball.position[axis]) * DAMPING / speed);
         if (fraction >= 1) continue;
         const duration = -Math.log1p(-fraction) / DAMPING;
@@ -176,6 +191,11 @@
       travel(ball, until);
       remaining -= until;
       if (hit === -1) break;
+      if (hit === 0 && ball.goal && !inset(ball, 0) &&
+          (ball.position[0] <= POSITION_EPS || ball.position[0] >= extents[0] - POSITION_EPS)) {
+        state.concedingTeam = ball.velocity[0] > 0 ? 'red' : 'blue';
+        return;
+      }
       ball.position[hit] = ball.velocity[hit] > 0 ? extents[hit] - INSET : INSET;
       ball.velocity[hit] *= -WALL_BOUNCE[hit];
       ball.velocity[1 - hit] *= WALL_TANGENT_60HZ;
@@ -274,7 +294,7 @@
         const correction = normal[axis] * overlap / totalInverseMass;
         ball.position[axis] += correction * BALL_INVERSE_MASS;
         player.position[axis] = clamp(player.position[axis] - correction * PLAYER_INVERSE_MASS,
-          PLAYER_RADIUS, extents[axis] - PLAYER_RADIUS);
+          player.inset ?? PLAYER_RADIUS, extents[axis] - (player.inset ?? PLAYER_RADIUS));
         ball.velocity[axis] += normal[axis] * impulse * BALL_INVERSE_MASS;
         player.velocity[axis] -= normal[axis] * impulse * PLAYER_INVERSE_MASS;
       }
@@ -298,13 +318,23 @@
   // Arena bodies use field widths for both position and velocity.
   function stepArena(state, players, kickStrength) {
     advanceBall(state, DT, state.extents);
+    if (state.concedingTeam) return;
     for (const player of players) {
-      resolveContact(state.ball, player, state.extents);
+      if (Math.hypot(player.position[0] - state.ball.position[0],
+          player.position[1] - state.ball.position[1]) < SEPARATION) {
+        state.lastContact = player.id;
+        resolveContact(state.ball, player, state.extents);
+        const [x, y] = state.ball.position;
+        if (state.ball.goal && !inset(state.ball, 0, y) && (x <= 0 || x >= state.extents[0])) {
+          state.concedingTeam = x <= 0 ? 'blue' : 'red';
+          return;
+        }
+      }
     }
     if (kickStrength) kickBall(state, players[0], kickStrength);
   }
 
-  const api = { PLAYER_MOVEMENT, REFERENCE, WIDTH, HEIGHT, DT, PLAYER_RADIUS, BALL_RADIUS, INSET, RANGE, KICK, makeState, step, stepArena };
+  const api = { PLAYER_MOVEMENT, REFERENCE, WIDTH, HEIGHT, DT, PLAYER_RADIUS, BALL_RADIUS, INSET, RANGE, KICK, WALL_BOUNCE, WALL_TANGENT_60HZ, kickBall, advanceBall, makeState, step, stepArena };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.CourtPhysics = api;
 })();

@@ -781,7 +781,7 @@ export class TacticalTeamAI {
     // ---------------- PREDICTIVE RACE-TO-BALL (ETA) & TURNOVER DETECTION ----------------
     // Works EVEN when the ball is completely stationary and the opponent is 150-350px away!
     let nearestOpp = null;
-    let nearestOppDist = 999;
+    let nearestOppDist = Infinity;
     let bestOppETA = 99;
     let fastestOpp = null;
     for (const o of oppPlayers) {
@@ -797,7 +797,7 @@ export class TacticalTeamAI {
       }
     }
 
-    let nearestMateDist = 999;
+    let nearestMateDist = Infinity;
     let bestMateETA = 99;
     let bestGoalSideMateETA = 99;
     for (const m of teamPlayers) {
@@ -1494,7 +1494,7 @@ export class TacticalTeamAI {
           kdx * dir > 0.05;
 
         if (can2ClickWall) {
-          wantSuper = p.superCooldown <= 0 && p.stamina > 0.34 && distOppX < 780;
+          wantSuper = p.charge >= 1 && p.stamina > 0.34 && distOppX < 780;
           wantNormal = !wantSuper;
           st.kickCd = 0.20;
           st.planTimer = 0;
@@ -1512,12 +1512,12 @@ export class TacticalTeamAI {
             projGoalY < GOAL_BOTTOM + 15;
 
           if (onTarget && (this._segmentClearance(b.x, b.y, oppGoalX, projGoalY, oppPlayers, b.r) > 2 || distOppX < 460)) {
-            wantSuper = p.superCooldown <= 0 && p.stamina > 0.34 && !is5050;
+            wantSuper = p.charge >= 1 && p.stamina > 0.34 && !is5050;
             wantNormal = !wantSuper;
             st.kickCd = is5050 ? (0.16 + st.phase * 0.07) : 0.24;
             st.planTimer = 0;
           } else if (!ballPlan.shouldCarry && align >= effectiveAlign) {
-            const useSuper = ballPlan.preferSuper && p.superCooldown <= 0 && p.stamina > 0.34 && !is5050;
+            const useSuper = ballPlan.preferSuper && p.charge >= 1 && p.stamina > 0.34 && !is5050;
             wantSuper = useSuper;
             wantNormal = !useSuper;
             st.kickCd = ballPlan.kind === 'wall_hug_lift' ? 0.16 : 0.24;
@@ -1527,7 +1527,7 @@ export class TacticalTeamAI {
             st.kickCd = 0.15 + st.phase * 0.08;
             st.planTimer = 0;
           } else if (inOwnDefense && kdx * dir > 0.10) {
-            wantSuper = p.superCooldown <= 0 && p.stamina > 0.40 && distOwnX < 260;
+            wantSuper = p.charge >= 1 && p.stamina > 0.40 && distOwnX < 260;
             wantNormal = !wantSuper;
             st.kickCd = 0.22;
             st.planTimer = 0;

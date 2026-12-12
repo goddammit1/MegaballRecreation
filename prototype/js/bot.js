@@ -56,7 +56,7 @@ export class SparringBot {
 
       if (distToBall <= kickReach + 4 && botPlayer.x >= b.x - 10) {
         if (this.kickPulseCooldown <= 0) {
-          wantSuperKick = botPlayer.superCooldown <= 0 && botPlayer.stamina > 0.35;
+          wantSuperKick = botPlayer.charge >= 1 && botPlayer.stamina > 0.35;
           wantNormalKick = !wantSuperKick;
           this.kickPulseCooldown = 0.24;
           this.kickHoldTicks = 3;
@@ -152,7 +152,7 @@ export class SparringBot {
             kickDirX < -0.35 &&
             Math.abs(b.y + kickDirY * (b.x / Math.max(0.25, -kickDirX)) - H * 0.5) < 210;
 
-          if ((goodShotLine || can2ClickWall) && botPlayer.superCooldown <= 0 && botPlayer.stamina > 0.35) {
+          if ((goodShotLine || can2ClickWall) && botPlayer.charge >= 1 && botPlayer.stamina > 0.35) {
             wantSuperKick = true;
           } else {
             wantNormalKick = true;

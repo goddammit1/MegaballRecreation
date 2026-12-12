@@ -1,51 +1,18 @@
-import { FIELD, PLAYER_MOVEMENT, PLAYER_RADIUS } from './config.js';
-import { createArena, DT } from './arena.js';
+import { createMatch } from './match.js';
+import { DT } from './arena.js';
 import { GameRenderer } from './renderer.js';
-
-const { width, height } = FIELD;
-
-function player(team, name, presetId, x, y, {
-  runSpeed = PLAYER_MOVEMENT.runSpeed,
-  sprintSpeed = PLAYER_MOVEMENT.sprintSpeed
-} = {}) {
-  return {
-    team,
-    name,
-    presetId,
-    x: width * x,
-    y: height * y,
-    r: PLAYER_RADIUS,
-    runSpeed,
-    sprintSpeed,
-    vx: 0,
-    vy: 0,
-    sprintTrail: [],
-    facingX: team === 'blue' ? 1 : -1,
-    facingY: 0
-  };
-}
-
-const formations = {
-  '1v1': () => [
-    player('blue', 'Игрок 1', 'buffon', 0.30, 0.5),
-    player('red', 'Бот / Игрок 2', 'dida', 0.70, 0.5)
-  ],
-  '3v3': () => [
-    player('blue', 'Offender', 'kerzhakov', 0.435, 0.50),
-    player('blue', 'deepexsense', 'buffon', 0.365, 0.625),
-    player('blue', 'ingannamorte', 'dida', 0.365, 0.375, { runSpeed: 0.102 }),
-    player('red', 'Akashi', 'kerzhakov', 0.565, 0.50),
-    player('red', 'Хенаро', 'buffon', 0.635, 0.375),
-    player('red', 'Strдж', 'buffon', 0.635, 0.625)
-  ]
-};
 
 const canvas = document.getElementById('game-canvas');
 const theme = document.getElementById('theme');
 const formation = document.getElementById('formation');
-let arena = createArena(formations[formation.value]());
+const mode = document.getElementById('mode');
+const duration = document.getElementById('duration');
+function newMatch() {
+  return createMatch(formation.value, mode.value === 'human', Number(duration.value));
+}
+let match = newMatch();
 const renderer = new GameRenderer(canvas, theme.value, render);
-renderer.updateCamera(arena);
+renderer.updateCamera(match.arena);
 const pressedKeys = new Set();
 const movementKeys = new Set([
   'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
@@ -63,7 +30,7 @@ function wake() {
 }
 
 function render() {
-  renderer.render({ players: arena.players, ball: arena.ball, time: lastFrameTime / 1000 });
+  renderer.render({ ...match.arena, match, time: lastFrameTime / 1000 });
 }
 
 function isPressed(primary, alternate) {
@@ -77,7 +44,7 @@ function animate(now) {
   const x = Number(isPressed('ArrowRight', 'KeyD')) - Number(isPressed('ArrowLeft', 'KeyA'));
   const y = Number(isPressed('ArrowDown', 'KeyS')) - Number(isPressed('ArrowUp', 'KeyW'));
   while (elapsed >= DT) {
-    arena.step({
+    match.step({
       x, y,
       shift: isPressed('ShiftLeft', 'ShiftRight'),
       charging: pressedKeys.has('KeyE'),
@@ -85,10 +52,10 @@ function animate(now) {
     });
     elapsed -= DT;
   }
-  const panning = renderer.updateCamera(arena, dt);
+  renderer.updateCamera(match.arena, dt);
   render();
   frame = null;
-  if (panning || x || y || actions.length || pressedKeys.has('KeyE') || arena.moving()) {
+  if (match.phase !== 'finished') {
     frame = requestAnimationFrame(animate);
   }
 }
@@ -102,8 +69,9 @@ function clearInput() {
 
 function reset() {
   clearInput();
-  arena = createArena(formations[formation.value]());
-  renderer.updateCamera(arena);
+  match = newMatch();
+  wake();
+  renderer.updateCamera(match.arena);
   canvas.focus();
   render();
 }
@@ -131,7 +99,9 @@ theme.addEventListener('change', () => {
   canvas.focus();
   render();
 });
-formation.addEventListener('change', reset);
+for (const select of [formation, mode, duration]) select.addEventListener('change', reset);
+document.getElementById('restart').addEventListener('click', reset);
 
 new ResizeObserver(render).observe(canvas.parentElement);
 render();
+wake();
