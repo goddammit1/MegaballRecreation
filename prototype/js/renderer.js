@@ -1,14 +1,27 @@
 import { FIELD, GOAL_TOP, GOAL_BOTTOM } from './config.js';
 import { THEMES, createAssetStore } from './theme.js';
 
-// Margin around the 1630x810 white-line field so standing 3D goals, shadows & apron fit comfortably
+// Asset bounds are independent of the camera viewport.
 const VIEW_PAD_X = 128;
 const VIEW_PAD_Y = 78;
 const VIEW_W = FIELD.width + VIEW_PAD_X * 2;
 const VIEW_H = FIELD.height + VIEW_PAD_Y * 2;
 
+// Player-view recordings at 1920 × 1080. Convert all offsets to scene units.
+const POV_SCALE = 1669.5 / FIELD.width;
+const PAN_X = 60 / POV_SCALE;
+const PAN_Y = 108 / POV_SCALE;
+
+function follow(current, target, limit, blend) {
+  const next = current + (target - current) * blend;
+  const settled = Math.abs(target - next) < 0.05 ? target : next;
+  return Math.max(-limit, Math.min(limit, settled));
+}
+
 export class GameRenderer {
   constructor(canvas, themeId = 'stadium', onAssetLoad) {
+    this.panX = 0;
+    this.panY = 0;
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.theme = THEMES[themeId] || THEMES.stadium;
@@ -37,7 +50,18 @@ export class GameRenderer {
     this.cssH = h;
   }
 
-  render({ players, ball, cameraX = 0, time = 0 }) {
+  updateCamera({ players, ball }, dt) {
+    // Smooth the midpoint before limiting travel at the sides of the pitch.
+    const blend = dt === undefined ? 1 : -Math.expm1(-2.25 * dt);
+    const x = follow(this.panX, (players[0].x + ball.x - FIELD.width) / 2, PAN_X, blend);
+    const y = follow(this.panY, (players[0].y + ball.y - FIELD.height) / 2, PAN_Y, blend);
+    const changed = x !== this.panX || y !== this.panY;
+    this.panX = x;
+    this.panY = y;
+    return changed;
+  }
+
+  render({ players, ball, time = 0 }) {
     this.resize();
 
     const ctx = this.ctx;
@@ -51,9 +75,12 @@ export class GameRenderer {
     ctx.fillStyle = this.theme.pitch.backdrop;
     ctx.fillRect(0, 0, cw, ch);
 
-    const scale = Math.min(cw / VIEW_W, ch / VIEW_H);
-    const offsetX = (cw - VIEW_W * scale) * 0.5 + (VIEW_PAD_X - cameraX * 0.65) * scale;
-    const offsetY = (ch - VIEW_H * scale) * 0.5 + VIEW_PAD_Y * scale;
+    // Keep the touchlines in view even with a toolbar or a wide window.
+    const scale = Math.min(cw * POV_SCALE / 1920, ch / (FIELD.height + 32));
+    const marginY = (ch / scale - FIELD.height) / 2;
+    const maxY = Math.max(0, marginY - 16);
+    const offsetX = (cw - FIELD.width * scale) / 2 - this.panX * scale;
+    const offsetY = (marginY - Math.max(-maxY, Math.min(maxY, this.panY))) * scale;
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
@@ -90,7 +117,7 @@ export class GameRenderer {
 
     // Outer grass apron (richer darker green surround)
     const apronPadX = 240;
-    const apronPadY = 170;
+    const apronPadY = 240;
     const apronGrad = ctx.createRadialGradient(
       W * 0.5, H * 0.5, 280,
       W * 0.5, H * 0.5, W * 0.78
@@ -180,7 +207,9 @@ export class GameRenderer {
     ctx.shadowOffsetY = 1;
 
     // Outer pitch rectangle
+    ctx.lineWidth = 9;
     ctx.strokeRect(0, 0, W, H);
+    ctx.lineWidth = FIELD.lineWidth;
 
     // Halfway line
     ctx.beginPath();
@@ -220,7 +249,7 @@ export class GameRenderer {
     // Signature Colored GK Zones (Blue Left / Red Right!)
     const gkTop = (H - FIELD.gkHeight) * 0.5;
     ctx.save();
-    ctx.lineWidth = 6.5;
+    ctx.lineWidth = 8;
 
     // Blue left GK zone
     ctx.fillStyle = tp.gkBlueFill;
@@ -303,7 +332,7 @@ export class GameRenderer {
 
     const isLeft = side === 'left';
     const dir = isLeft ? -1 : 1; // outward direction away from pitch
-    const gx = isLeft ? 0 : W;
+    const gx = isLeft ? -4 : W + 4;
 
     // Ground footprint
     const gFrontTop = { x: gx, y: GT };
@@ -477,7 +506,7 @@ export class GameRenderer {
     this._drawGoalTube(ctx, g.crossBot, g.backBot, sideTubeW);
 
     // Standing front posts and elevated crossbar with the team-colored center pad
-    const mainTubeW = isWood ? 15.5 : 14;
+    const mainTubeW = isWood ? 20 : 16;
     this._drawGoalTube(ctx, g.gFrontTop, g.crossTop, mainTubeW);
     this._drawGoalTube(ctx, g.gFrontBot, g.crossBot, mainTubeW);
     this._drawCrossbarWithPad(ctx, g.crossTop, g.crossBot, mainTubeW + 1.5, g.isLeft);
@@ -590,9 +619,9 @@ export class GameRenderer {
     // Draw full standing cylindrical crossbar first
     this._drawGoalTube(ctx, a, b, width);
 
-    // Draw signature centered team-colored bumper pad (28% .. 72% of crossbar length)
-    const p1 = { x: this._lerp(a.x, b.x, 0.27), y: this._lerp(a.y, b.y, 0.27) };
-    const p2 = { x: this._lerp(a.x, b.x, 0.73), y: this._lerp(a.y, b.y, 0.73) };
+    // Draw signature centered team-colored bumper pad (29% .. 71% of crossbar length)
+    const p1 = { x: this._lerp(a.x, b.x, 0.29), y: this._lerp(a.y, b.y, 0.29) };
+    const p2 = { x: this._lerp(a.x, b.x, 0.71), y: this._lerp(a.y, b.y, 0.71) };
     const padW = width + 1.8;
 
     const padLight = isLeft ? tg.bluePadLight : tg.redPadLight;

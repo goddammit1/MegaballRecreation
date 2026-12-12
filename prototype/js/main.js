@@ -45,6 +45,7 @@ const theme = document.getElementById('theme');
 const formation = document.getElementById('formation');
 let arena = createArena(formations[formation.value]());
 const renderer = new GameRenderer(canvas, theme.value, render);
+renderer.updateCamera(arena);
 const pressedKeys = new Set();
 const movementKeys = new Set([
   'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
@@ -70,7 +71,8 @@ function isPressed(primary, alternate) {
 }
 
 function animate(now) {
-  elapsed += Math.max(0, Math.min(0.1, (now - lastFrameTime) / 1000));
+  const dt = Math.max(0, Math.min(0.1, (now - lastFrameTime) / 1000));
+  elapsed += dt;
   lastFrameTime = now;
   const x = Number(isPressed('ArrowRight', 'KeyD')) - Number(isPressed('ArrowLeft', 'KeyA'));
   const y = Number(isPressed('ArrowDown', 'KeyS')) - Number(isPressed('ArrowUp', 'KeyW'));
@@ -83,9 +85,10 @@ function animate(now) {
     });
     elapsed -= DT;
   }
+  const panning = renderer.updateCamera(arena, dt);
   render();
   frame = null;
-  if (x || y || actions.length || pressedKeys.has('KeyE') || arena.moving()) {
+  if (panning || x || y || actions.length || pressedKeys.has('KeyE') || arena.moving()) {
     frame = requestAnimationFrame(animate);
   }
 }
@@ -100,6 +103,7 @@ function clearInput() {
 function reset() {
   clearInput();
   arena = createArena(formations[formation.value]());
+  renderer.updateCamera(arena);
   canvas.focus();
   render();
 }

@@ -11,7 +11,7 @@ export const FIELD = {
   gkDepth: 159,
   gkHeight: 299,
   goalHeight: 326,    // Between the centers of the ground posts.
-  goalDepth: 107
+  goalDepth: 98
 };
 
 export const GOAL_TOP = (FIELD.height - FIELD.goalHeight) / 2;

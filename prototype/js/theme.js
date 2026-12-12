@@ -31,11 +31,11 @@ export const THEMES = {
     goals: {
       // Elevation projection of the standing front crossbar relative to ground posts:
       // Outward X (away from field center) + Upward Y (toward top of screen)
-      postHeightX: 44,
-      postHeightY: 42,
+      postHeightX: 50,
+      postHeightY: 50,
       // Slight elevation & backward lean of the rear net top bar
-      backTopShiftX: 8,
-      backTopShiftY: 36,
+      backTopShiftX: 3,
+      backTopShiftY: 46,
 
       outlineColor: '#22262c',
       pipeLight: '#f1f5f9',
@@ -136,10 +136,10 @@ export const THEMES = {
     },
 
     goals: {
-      postHeightX: 44,
-      postHeightY: 42,
-      backTopShiftX: 8,
-      backTopShiftY: 36,
+      postHeightX: 50,
+      postHeightY: 50,
+      backTopShiftX: 3,
+      backTopShiftY: 46,
 
       outlineColor: '#3d1908',
       pipeLight: '#c86a2b',
