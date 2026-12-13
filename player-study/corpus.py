@@ -1,4 +1,5 @@
 """Generate contact candidates without looking at model prediction errors."""
+from boundary import setting
 import json, csv, itertools, math
 from pathlib import Path
 from collections import defaultdict, Counter
@@ -64,11 +65,11 @@ def source(name):
     tangent=round(abs(u[2]*w[3]-u[3]*w[2])/max(w[1],1)/dt,1)
    kind='pair' if i else 'ball'
    label=('hold' if (end-start)/fps>=.18 else 'short' if v is None else 'glance' if tangent>abs(v) else 'approach' if v>0 else 'other')
-   yield [name,group,kind,status,label,a,start,m[0],end,b,round(m[0]/fps,3),m[1],m[4],len(g),v,tangent,round(min(ball),1) if i and ball else '',third if third<999 else '',*m[7:13]],win
+   yield [name,group,kind,status,label,a,start,m[0],end,b,round(m[0]/fps,3),m[1],m[4],len(g),v,tangent,round(min(ball),1) if i and ball else '',third if third<999 else '',*m[7:13],setting(name,near)],win
 if __name__=='__main__':
  items=sorted((r for name in sorted({p.stem.split('_')[0] for p in Path('.').glob('*.obs')}) for r in source(name)),key=lambda r:(r[0][0],r[0][7],r[0][2]))
  with open('events.csv','w',newline='') as f:
-  w=csv.writer(f,lineterminator='\n');w.writerow('id video split type context motion left first minimum last right seconds dmin support hits closing tangent ball_min other_min x1 y1 x2 y2 side1 side2'.split())
+  w=csv.writer(f,lineterminator='\n');w.writerow('id video split type context motion left first minimum last right seconds dmin support hits closing tangent ball_min other_min x1 y1 x2 y2 side1 side2 pitch'.split())
   for n,(r,_) in enumerate(items):w.writerow([n,*r])
  Path('traces.json').write_text(json.dumps([t for _,t in items]))
  print(len(items),Counter((r[0][:2],r[2],r[3]) for r,t in items))
