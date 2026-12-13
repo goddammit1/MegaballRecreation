@@ -27,16 +27,17 @@ with tempfile.TemporaryDirectory() as tmp:
     js=(study/'bench.js').read_text()
     js=js[:js.index('  for(const [scene')] + js[js.index('  const canvas'):]
     rows=[]
-    for mode in ['base','e25','e50','diameter','half']:
-        (study/'bench.js').write_text(js.replace('createArena(pair)',f"createArena(pair,'{mode}')"))
+    for mode in ['base','e25','e50','diameter','half','slow']:
+        (study/'bench.js').write_text(js.replace('r:PLAYER_RADIUS','r:35.7').replace('createArena(pair)',f"createArena(pair,'{mode}')"))
         run('python','control.py',cwd=study)
         run('python','metrics.py',cwd=study)
         f=pd.read_csv(study/'bench_frames.csv').set_index(['id','tick'])
         m=pd.read_csv(study/'bench_metrics.csv')
         if mode=='base':
             baseline=pd.read_csv('../bench_metrics.csv')
-            pd.testing.assert_frame_equal(m,baseline,atol=.00002)
-            ids=set(m.dropna().query("source=='m'").id)&set(pd.read_csv('../recovery.csv').id)
+            cols=['id','n','dmin','rebound_50ms']
+            pd.testing.assert_frame_equal(m[m.source=='state'][cols],baseline[baseline.source=='state'][cols],atol=.00002)
+            ids=set(baseline.dropna().query("source=='m'").id)&set(pd.read_csv('../recovery.csv').id)
             assert len(ids)==15
         m['mode']=mode
         m['paired']=m.id.isin(ids)

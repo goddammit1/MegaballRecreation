@@ -9,12 +9,14 @@
      const playerAt = t => player.position.map((x, i) => x + (t - duration) * player.velocity[i]);
      const ballAt = t => ball.position.map((x, i) => x - Math.expm1(-DAMPING * t) * ball.velocity[i] / DAMPING);
      const gap = t => {
-@@ -326,25 +326,38 @@
+@@ -326,26 +326,51 @@
      if (includeBall) bodies.unshift(ball);
      const delta = bodies.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, count: 0 }));
      const touched = new Set();
 +    const pairs = new Map();
 +    const mode = state.mode;
++    const restitution = mode === "e50" ? .5 : mode === "e25" ? .25 : 0;
++    const incoming = bodies.map(b => [...b.velocity]);
      const contacts = [];
      let strongest = -1;
      for (let pass = 0; pass < 96; pass++) {
@@ -33,25 +35,64 @@
 +          const d = Math.hypot(dx, dy);
 +          const key = i * bodies.length + j;
 +          let depth = radius - d;
-+          if (!isBall && mode === "half" && depth > 0) {
-+            if (!pairs.has(key)) pairs.set(key, depth / 2);
++          if (!isBall && (mode === "half" || mode === "slow") && depth > 0) {
++            if (!pairs.has(key)) pairs.set(key, depth * (mode === "slow" ? .8 : .5));
 +            depth -= pairs.get(key);
 +          }
            if (depth < -POSITION_EPS) continue;
            const nx = d ? dx / d : 1, ny = d ? dy / d : 0;
            const closing = (b.velocity[0] - a.velocity[0]) * nx + (b.velocity[1] - a.velocity[1]) * ny;
-           if (depth <= POSITION_EPS / 10 && closing <= SPEED_EPS) continue;
--          const bounce = isBall && !touched.has(b) ? CONTACT_RESTITUTION : 0;
-+          let bounce = isBall && !touched.has(b) ? CONTACT_RESTITUTION : 0;
-+          if (!isBall && (mode === "e25" || mode === "e50") &&
-+              closing > SPEED_EPS && !pairs.has(key)) {
-+            pairs.set(key, true);
-+            bounce = mode === "e25" ? .25 : .5;
+-          if (depth <= POSITION_EPS / 10 && closing <= SPEED_EPS) continue;
++          let constraint;
++          if (!isBall && restitution) {
++            constraint = pairs.get(key);
++            if (!constraint) {
++              // Freeze the target from pre-solve velocities, also for late contacts.
++              const approach = (incoming[j][0]-incoming[i][0])*nx +
++                               (incoming[j][1]-incoming[i][1])*ny;
++              constraint = {target: restitution * Math.max(0, approach), total: 0};
++              pairs.set(key, constraint);
++            }
 +          }
-           const impulse = Math.max(0, closing) * (1 + bounce) / (wa + wb);
++          const error = closing + (constraint?.target ?? 0);
++          const pending = constraint
++            ? Math.abs(Math.max(-constraint.total, error/(wa+wb))) > 1e-11
++            : closing > SPEED_EPS;
++          if (depth <= POSITION_EPS / 10 && !pending) continue;
+           const bounce = isBall && !touched.has(b) ? CONTACT_RESTITUTION : 0;
+-          const impulse = Math.max(0, closing) * (1 + bounce) / (wa + wb);
++          const impulse = constraint ? error/(wa+wb) : Math.max(0, closing)*(1+bounce)/(wa+wb);
            const correction = Math.max(0, depth) / (wa + wb);
            if (isBall) {
-@@ -398,10 +411,39 @@
+             touched.add(b);
+@@ -357,15 +382,23 @@
+           const da = delta[i], db = delta[j];
+           da.count++;
+           db.count++;
+-          contacts.push({ da, db, nx, ny, wa, wb, impulse, correction });
++          contacts.push({ da, db, nx, ny, wa, wb, impulse, correction, constraint });
+         }
+       }
+       if (!contacts.length) break;
+       // Only damp shared contacts. A squeeze elsewhere on the pitch must
+       // not reduce restitution for a separate, isolated collision.
+-      for (const { da, db, nx, ny, wa, wb, impulse, correction } of contacts) {
++      for (const { da, db, nx, ny, wa, wb, impulse, correction, constraint } of contacts) {
+         const degree = Math.max(da.count, db.count);
+-        const push = correction / degree, kick = impulse / degree;
++        const push = correction / degree;
++        let kick = impulse / degree;
++        if (constraint) {
++          // Accumulate the applied (degree-scaled) increment. Undo excess
++          // impulse when necessary, but never pull bodies together.
++          const next = Math.max(0, constraint.total + kick);
++          kick = next - constraint.total;
++          constraint.total = next;
++        }
+         da.x += nx * push * wa;
+         da.y += ny * push * wa;
+         db.x -= nx * push * wb;
+@@ -398,10 +431,39 @@
      }
    }
  

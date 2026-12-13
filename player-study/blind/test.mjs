@@ -6,13 +6,25 @@ const W=P.REFERENCE, scale=1630/W;
 function player(x,y,vx=0,team='blue'){
   return {x,y,vx:vx/W,vy:0,team,r:PLAYER_RADIUS,sprintTrail:[],...PLAYER_MOVEMENT};
 }
-const modes=['base','e25','e50','entry','half','diameter','display'];
+const modes=['base','e25','e50','entry','half','slow','diameter','display'];
 for(const mode of modes){
   const pair=[1,-1].map(s=>({position:[.4-s*35/W,.2],velocity:[s*200/W,0]}));
   P.solveContacts({mode,extents:[1,.5]},pair,false);
   const e=({e25:.25,e50:.5})[mode]??0;
   assert.ok(Math.abs(pair[0].velocity[0]*W+200*e)<1e-8);
   assert.equal(pair[1].velocity[0],-pair[0].velocity[0]||0);
+}
+// Simultaneous contacts, including unequal approach speeds and reordered input.
+for (const [mode,e] of [['e25',.25],['e50',.5]]) {
+  for (const speed of [1,200]) for (const ratio of [1,.4]) {
+    const v=[speed,0,-speed*ratio], mean=(v[0]+v[2])/3;
+    const line=v.map((u,i)=>({position:[.4+i*71.4/W,.2],velocity:[u/W,13/W]}));
+    P.solveContacts({mode,extents:[1,.5]},[line[2],line[0],line[1]],false);
+    line.forEach((b,i)=>{
+      assert.ok(Math.abs(b.velocity[0]*W-(mean-e*(v[i]-mean)))<1e-6);
+      assert.equal(b.velocity[1],13/W);
+    });
+  }
 }
 // Matched phase sweep from phase.mjs, clock from analytic damped flight.
 const csv=['moving,index,mode,tick,ms,step,next,out,player,position_error,entries'];
