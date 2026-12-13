@@ -64,10 +64,13 @@
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const vector = (point) => [...point];
 
-  function makeState(scenario = "range") {
+  // Overrides belong only to a single practice session. Arena defaults stay fixed.
+  function makeState(scenario = "range", contact = {}) {
+    const separation = contact.separation ?? SEPARATION;
     const setups = {
       range: [[0.32, 0.31], [0.32 + 60 / REFERENCE, 0.31], ZERO],
-      dribble: [[0.26, 0.39], [0.26 + SEPARATION, 0.39], ZERO],
+      approach: [[0.26, 0.31], [0.26 + 90 / REFERENCE, 0.31], ZERO],
+      dribble: [[0.26, 0.39], [0.26 + separation, 0.39], ZERO],
       oblique: [[0.38, 0.31], [0.55, 0.33], [-0.38, 0]],
       rebound: [[0.20, 0.48], [0.37, 0.30], [0.22, -0.65]],
     };
@@ -76,6 +79,7 @@
       player: { position: vector(player), velocity: vector(ZERO) },
       ball: { position: vector(ball), velocity: vector(speed) },
       range: RANGE,
+      contact: {...contact},
       firstImpactMs: null,
       contactCount: 0,
       contactTicks: 0,
@@ -117,7 +121,7 @@
     return blocked;
   }
 
-  function stabilize(player, ball, extents) {
+  function stabilize(player, ball, extents, separation = SEPARATION) {
     const limit = player.inset ?? PLAYER_RADIUS;
     let pinned = constrainBall(ball, extents);
     for (let pass = 0; pass < MAX_PASSES; pass++) {
@@ -125,7 +129,7 @@
       const dy = ball.position[1] - player.position[1];
       const distance = Math.hypot(dx, dy);
       const n = distance > 1e-10 ? [dx / distance, dy / distance] : [1, 0];
-      const depth = SEPARATION - distance;
+      const depth = separation - distance;
       if (depth <= POSITION_EPS) break;
 
       // Prefer moving the player when the ball is pinned. In a corner the
@@ -203,10 +207,10 @@
     }
   }
 
-  function contactImpulse(player, ball, normal) {
+  function contactImpulse(player, ball, normal, restitution = CONTACT_RESTITUTION) {
     const approach = normal.reduce((sum, component, axis) =>
       sum + (ball.velocity[axis] - player.velocity[axis]) * component, 0);
-    return -Math.min(approach, 0) * (1 + CONTACT_RESTITUTION)
+    return -Math.min(approach, 0) * (1 + restitution)
       / (BALL_INVERSE_MASS + PLAYER_INVERSE_MASS);
   }
 
@@ -220,7 +224,7 @@
     const ballAt = t => ball.position.map((x, i) => x - Math.expm1(-DAMPING * t) * ball.velocity[i] / DAMPING);
     const gap = t => {
       const p = playerAt(t), b = ballAt(t);
-      return Math.hypot(b[0] - p[0], b[1] - p[1]) - SEPARATION;
+      return Math.hypot(b[0] - p[0], b[1] - p[1]) - (state.contact?.separation ?? SEPARATION);
     };
     if (gap(duration) >= 0 || gap(0) <= POSITION_EPS ||
         !inside(ball.position, INSET) || !inside(ballAt(duration), INSET) ||
@@ -238,7 +242,7 @@
     const delta = candidate.position.map((x, i) => x - p[i]);
     const length = Math.hypot(...delta);
     const normal = delta.map(x => x / length);
-    const impulse = contactImpulse(player, candidate, normal);
+    const impulse = contactImpulse(player, candidate, normal, state.contact?.restitution);
     if (!(impulse > 0)) return false;
     const velocity = player.velocity.map((v, i) => v - normal[i] * impulse * PLAYER_INVERSE_MASS);
     const target = p.map((x, i) => x + velocity[i] * (duration - hi));
@@ -276,19 +280,20 @@
   }
 
   function resolveContact(ball, player, extents, stats = null, duration = DT, refined = false) {
+    const separation = stats?.contact?.separation ?? SEPARATION;
     const offset = ball.position.map((value, axis) => value - player.position[axis]);
     const distance = Math.hypot(...offset);
     const normal = distance > 1e-10 ? offset.map((value) => value / distance) : [1, 0];
     if (stats) {
-      const touching = distance <= SEPARATION + POSITION_EPS;
+      const touching = distance <= separation + POSITION_EPS;
       if ((touching || refined) && !stats.touching) stats.contactCount++;
       if (touching || refined) stats.contactTicks++;
       stats.touching = touching;
     }
-    if (distance < SEPARATION) {
-      const overlap = SEPARATION - distance;
+    if (distance < separation) {
+      const overlap = separation - distance;
       const totalInverseMass = BALL_INVERSE_MASS + PLAYER_INVERSE_MASS;
-      const impulse = refined ? 0 : contactImpulse(player, ball, normal);
+      const impulse = refined ? 0 : contactImpulse(player, ball, normal, stats?.contact?.restitution);
       if (impulse > 0 && stats?.firstImpactMs === null) stats.firstImpactMs = duration * 1000;
       for (let axis = 0; axis < 2; axis++) {
         const correction = normal[axis] * overlap / totalInverseMass;
@@ -298,7 +303,7 @@
         ball.velocity[axis] += normal[axis] * impulse * BALL_INVERSE_MASS;
         player.velocity[axis] -= normal[axis] * impulse * PLAYER_INVERSE_MASS;
       }
-      stabilize(player, ball, extents);
+      stabilize(player, ball, extents, separation);
     }
   }
 

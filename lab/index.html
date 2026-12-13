@@ -28,6 +28,34 @@
     .keys { color: #bed0bf; font-size: .9rem; }
     @media (max-width: 720px) { header { display: block; } h1 { margin-bottom: 12px; } .panel { grid-template-columns: repeat(2, 1fr); } .court { padding: 7px; } }
     @media (max-height: 940px) and (min-width: 730px) { main { max-width: min(1050px, max(670px, calc(161vh - 420px))); } }
+
+    .tools {display:flex;flex-direction:column;gap:6px} .tools button{padding:7px 10px}
+    .settings { display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:center;margin-bottom:12px }
+    .setting { display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:8px 14px;border:1px solid #3c5748;background:#182b21;border-radius:10px;font-size:.92rem }
+    .setting output { color:#d7ed9f;font-weight:700;font-variant-numeric:tabular-nums }
+    .setting input[type=range] { grid-column:1/-1;width:100%;margin:0;height:24px;cursor:pointer }
+    .steps { display:flex;justify-content:space-between;grid-column:1/-1;color:#b8cdbf;font-size:.76rem }
+    .actions,.sample { display:flex;gap:10px;align-items:center;flex-wrap:wrap }
+    .actions { margin-top:10px;justify-content:space-between }
+    .sample { padding:10px 12px;border-left:3px solid #b9dd79;background:#182b21;font-size:.85rem;font-variant-numeric:tabular-nums }
+    .sample output { color:#d7ed9f }
+    .sample strong { margin-right:auto }
+    .hint { margin:8px 0;color:#bed0bf;font-size:.84rem }
+    #stick,#sprint { display:none }
+    #kick,#sprint,#stick { touch-action:none;user-select:none;-webkit-user-select:none }
+    @media(pointer:coarse),(max-width:720px) {
+      body {padding:10px} h1{font-size:21px} nav{gap:4px} button{font-size:.84rem;padding:9px}
+      .settings { grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 }
+      .setting {padding:6px 9px;font-size:.8rem} .tools{grid-column:1/-1;flex-direction:row} .tools button{flex:1;padding:5px}
+      .keys{display:none} #stick{display:grid;place-items:center;position:relative;width:106px;height:106px;border-radius:50%;border:1px solid #63816e;background:radial-gradient(#294837,#192d22)}
+      #stick:before{content:'✛';font-size:60px;color:#496659}
+      #knob {position:absolute;width:42px;height:42px;border-radius:50%;background:#c9e6a3;box-shadow:0 3px 6px #0005}
+      #sprint {display:block} #kick,#sprint{min-height:54px}
+      .actions{gap:5px} .sample{gap:5px 12px} .sample strong{width:100%}
+      footer{font-size:.85rem} .panel{padding:7px 0}
+    }
+    @media(max-width:410px){.setting{grid-template-columns:1fr}.actions button{padding:7px}#stick{width:92px;height:92px}}
+    @media(min-width:721px) and (max-height:1000px){main{max-width:min(100%,max(715px,calc(155vh - 690px)))} h1{font-size:24px} nav button{font-size:.85rem;padding:8px}}
   </style>
 </head>
 <body>
@@ -35,17 +63,48 @@
     <header>
       <h1>Тестовая площадка мяча</h1>
       <nav aria-label="Упражнения">
-        <button type="button" data-mode="range" aria-pressed="true">Дальность</button>
+        <button type="button" data-mode="approach" aria-pressed="true">С разбега</button>
+        <button type="button" data-mode="range" aria-pressed="false">Дальность</button>
         <button type="button" data-mode="dribble" aria-pressed="false">Ведение</button>
         <button type="button" data-mode="oblique" aria-pressed="false">Косое касание</button>
         <button type="button" data-mode="rebound" aria-pressed="false">Отскок</button>
       </nav>
     </header>
+    <div class="settings">
+      <label class="setting">Упругость <output id="bounce-value" for="bounce">0,3</output>
+        <input id="bounce" type="range" min="0" max="2" step="1" value="0" autocomplete="off">
+        <span class="steps"><span>0,3</span><span>0,5</span><span>0,7</span></span>
+      </label>
+      <label class="setting">Дистанция контакта <output id="gap-value" for="gap">45,5 px</output>
+        <input id="gap" type="range" min="0" max="2" step="1" value="0" autocomplete="off">
+        <span class="steps"><span>45,5</span><span>47</span><span>48</span></span>
+      </label>
+      <div class="tools">
+        <button id="defaults">Вернуть 0,3 и 45,5</button>
+        <button id="zoom" aria-pressed="false">Камера ×2</button>
+      </div>
+    </div>
     <div class="court">
       <canvas tabindex="0" aria-label="Площадка. WASD или стрелки перемещают игрока. Пробел выполняет удар.">
         Для отображения площадки нужен браузер с Canvas.
       </canvas>
     </div>
+    <div class="actions">
+      <div id="stick" aria-label="Джойстик движения"><div id="knob"></div></div>
+      <div class="keys"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> ход · <kbd>Shift</kbd> спринт · <kbd>Пробел</kbd> удар</div>
+      <button id="sprint" aria-pressed="false">Спринт</button>
+      <button id="kick" type="button">Удар</button>
+      <button id="reset" type="button">Заново</button>
+    </div>
+    <p class="hint">Для сравнения выберите «С разбега» и двигайтесь вправо без удара. «Заново» сохраняет настройки. В режиме «Ведение» мяч уже касается игрока.</p>
+    <div class="sample">
+      <strong>Замер <output id="window-size">0 / 90</output></strong>
+      <span>Медиана <output id="median">—</output></span>
+      <span>Макс. отход <output id="away">—</output></span>
+      <span>Контакт <output id="share">—</output></span>
+      <span>Входы <output id="rate">—</output></span>
+    </div>
+    <p class="hint">Первые 90 тиков с касания (1,5 с). Отход считается от выбранной дистанции. Ползунки меняют физику сразу и начинают новый замер.</p>
     <div class="panel">
       <div class="metric"><span>Расстояние до мяча</span><output id="distance">60,0 px</output></div>
       <div class="metric"><span>Скорость мяча</span><output id="speed">0,000 поля/с</output></div>
@@ -60,12 +119,10 @@
       <label for="reach">Дальность <input id="reach" type="range" min="58" max="68" step="1" value="62">
         <output id="reach-value" for="reach">62 px</output>
       </label>
-      <div class="keys"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> ход · <kbd>Shift</kbd> спринт · <kbd>Пробел</kbd> удар</div>
-      <button id="kick" type="button">Удар</button>
-      <button id="reset" type="button">Сброс</button>
     </footer>
   </main>
   <script src="physics.js"></script>
+  <script src="dribble.js"></script>
   <script>
     (() => {
       const Physics = window.CourtPhysics;
@@ -81,8 +138,14 @@
       const keys = new Set();
       const controls = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight",
         "ShiftLeft", "ShiftRight", "Space", "KeyR"]);
-      let scenario = "range";
-      let state = Physics.makeState();
+      let scenario = "approach";
+      let state;
+      const byId = id => document.getElementById(id);
+      const lab = window.DribbleLab, bounce = byId("bounce"), gap = byId("gap");
+      let sample, stickX = 0, stickY = 0, sprintHeld = false;
+      function settings() {
+        return { restitution: lab.restitution[bounce.value], separation: lab.separation[gap.value]/Physics.REFERENCE };
+      }
       let kick = false;
       let last = performance.now();
       let accumulator = 0;
@@ -93,7 +156,9 @@
 
       function reset(mode = scenario) {
         scenario = mode;
-        state = Physics.makeState(mode);
+        state = Physics.makeState(mode, settings());
+        sample = lab.measure();
+        updateMetrics();
         state.range = Number(reach.value);
         trail.length = 0;
         keys.clear();
@@ -102,25 +167,82 @@
         draw();
       }
 
+      function updateMetrics() {
+        const m = sample.values();
+        byId('window-size').value = sample.size + ' / 90';
+        byId('median').value = m ? asText(m.median, 2)+' px' : '—';
+        byId('away').value = m ? asText(Math.max(0,m.maximum-lab.separation[gap.value]),2)+' px' : '—';
+        byId('share').value = m ? asText(m.share*100,1)+'%' : '—';
+        byId('rate').value = m ? asText(m.frequency,2)+'/с' : '—';
+      }
+      let zoomed = matchMedia('(max-width: 720px)').matches;
+      byId('zoom').setAttribute('aria-pressed',String(zoomed));
+      byId('zoom').onclick=()=>{
+        zoomed=!zoomed;
+        byId('zoom').setAttribute('aria-pressed',String(zoomed));
+        canvas.focus({preventScroll:true});
+      };
+      function changeContact() {
+        state.contact = settings();
+        for (const [el,label] of [[bounce,asText(state.contact.restitution,1)],[gap,asText(lab.separation[gap.value],1)+' px']]) {
+          byId(el.id+'-value').value=label;
+          el.setAttribute('aria-valuetext',label);
+        }
+        sample = lab.measure();
+        state.firstImpactMs = null;
+        updateMetrics();
+      }
+      for (const slider of [bounce,gap]) {
+        slider.addEventListener('input',changeContact);
+        slider.addEventListener('pointerup',()=>canvas.focus({preventScroll:true}));
+      }
+      byId('defaults').onclick=()=>{
+        gap.value=bounce.value=0;
+        changeContact();
+        canvas.focus({preventScroll:true});
+      };
+      function hold(el,move,release) {
+        let active=null;
+        el.onpointerdown=e=>{
+          if(active!==null)return;
+          e.preventDefault();active=e.pointerId;el.setPointerCapture(active);move(e);
+        };
+        el.onpointermove=e=>{if(e.pointerId===active)move(e)};
+        el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+          if(e.pointerId===active){active=null;release()}
+        };
+        window.addEventListener('blur',()=>{active=null;release()});
+      }
+      const stick=byId('stick');
+      hold(stick,e=>{
+        const r=stick.getBoundingClientRect();
+        const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+        const length=Math.hypot(x,y), scale=Math.min(1,(r.width/2-19)/Math.max(1,length));
+        byId('knob').style.transform='translate('+x*scale+'px,'+y*scale+'px)';
+        stickX=length<7||Math.abs(x)<.14*length?0:x/length;
+        stickY=length<7||Math.abs(y)<.14*length?0:y/length;
+      },()=>{stickX=stickY=0;byId('knob').style.transform='none'});
+      function sprint(value){sprintHeld=value;byId('sprint').setAttribute('aria-pressed',String(value))}
+      hold(byId('sprint'),()=>sprint(true),()=>sprint(false));
       for (const button of select) button.addEventListener("click", () => {
         reset(button.dataset.mode);
-        canvas.focus();
+        canvas.focus({preventScroll:true});
       });
       document.getElementById("reset").addEventListener("click", () => {
         reset();
-        canvas.focus();
+        canvas.focus({preventScroll:true});
       });
       document.getElementById("kick").addEventListener("click", () => {
         kick = true;
-        canvas.focus();
+        canvas.focus({preventScroll:true});
       });
-      refine.addEventListener("change", () => { reset(); canvas.focus(); });
+      refine.addEventListener("change", () => { reset(); canvas.focus({preventScroll:true}); });
       reach.addEventListener("input", () => {
         state.range = Number(reach.value);
         document.getElementById("reach-value").value = reach.value + " px";
       });
       window.addEventListener("keydown", (event) => {
-        if (!controls.has(event.code) || event.target instanceof HTMLInputElement ||
+        if (!controls.has(event.code) || (event.target instanceof HTMLInputElement && (event.code.startsWith("Arrow") || event.code==="Space")) ||
             (event.code === "Space" && event.target instanceof HTMLButtonElement)) return;
         event.preventDefault();
         keys.add(event.code);
@@ -131,13 +253,19 @@
       window.addEventListener("blur", () => { keys.clear(); kick = false; });
       function update() {
         const pressed = (first, second) => Number(keys.has(first) || keys.has(second));
+        const before = state.contactTicks, countBefore = state.contactCount;
         Physics.step(state, {
           refine: refine.checked,
-          direction: [pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft"),
+          direction: stickX || stickY ? [stickX,stickY] : [pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft"),
             pressed("KeyS", "ArrowDown") - pressed("KeyW", "ArrowUp")],
-          sprint: Boolean(pressed("ShiftLeft", "ShiftRight")),
+          sprint: sprintHeld || Boolean(pressed("ShiftLeft", "ShiftRight")),
           kick,
         });
+        if (sample.size < 90 && (sample.size || state.firstImpactMs !== null)) {
+          const d = Math.hypot(...state.ball.position.map((x,i)=>x-state.player.position[i]));
+          sample.add(d*Physics.REFERENCE,state.contactTicks>before,state.contactCount>countBefore);
+          updateMetrics();
+        }
         kick = false;
         if (Math.hypot(...state.ball.velocity) > .005) {
           trail.push([...state.ball.position]);
@@ -158,7 +286,14 @@
         if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
           canvas.width = pixelWidth; canvas.height = pixelHeight;
         }
-        ctx.setTransform(pixelWidth, 0, 0, pixelWidth, 0, 0);
+        // The camera is display-only and follows the player, never the gap.
+        const z=zoomed?2:1;
+        const origin=state.player.position.map((p,i)=>{
+          const size=i?Physics.HEIGHT:1;
+          return Math.max(0,Math.min(p-size/(2*z),size-size/z));
+        });
+        const scale=pixelWidth*z;
+        ctx.setTransform(scale, 0, 0, scale, -origin[0]*scale, -origin[1]*scale);
         ctx.fillStyle = "#203d2f"; ctx.fillRect(0, 0, 1, Physics.HEIGHT);
         ctx.strokeStyle = "#8aac97"; ctx.lineWidth = .0015;
         ctx.strokeRect(0, 0, 1, Physics.HEIGHT);
@@ -204,6 +339,8 @@
         draw();
         requestAnimationFrame(animate);
       }
+      reset();
+      changeContact();
       requestAnimationFrame(animate);
     })();
   </script>
