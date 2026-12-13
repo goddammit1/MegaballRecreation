@@ -1,0 +1,88 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приём и вылет · 3×3</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:12px;width:min(100%,max(820px,calc((100vh - 274px)*1.78)));background:#09151c;color:#ecf4f4;font:15px system-ui}
+header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+strong{font-size:18px;margin-right:auto}
+button,select{background:#152c39;color:inherit;font:inherit;padding:8px 12px;border:1px solid #33505e;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:#87e3c1}button[aria-pressed=true]{background:#90edc6;color:#082521;font-weight:650}
+#field{aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#193527}canvas{display:block;width:100%;height:100%}
+.row{font:14px ui-monospace,monospace}input{flex:1;min-width:40px;accent-color:#90edc6}
+#hint{color:#abc3ce;margin:10px 0;line-height:1.45}label{margin-left:auto}
+@media(max-width:700px){body{font-size:13px;padding:8px}button,select{padding:7px 9px}label{margin:0}}
+</style>
+<header><strong>Приём и вылет · 3×3</strong>
+<select id="episode" aria-label="Розыгрыш">
+<option>Розыгрыш 1</option><option>Розыгрыш 2</option><option>Розыгрыш 3</option><option>Розыгрыш 4</option></select>
+REF_CONTROLS</header>
+<nav>Физика
+<select id="law" aria-label="Физика">
+<option value="stock">Прототип</option>
+<option value="weak">Слабая отдача · как в «Плавнее»</option>
+<option value="mass">Только тяжелее игрок</option>
+<option value="bounce" selected>Только нулевая упругость</option>
+</select>
+<button id="m0">1 · Без фильтра</button><button id="m1">2 · Плавнее</button>
+<label><input type="checkbox" id="effects"> Эффекты игроков</label></nav>
+<div id="field"><canvas></canvas></div>
+<div class="row"><span id="time">0.00</span><input id="seek" aria-label="Время" type="range" min="0" max="899" value="0"><span>15 с</span></div>
+<nav><button id="play">Пауза</button><button id="restart">С начала</button><button id="contest">К приёму</button>
+<select id="speed" aria-label="Скорость"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<button id="prev">− кадр</button><button id="next">+ кадр</button></nav>
+<p id="hint">Загрузка…</p>
+<script type="module">
+GAME_MODULES
+const $=id=>document.getElementById(id);
+const bytes=Uint8Array.from(atob('GAME_DATA'),c=>c.charCodeAt(0));
+const clips=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+const renderer=new GameRenderer(document.querySelector('canvas'));
+const names=['Offender','deepexsense','ingannamorte','Akashi','Хенаро','Strдж'];
+let episode=0,mode=1,cursor=0,playing=true,last=0;
+const point=([x,y])=>({x:x/100,y:y/100});
+function draw(){
+ const clip=clips[episode].games[$("law").value],i=Math.floor(cursor);
+ const effects=$('effects').checked;
+ const players=clip.players[i].map((row,j)=>{
+  const [,,kickRing,kind,progress,trail,fx,fy]=row;
+  return {...point(row),team:j<3?'blue':'red',name:names[j],presetId:['kerzhakov','buffon','dida','kerzhakov','buffon','buffon'][j],r:PLAYER_RADIUS,
+    facingX:fx/100,facingY:fy/100,kickRing:effects?kickRing:null,strikeFlash:effects&&kind?{kind,progress}:null,
+    sprintTrail:trail.map(q=>({...point(q),life:q[2]/100}))};
+ });
+ const tick=i+1;
+ renderer.render({players,ball:{...point(clip.balls[mode][i]),r:BALL_RADIUS},time:tick/60,
+    match:{phase:'playing',human:false,score:{red:0,blue:0},seconds:120-Math.floor(tick/60),arena:{tick}}});
+ $('seek').value=i;$('time').textContent=(i/60).toFixed(2);
+ $('play').textContent=playing?'Пауза':'Пуск';
+ for(let j=0;j<2;j++)$('m'+j).setAttribute('aria-pressed',mode===j);
+}
+function seek(t,play=false){cursor=Math.max(0,Math.min(899,t));playing=play;last=0;draw()}
+for(let j=0;j<2;j++)$('m'+j).onclick=()=>{mode=j;draw()};
+$('law').onchange=()=>{seek(0,true)};
+$('episode').onchange=e=>{episode=e.target.selectedIndex;seek(0,true)};
+$('effects').onchange=draw;
+$('play').onclick=()=>seek(cursor>=899?0:cursor,!playing);
+$('restart').onclick=()=>seek(0,true);
+$('contest').onclick=()=>seek(clips[episode].first-22,true);
+$('prev').onclick=()=>seek(Math.floor(cursor)-1);
+$('next').onclick=()=>seek(Math.floor(cursor)+1);
+$('seek').oninput=e=>seek(+e.target.value);
+window.bindReferences(()=>seek(cursor));
+function loop(now){
+ if(playing){
+   const before=Math.floor(cursor);
+   cursor+=last?Math.min(now-last,100)*.06*+$('speed').value:0;
+   if(cursor>=900)cursor=0;
+   if(Math.floor(cursor)!==before)draw();
+ }
+ last=now;requestAnimationFrame(loop);
+}
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select,input'))return;
+ const id={Digit1:'m0',Digit2:'m1',KeyR:'contest',ArrowLeft:'prev',ArrowRight:'next'}[e.code];
+ if(id){e.preventDefault();$(id).click()}
+});
+window.addEventListener('resize',draw);
+$('hint').textContent='Клавиши 1 и 2 меняют только отрисовку. Смена физики запускает розыгрыш заново. До первого приёма старт одинаковый, затем боты реагируют на новую траекторию.';
+draw();requestAnimationFrame(loop);
+</script></html>

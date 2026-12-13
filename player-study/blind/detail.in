@@ -1,0 +1,128 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контакт · Слепой просмотр</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;background:#0b1520;color:#e5efef;font:16px system-ui;padding:16px}
+header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}b{color:#7be6be}p{color:#b6c8cf;line-height:1.45}
+section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+article{background:#142734;border-radius:12px;padding:8px;text-align:center}
+canvas,input{width:100%;accent-color:#64dcaf}canvas{display:block;margin:6px auto;border-radius:6px}
+button,select{font:inherit;border:1px solid #456274;background:#193243;color:inherit;padding:9px;border-radius:8px;cursor:pointer}
+select{max-width:100%}button.active,button:hover{background:#86e6be;color:#082620}
+footer,nav{margin:12px 0}#next{margin-left:auto}#result{line-height:1.7;white-space:pre-line}
+@media(max-width:680px){section{grid-template-columns:1fr}canvas{max-height:30vh;object-fit:contain}body{font-size:14px;padding:10px}p{margin:6px 0}}
+</style>
+<header><strong>Контакт / A–B</strong><b id="counter"></b></header>
+<select id="scene" aria-label="Сценарий">
+<option value="pair">Давление в паре</option><option value="release">Отпускание при встрече</option>
+<option value="three">Зажатие втроём</option><option value="ball">Приём мяча · отдельно</option></select>
+<p id="info"></p>
+<section><article><strong id="left">A</strong><canvas width="960" height="760"></canvas><output></output></article>
+<article><strong id="right">B</strong><canvas width="960" height="760"></canvas><output></output></article></section>
+<input aria-label="Тик" type="range" min="0" max="105" step="1" value="0" id="seek">
+<nav><button id="pause">Пауза</button><button id="again">С начала</button>
+<button id="prev">−1 тик</button><button id="hit">Касание</button><button id="step">+1 тик</button>
+<select id="speed" aria-label="Скорость"><option value="1">1×</option><option selected value=".25">¼×</option><option value=".1">⅒×</option></select>
+<span id="clock"></span></nav>
+<footer><label>Ближе к референсу <select id="choice"><option>Не различаю</option><option>Ни один</option><option>A</option><option>B</option></select></label>
+<button id="next">Записать</button></footer>
+<div id="result"></div>
+<script>
+const data=REPLAY_DATA;
+const passes=PASS_DATA;
+const triples=TRIPLE_DATA;
+const names={base:'Контроль',e25:'Упругость 0,25',e50:'Упругость 0,50',half:'Коррекция 50%',slow:'Коррекция 20%',diameter:'Диаметр 71'};
+const $=id=>document.getElementById(id);
+const keys=['base','e25','e50','half','slow','diameter'];
+for(let i=keys.length-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1));
+ [keys[i],keys[j]]=[keys[j],keys[i]];
+}
+const trials=keys.map(x=>Math.random()<.5?[x,'base']:['base',x]);
+let index=0,frame=0,last=0,playing=true,done=false;
+const votes=[];
+const scenes={
+ pair:[31,78,41,535,4.6,'Оба давят до тика 71.'],
+ release:[31,65,41,275,4.6,'После встречи оба отпускают направление.'],
+ three:[0,70,3,405,4,'Крайние давят на центрального до тика 60.'],
+ ball:[12,90,32,405,2.9,'Один пас при двух настройках отдачи. Пунктир отмечает исходный центр игрока.']
+};
+function draw(canvas,mode,t){
+ const c=canvas.getContext('2d'),scene=$('scene').value;
+ const ball=scene==='ball',three=scene==='three';
+ const [, , ,cy,z]=scenes[scene],cx=ball?885:815;
+ const tape=(ball?passes:three?triples:data)[mode];
+ const row=tape[Math.floor(t)];
+ const bodies=ball||three?row:scene==='pair'?row.slice(2,4):row.slice(0,2);
+ c.setTransform(z,0,0,z,480-z*cx,380-z*cy);
+ c.fillStyle='#14634e';c.fillRect(cx-250,cy-200,500,400);
+ c.strokeStyle='#ffffff45';c.lineWidth=3;c.beginPath();c.moveTo(815,215);c.lineTo(815,595);c.stroke();
+ c.beginPath();c.arc(815,405,110,0,Math.PI*2);c.stroke();
+ if(ball){
+   c.save();c.setLineDash([3,3]);c.strokeStyle='#fff9';c.lineWidth=1;
+   c.beginPath();c.moveTo(990,300);c.lineTo(990,510);c.stroke();c.restore();
+ }
+ bodies.forEach(([x,y],k)=>{
+   const outer=ball&&k===2?15.5:35.7;
+   c.lineWidth=(ball&&k===2)?2.4:1.6;
+   c.beginPath();c.arc(x,y,outer-c.lineWidth/2,0,Math.PI*2);
+   c.fillStyle=(ball&&k===2)?'#fff5cd':k%2?'#fb766c':'#59baff';c.fill();c.strokeStyle='#102335';c.stroke();
+   if((ball&&k===2)){c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle='#193342';c.fill()}
+ });
+}
+function render(){
+ const ball=$('scene').value==='ball';
+ document.querySelectorAll('canvas').forEach((c,j)=>{
+   const mode=ball?['original','light'][j]:trials[index][j];
+   draw(c,mode,frame);
+   const scene=$('scene').value;
+   const row=(ball?passes:scene==='three'?triples:data)[mode][Math.floor(frame)];
+   const i=scene==='pair'?2:0;
+   c.nextElementSibling.textContent=ball?'Сдвиг игрока '+(row[1][0]-990).toFixed(2)+' px':
+     'Между центрами '+(row[i+1][0]-row[i][0]).toFixed(2)+' px';
+   $(['left','right'][j]).textContent=ball?['Исходный','Слабая отдача'][j]:'AB'[j]+(done?' · '+names[mode]:'');
+ });
+ $('seek').value=frame;$('clock').textContent='Тик '+Math.floor(frame);
+ $('counter').textContent=ball?'Без голосования':'Пара '+(index+1)+' / '+trials.length;
+}
+function play(flag){playing=flag;$('pause').textContent=flag?'Пауза':'Пуск'}
+$('pause').onclick=()=>play(!playing);
+function seek(t){
+ play(false);frame=Math.max(+$('seek').min,Math.min(t,+$('seek').max));render();
+}
+$('again').onclick=()=>{seek(+$('seek').min);play(true)};
+$('prev').onclick=()=>seek(Math.floor(frame)-1);
+$('step').onclick=()=>seek(Math.floor(frame)+1);
+$('hit').onclick=()=>seek(scenes[$('scene').value][2]);
+$('seek').oninput=e=>seek(+e.target.value);
+$('next').onclick=()=>{
+ if(!done){
+   votes.push($('choice').value);
+   $('choice').selectedIndex=0;
+   if(index===trials.length-1){
+     done=true;
+     $('next').textContent='Следующая пара';
+     $('choice').parentNode.hidden=true;
+     $('result').textContent=trials.map(([a,b],i)=>
+       (i+1)+'. A — '+names[a]+', B — '+names[b]+' · '+votes[i]).join('\n');
+   }
+ }
+ index=(index+1)%trials.length;$('again').onclick();
+};
+$('scene').onchange=()=>{
+ const scene=$('scene').value,ball=scene==='ball';
+ const [start,end,hit,,,info]=scenes[scene];
+ $('info').textContent=info+' Контакт на тике '+hit+'.'+(ball?'':' При касании контуров между центрами 71,4 px. Один голос на пару для всех трёх сцен.');
+ document.querySelector('footer').style.display=ball?'none':'flex';
+ $('result').hidden=ball;
+ $('seek').min=start;$('seek').max=end;
+ frame=start;render();
+};
+$('scene').onchange();
+function loop(now){
+ if(playing){const start=+$('seek').min;frame=start+(frame-start+(last?(now-last)*.06*+$('speed').value:0))%((+$('seek').max+1)-start);render()}
+ last=now;requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></html>

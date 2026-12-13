@@ -1,0 +1,24 @@
+--- a/lab/physics.js
++++ b/lab/physics.js
+@@ -333,6 +333,10 @@
+     const touched = new Set();
+     const pairs = new Map();
+     const mode = api.mode;
++    // Freeze eligibility and allowed compression once per tick.
++    const pinched = mode === 'pinch' && includeBall && players.filter(p =>
++      Math.hypot(p.position[0]-ball.position[0],p.position[1]-ball.position[1]) < RANGE/REFERENCE
++    ).length >= 2;
+     const soft = mode === 'soft' || mode === 'both';
+     const grip = mode === 'grip' || mode === 'both';
+     const restitution = mode === "e50" ? .5 : mode === "e25" ? .25 : 0;
+@@ -353,6 +357,10 @@
+           const d = Math.hypot(dx, dy);
+           const key = i * bodies.length + j;
+           let depth = radius - d;
++          if (isBall && pinched && depth > 0) {
++            if (!pairs.has(key)) pairs.set(key, Math.min(7 / REFERENCE, depth * .72));
++            depth -= pairs.get(key);
++          }
+           if (!isBall && soft && depth > 0) {
+             if (!pairs.has(key)) pairs.set(key, Math.min(4 / REFERENCE, depth * .8));
+             depth -= pairs.get(key);

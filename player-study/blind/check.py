@@ -1,62 +1,77 @@
-"""Inspect game and viewer geometry without submitting any votes."""
+"""Exercise the stand-alone replays with local, in-memory test answers."""
+import os,sys
+impulse="--impulse" in sys.argv
+wall="--wall" in sys.argv
+drive="--drive" in sys.argv
+loose="--loose" in sys.argv
+mid="--mid" in sys.argv or loose
+count=4 if wall or drive or (mid and not loose) else 6
 from pathlib import Path
-import os
 from playwright.sync_api import sync_playwright
-root=Path.cwd().parents[1]
-def serve(route):
-    path=route.request.url.split('http://bench/')[1]
-    if not path:
-        return route.fulfill(content_type='text/html',body='<html></html>')
-    route.fulfill(content_type='text/javascript',body=(root/path).read_text())
+
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),
-                         args=['--no-sandbox','--disable-gpu','--single-process','--no-zygote'])
-    p=b.new_page(viewport={'width':390,'height':844})
+    chrome=Path('C:/Program Files/Google/Chrome/Application/chrome.exe')
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROME',str(chrome) if chrome.exists() else None))
+    page=browser.new_page(viewport={'width':1152,'height':768})
     errors=[]
-    p.on('pageerror',lambda e: errors.append(str(e)))
-    p.route('http://bench/**',serve)
-    p.goto('http://bench/')
-    print(p.evaluate("""async()=>{
-      const {createMatch}=await import('/prototype/js/match.js');
-      const {FIELD}=await import('/prototype/js/config.js');
-      const {GameRenderer}=await import('/prototype/js/renderer.js');
-      const canvas=document.createElement('canvas'),renderer=new GameRenderer(canvas);
-      const c=renderer.ctx, arc=c.arc.bind(c), stroke=c.stroke.bind(c);
-      let radius,strokes=[];
-      c.arc=(x,y,r,...args)=>{radius=r;arc(x,y,r,...args)};
-      c.stroke=()=>{strokes.push(radius+c.lineWidth/2);stroke()};
-      return ['1v1','3v3'].map(format=>{
-        const {players,ball}=createMatch(format,true).arena;
-        renderer._drawPlayer(c,players[0],0,false);
-        const outer=strokes.at(-1);
-        renderer._drawBall(c,ball);
-        if(!players.every(p=>p.r===outer)||ball.r!==strokes.at(-1))throw Error('outline');
-        return [format,outer,outer/FIELD.width,ball.r,ball.r/FIELD.width];
-      });
-    }"""))
-    p.goto(Path('Contact-AB.html').resolve().as_uri())
-    assert p.evaluate("""()=>{
-      play(false);
-      if(document.body.scrollWidth>390 || trials.length!==8 ||
-        trials.filter(([a,b])=>a===b).length!==1)return false;
-      const [a,b]=document.querySelectorAll('canvas');
-      const c=a.getContext('2d'), arc=c.arc.bind(c), stroke=c.stroke.bind(c);
-      let radius,strokes=[];
-      c.arc=(x,y,r,...args)=>{radius=r;arc(x,y,r,...args)};
-      c.stroke=()=>{strokes.push(radius+c.lineWidth/2);stroke()};
-      for(const scene of ['all','pair','three']){
-        $('scene').value=scene;$('scene').onchange();
-        for(const t of [0,3.5,41,60,+$('seek').max]){
-          for(const mode of keys){
-            strokes=[];draw(a,mode,t);
-            if(strokes.slice(2).some((r,i)=>Math.abs(r-(i===6?15.5:35.7))>1e-5))return false;
-          }
-          draw(a,'base',t);draw(b,'base',t);
-          if(a.toDataURL()!==b.toDataURL())return false;
-        }
-      }
-      return votes.length===0;
-    }"""
-    )
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto(Path(__file__).with_name('Loose-AB.html' if loose else 'Midfield-AB.html' if mid else 'Impulse-AB.html' if impulse else 'Pressure-AB.html' if drive else 'Wall-AB.html' if wall else 'Contact-AB.html').resolve().as_uri())
+    page.wait_for_timeout(800)
     assert not errors,errors
-    b.close()
+    page.wait_for_selector('#a[aria-pressed=true]')
+    page.click('#play')
+    assert int(page.input_value('#seek'))>0
+    if drive or impulse or mid:
+        page.click('#contest')
+        assert (15 if mid else 115)<=int(page.input_value('#seek'))<207
+        for i,t in [(1,47),(2,211),(3,219)] if mid else [(1,89),(2,201)]+([(3,61),(4,115)] if impulse else []):
+            page.click(f'#ref{i}')
+            page.wait_for_function("t=>{const v=document.querySelector('#source');return v.currentTime>t+.1 && v.currentTime<t+10 && v.videoWidth>0}",arg=t,timeout=5000)
+            page.click('#back')
+            assert page.inner_text('#play')=='Пуск'
+    for i in range(count):
+        page.select_option('#episode',index=i)
+        assert page.evaluate("""()=>{
+          const seek=document.querySelector('#seek');
+          const snap=(t,id)=>{
+            seek.value=t;seek.dispatchEvent(new Event('input'));
+            document.getElementById(id).click();
+            return document.querySelector('canvas').toDataURL();
+          };
+          return snap(0,'a')===snap(0,'b') && snap(720,'a')!==snap(720,'b') && seek.value==='720';
+        }""")
+        page.select_option('#vote',index=i%4+1)
+        if loose:page.select_option('#carry',index=(i+1)%4+1)
+        page.select_option("#fit" ,index=i%3+1)
+    if os.getenv('PREVIEW'):page.screenshot(path=os.environ['PREVIEW'])
+    page.click('#next')
+    result=page.inner_text('#result')
+    assert len(result.splitlines())==count and page.is_visible('#copy')
+    page.reload()
+    page.wait_for_selector('#a[aria-pressed=true]')
+    assert page.input_value('#vote')==('Не различаю' if count==4 else 'B')
+    page.click('#next')
+    assert page.inner_text('#result')==result
+    if loose:assert page.input_value('#carry')=='Ни один'
+    page.set_viewport_size({'width':390,'height':844})
+    assert page.evaluate('document.body.scrollWidth<=390')
+    page.select_option('#episode',index=0)
+    page.evaluate("""()=>{const seek=document.querySelector('#seek');
+       seek.value=892;seek.dispatchEvent(new Event('input'));document.querySelector('#play').click()}""")
+    page.wait_for_selector('#b[aria-pressed=true]',timeout=3000)
+    assert int(page.input_value('#seek'))<180
+    if os.getenv('ALL_FRAMES'):
+        page.evaluate('''()=>{
+          const seek=document.querySelector('#seek'),episode=document.querySelector('#episode');
+          for(let i=0;i<episode.options.length;i++){
+            episode.selectedIndex=i;episode.dispatchEvent(new Event('change'));
+            for(const id of ['a','b']){
+              document.getElementById(id).click();
+              for(let t=0;t<900;t++){
+                seek.value=t;seek.dispatchEvent(new Event('input'));
+              }
+            }
+          }
+        }''')
+    assert not errors,errors
+    browser.close()

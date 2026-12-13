@@ -4,3 +4,5 @@
 __pycache__/
 traces.json
 camera.csv
+
+/blind/expanded_sim.json.gz

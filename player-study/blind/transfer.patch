@@ -1,0 +1,57 @@
+--- a/prototype/js/arena.js
++++ b/prototype/js/arena.js
+@@ -100,12 +100,34 @@
+       ball.lastWallBounceTick = tick;
+       ball.lastWallKickerId = ball.lastKickPlayerId;
+     }
++    const contested = physics.mode === 'transfer' && kicks.some(Boolean) &&
++      bodies.filter(p => Math.hypot(p.position[0]-state.ball.position[0],
++        p.position[1]-state.ball.position[1])*physics.REFERENCE <= physics.RANGE).length >= 2;
++    // Split a contested kick over 3 ticks. The two remaining portions
++    // belong to the same action, even when a second kick follows.
++    const tail = state.tail ??= [[0,0],[0,0]];
++    const due = tail.shift();
++    tail.push([0,0]);
++    let applied = due.some(Boolean);
++    for (let k=0;k<2;k++) state.ball.velocity[k] += due[k];
+     for (const [i, body] of bodies.entries()) {
+       const p = players[i];
+       if (state.lastContact === p.id) ball.lastTouchedBy = p.team;
+       if (p.strikeFlash && (p.strikeFlash.progress += DT / 0.16) >= 1) p.strikeFlash = null;
+       if (kicks[i] && !state.concedingTeam) {
++        const beforeKick = [...state.ball.velocity];
+         physics.kickBall(state, body, kicks[i]);
++        if (contested && state.kick.hit) {
++          applied = true;
++          // Equal and opposite reaction with the same 1:20 mass ratio as reception.
++          for (let k=0;k<2;k++) {
++            const dv = state.ball.velocity[k]-beforeKick[k];
++            body.velocity[k] -= .05 * dv;
++            state.ball.velocity[k] -= .6 * dv;
++            tail[0][k] += .35 * dv;
++            tail[1][k] += .25 * dv;
++          }
++        }
+         if (state.kick.hit) {
+           p.strikeFlash = { kind: kicks[i] > physics.KICK ? 'super' : 'normal', progress: 0 };
+           ball.lastKickTick = tick;
+@@ -113,6 +135,19 @@
+           ball.lastTouchedBy = p.team;
+         }
+       }
++    }
++    if (applied) {
++      // Batch simultaneous kicks. Project blocked components before the next flight.
++      const rebounds = state.rebounds;
++      state.impact = true;
++      physics.solveContacts(state,bodies);
++      state.impact = false;
++      if (state.rebounds !== rebounds) {
++        ball.lastWallBounceTick = tick;
++        ball.lastWallKickerId = ball.lastKickPlayerId;
++      }
++      state.pulse = state.ball.position.every((x,k)=>Math.min(x,state.extents[k]-x)<70/physics.REFERENCE) ? 4 : 0;
++      syncPlayers();
+     }
+     ball.x = state.ball.position[0] * width;
+     ball.y = state.ball.position[1] * width;

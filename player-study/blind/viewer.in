@@ -1,99 +1,130 @@
-<!doctype html><html lang="ru"><meta charset="utf-8">
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Контакт · Слепой просмотр</title>
+<title>Игра 3×3 · Борьба за мяч · серия 2</title>
 <style>
-*{box-sizing:border-box}body{max-width:980px;margin:auto;background:#0b1520;color:#e5efef;font:16px system-ui;padding:16px}
-header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-header{justify-content:space-between}b{color:#7be6be}p{color:#b6c8cf;line-height:1.45}
-section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-article{background:#142734;border-radius:12px;padding:8px;text-align:center}
-canvas,input{width:100%;accent-color:#64dcaf}canvas{display:block;margin:6px auto;border-radius:6px}
-button,select{font:inherit;border:1px solid #456274;background:#193243;color:inherit;padding:9px;border-radius:8px;cursor:pointer}
-select{max-width:100%}button.active,button:hover{background:#86e6be;color:#082620}
-footer,nav{margin:12px 0}#next{margin-left:auto}#result{line-height:1.7;white-space:pre-line}
-@media(max-width:680px){section{grid-template-columns:1fr}canvas{max-height:30vh;object-fit:contain}body{font-size:14px;padding:10px}p{margin:6px 0}}
+*{box-sizing:border-box}body{margin:0 auto;padding:12px;width:min(100%,max(760px,calc((100vh - 255px)*1.78)));background:#09151c;color:#ecf4f4;font:15px system-ui}
+header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{margin-bottom:10px}strong{font-size:18px;margin-right:auto}
+button,select{background:#152c39;color:inherit;font:inherit;padding:8px 13px;border:1px solid #33505e;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:#87e3c1}button[aria-pressed=true],#next{background:#90edc6;color:#082521;font-weight:650}
+#field{aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#193527}canvas{display:block;width:100%;height:100%}
+.row{margin:6px 0;font:14px ui-monospace,monospace}input{flex:1;min-width:40px;accent-color:#90edc6}
+#hint{color:#abc3ce;margin-left:auto}footer{margin-top:12px;border-top:1px solid #29404b;padding-top:10px}
+#next{margin-left:auto}#result{white-space:pre-line;line-height:1.75;color:#90edc6}
+@media(max-width:700px){body{font-size:13px;padding:8px}button,select{padding:7px 9px}#hint{margin:0;width:100%}}
 </style>
-<header><strong>Контакт / A–B</strong><b id="counter"></b></header>
-<select id="scene" aria-label="Сценарий"><option value="all">Весь повтор</option><option value="pair">Давление в паре · 2,5×</option><option value="three">Зажатие втроём · 2×</option></select>
-<p id="info">Сверху игроки отпускают направление в момент встречи, снизу продолжают давить. В центре — приём мяча. Сначала посмотрите на обычной скорости.</p>
-<section><article><strong id="left">A</strong><canvas width="960" height="760"></canvas></article>
-<article><strong id="right">B</strong><canvas width="960" height="760"></canvas></article></section>
-<input aria-label="Тик" type="range" min="0" max="105" step="0.05" value="0" id="seek">
-<nav><button id="pause">Пауза</button><button id="again">С начала</button>
-<select id="speed" aria-label="Скорость"><option value="1">1×</option><option value=".25">¼×</option><option value=".1">⅒×</option></select>
-<span id="clock"></span></nav>
-<footer><label>Мягче <select id="soft"></select></label><label>Резиновее <select id="rubber"></select></label>
-<button id="next">Записать</button></footer>
-<div id="result"></div>
-<script>
-const data=REPLAY_DATA;
-const triples=TRIPLE_DATA;
-const names={base:'Контроль',e25:'Упругость 0,25',e50:'Упругость 0,50',entry:'Момент касания',half:'Коррекция 50%',slow:'Коррекция 20%',diameter:'Диаметр 71',display:'Интерполяция'};
+<header><strong>Борьба 3×3 · Серия 2</strong>
+<select id="episode" aria-label="Эпизод">
+<option>1 · Верхняя бровка</option><option>2 · Подбор в центре</option>
+<option>3 · У левых ворот</option><option>4 · Нижний фланг</option>
+<option>5 · Смена фланга</option><option>6 · Правый угол</option></select>
+<button id="a">A</button><button id="b">B</button></header>
+<div id="field"><canvas></canvas></div>
+<div class="row"><span id="time">0:00</span><input id="seek" aria-label="Время" type="range" min="0" max="899" value="0"><span>0:15</span></div>
+<nav><button id="play">Пауза</button><button id="restart">С начала</button>
+<select id="speed" aria-label="Скорость"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<span id="hint">Загрузка матча…</span></nav>
+<footer>Что ближе к референсу?
+<select id="vote" aria-label="Оценка"><option value="">Без оценки</option><option>A</option><option>B</option><option>Ни один</option><option>Не различаю</option></select>
+<label>Сходство с игрой <select id="fit">
+<option value="">Без оценки</option><option>Похоже</option><option>Частично</option><option>Далеко</option></select></label>
+<button id="next">Дальше →</button></footer>
+<div class="row"><small id="status"></small><button id="copy" hidden>Скопировать итоги</button></div>
+<p id="result"></p>
+<script type="module">
+GAME_MODULES
 const $=id=>document.getElementById(id);
-for(const id of ['soft','rubber'])for(const x of ['Не различаю','A','B'])$(id).add(new Option(x,x));
-const keys=Object.keys(data);
-for(let i=keys.length-1;i>0;i--){
- const j=Math.floor(Math.random()*(i+1));
- [keys[i],keys[j]]=[keys[j],keys[i]];
+const bytes=Uint8Array.from(atob('GAME_DATA'),c=>c.charCodeAt(0));
+const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+const clips=await new Response(stream).json();
+const renderer=new GameRenderer(document.querySelector('canvas'));
+const names=['Offender','deepexsense','ingannamorte','Akashi','Хенаро','Strдж'];
+const storageKey='contact-3v3-round2-v1';
+let saved;
+try{saved=JSON.parse(localStorage.getItem(storageKey))}catch{}
+const order=saved?.order??clips.map(()=>Math.random()<.5?0:1);
+const votes=saved?.votes??clips.map(()=>'');
+const fits=saved?.fits??clips.map(()=>'');
+let episode=0,side=0,cursor=0,playing=true,last=0;
+function save(){
+ const count=votes.filter(Boolean).length;
+ try{
+  localStorage.setItem(storageKey,JSON.stringify({order,votes,fits,episode}));
+  $('status').textContent='Выборов '+count+' из 6 · Сохранено в этом браузере';
+ }catch{$('status').textContent='Ответы хранятся только в этой вкладке'}
 }
-const trials=keys.map(x=>Math.random()<.5?[x,'base']:['base',x]);
-let index=0,frame=0,last=0,playing=true,done=false;
-const votes=[];
-function draw(canvas,mode,t){
- const c=canvas.getContext('2d'),scene=$('scene').value,tape=(scene==='three'?triples:data)[mode];
- const time=mode==='display'?Math.max(0,t-1):Math.floor(t);
- const i=Math.floor(time),alpha=time-i;
- const z=scene==='pair'?5:scene==='three'?4:2;
- c.setTransform(z,0,0,z,480-z*815,380-z*(scene==='pair'?535:405));
- c.fillStyle='#14634e';c.fillRect(575,215,480,380);
- c.fillStyle='#175d4b';c.fillRect(695,215,120,380);c.fillRect(935,215,120,380);
- c.strokeStyle='#ffffff45';c.lineWidth=3;c.beginPath();c.moveTo(815,215);c.lineTo(815,595);c.stroke();
- c.beginPath();c.arc(815,405,110,0,Math.PI*2);c.stroke();
- tape[i].forEach((p,k)=>{
-   const [x,y]=p.map((v,j)=>v+alpha*((tape[i+1]||tape[i])[k][j]-v));
-   const outer=k===6?15.5:35.7;
-   c.lineWidth=k===6?2.4:1.6;
-   c.beginPath();c.arc(x,y,outer-c.lineWidth/2,0,Math.PI*2);
-   c.fillStyle=k===6?'#fff5cd':k%2?'#fb766c':'#59baff';c.fill();c.strokeStyle='#102335';c.stroke();
-   if(k===6){c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle='#193342';c.fill()}
+const point=([x,y])=>({x:x/100,y:y/100});
+function draw(){
+ const clip=clips[episode],i=Math.floor(cursor);
+ const [ball,...team]=clip.frames[side^order[episode]][i];
+ const players=team.map((row,j)=>{
+  const [,,kickRing,kind,progress,trail,fx,fy]=row;
+  return {...point(row),team:j<3?'blue':'red',name:names[j],presetId:['kerzhakov','buffon','dida','kerzhakov','buffon','buffon'][j],r:PLAYER_RADIUS,
+    facingX:fx/100,facingY:fy/100,kickRing,strikeFlash:kind?{kind,progress}:null,
+    sprintTrail:trail.map(q=>({...point(q),life:q[2]/100}))};
  });
+ const tick=clip.start+i+1;
+ renderer.render({players,ball:{...point(ball),r:BALL_RADIUS},time:tick/60,
+    match:{phase:'playing',human:false,score:{red:0,blue:0},seconds:120-Math.floor(tick/60),arena:{tick}}});
+ $('seek').value=i;
+ $('time').textContent='0:'+String(Math.floor(i/60)).padStart(2,'0');
+ $('play').textContent=playing?'Пауза':'Пуск';
+ $('a').setAttribute('aria-pressed',side===0);
+ $('b').setAttribute('aria-pressed',side===1);
+ $('hint').textContent=side?'B · Кнопки A и B сохраняют время повтора':'A · После повтора автоматически включится B';
 }
-function render(){
- document.querySelectorAll('canvas').forEach((c,j)=>draw(c,trials[index][j],frame));
- $('seek').value=frame;$('clock').textContent='Тик '+Math.floor(frame);
- $('counter').textContent='Пара '+(index+1)+' / '+trials.length;
- if(done) ['left','right'].forEach((id,j)=>$(id).textContent='AB'[j]+' · '+names[trials[index][j]]);
+function start(){cursor=0;last=0;playing=true;draw()}
+function select(i){
+ episode=i;side=0;$('episode').selectedIndex=i;$('vote').value=votes[i];$('fit').value=fits[i];save();
+ $('next').textContent=i===clips.length-1?'Итоги':'Дальше →';start();
 }
-function play(flag){playing=flag;$('pause').textContent=flag?'Пауза':'Пуск'}
-$('pause').onclick=()=>play(!playing);
-$('again').onclick=()=>{frame=0;play(true)};
-$('seek').oninput=e=>{play(false);frame=+e.target.value;render()};
-$('next').onclick=()=>{
- if(!done){
-   votes.push([$('soft').value,$('rubber').value]);
-   $('soft').selectedIndex=$('rubber').selectedIndex=0;
-   if(index===trials.length-1){
-     done=true;
-     $('next').textContent='Следующая пара';
-     document.querySelectorAll('footer label').forEach(e=>e.hidden=true);
-     $('result').textContent=trials.map(([a,b],i)=>
-       (i+1)+'. A — '+names[a]+', B — '+names[b]+' · мягче — '+votes[i][0]+', резиновее — '+votes[i][1]).join('\n');
-   }
- }
- index=(index+1)%trials.length;frame=0;play(true);render();
+$('episode').onchange=e=>select(e.target.selectedIndex);
+$('a').onclick=()=>{side=0;draw()};
+$('b').onclick=()=>{side=1;draw()};
+$('play').onclick=()=>{if(cursor>=899&&!playing)return start();playing=!playing;last=0;draw()};
+$('restart').onclick=start;
+$('seek').oninput=e=>{playing=false;cursor=+e.target.value;draw()};
+$('vote').onchange=$('fit').onchange=()=>{
+ votes[episode]=$('vote').value;fits[episode]=$('fit').value;
+ $('result').textContent='';$('copy').hidden=true;save();
 };
-const initialInfo=$('info').textContent;
-$('scene').onchange=()=>{
- const scene=$('scene').value;
- $('info').textContent=scene==='all'?initialInfo:scene==='pair'?
-   'Двое удерживают направление до тика 71. Первая встреча на тике 41.':
-   'Крайние давят на центрального до тика 60. Первая встреча на тике 3.';
- $('seek').max=scene==='three'?90:105;
- frame=0;render();
+$('copy').onclick=async()=>{
+ try{
+   await navigator.clipboard.writeText($('result').textContent);
+   $('copy').textContent='Скопировано';
+ }catch{
+   const selection=window.getSelection();
+   selection.selectAllChildren($('result'));$('copy').textContent='Нажмите Ctrl+C';
+ }
+};
+$('next').onclick=()=>{
+ if(episode<clips.length-1)return select(episode+1);
+ playing=false;draw();
+ $('result').textContent=clips.map(({kind},i)=>{
+   const labels=['базовый контакт',({soft:'постепенное раздвижение',grip:'трение',both:'раздвижение и трение'})[kind]];
+   if(order[i])labels.reverse();
+   return (i+1)+'. '+(votes[i]||'Без оценки')+' · '+(fits[i]||'сходство не оценено')+' · A — '+labels[0]+', B — '+labels[1];
+ }).join('\n');
+ $('copy').hidden=false;$('copy').textContent='Скопировать итоги';
+ $('result').scrollIntoView({block:'nearest'});
 };
 function loop(now){
- if(playing){frame=(frame+(last?(now-last)*.06*+$('speed').value:0))%Number($("seek").max);render()}
+ if(playing){
+   const before=Math.floor(cursor);
+   cursor+=last?Math.min(now-last,100)*.06*+$('speed').value:0;
+   if(cursor>=900){
+     if(!side){side=1;start()}
+     else{cursor=899;playing=false;draw()}
+   }else if(Math.floor(cursor)!==before)draw();
+ }
  last=now;requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select,input,button'))return;
+ const id={KeyA:'a',KeyB:'b',Space:'play',KeyR:'restart'}[e.code];
+ if(id){e.preventDefault();$(id).click()}
+});
+window.addEventListener('resize',draw);
+select(saved?.episode??0);requestAnimationFrame(loop);
 </script></html>

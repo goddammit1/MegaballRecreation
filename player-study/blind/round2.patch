@@ -1,0 +1,72 @@
+--- a/lab/physics.js
++++ b/lab/physics.js
+@@ -45,8 +45,8 @@
+   const BALL_RADIUS = 9.8 / REFERENCE;
+   const SEPARATION = PLAYER_RADIUS + BALL_RADIUS;
+   const BALL_INVERSE_MASS = 1;
+-  const PLAYER_INVERSE_MASS = 0.5;
+-  const CONTACT_RESTITUTION = 0.30;
++  const PLAYER_INVERSE_MASS = 0.05;
++  const CONTACT_RESTITUTION = 0;
+   const INSET = 22.6 / REFERENCE;
+   const DAMPING = 1.33;
+   const WALL_BOUNCE = [0.68, 0.77];
+@@ -332,7 +332,9 @@
+     const delta = bodies.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, count: 0 }));
+     const touched = new Set();
+     const pairs = new Map();
+-    const mode = state.mode;
++    const mode = api.mode;
++    const soft = mode === 'soft' || mode === 'both';
++    const grip = mode === 'grip' || mode === 'both';
+     const restitution = mode === "e50" ? .5 : mode === "e25" ? .25 : 0;
+     const incoming = bodies.map(b => [...b.velocity]);
+     const contacts = [];
+@@ -351,8 +353,8 @@
+           const d = Math.hypot(dx, dy);
+           const key = i * bodies.length + j;
+           let depth = radius - d;
+-          if (!isBall && (mode === "half" || mode === "slow") && depth > 0) {
+-            if (!pairs.has(key)) pairs.set(key, depth * (mode === "slow" ? .8 : .5));
++          if (!isBall && soft && depth > 0) {
++            if (!pairs.has(key)) pairs.set(key, Math.min(4 / REFERENCE, depth * .8));
+             depth -= pairs.get(key);
+           }
+           if (depth < -POSITION_EPS) continue;
+@@ -387,13 +389,17 @@
+           const da = delta[i], db = delta[j];
+           da.count++;
+           db.count++;
+-          contacts.push({ da, db, nx, ny, wa, wb, impulse, correction, constraint });
++          // Oppose sliding only while the normal impulse is compressive.
++          const slide = (b.velocity[1]-a.velocity[1])*nx - (b.velocity[0]-a.velocity[0])*ny;
++          const limit = grip && !isBall ? .45 * Math.max(0, impulse) : 0;
++          const tangent = clamp(slide/(wa+wb), -limit, limit);
++          contacts.push({ da, db, nx, ny, wa, wb, impulse, correction, constraint, tangent });
+         }
+       }
+       if (!contacts.length) break;
+       // Only damp shared contacts. A squeeze elsewhere on the pitch must
+       // not reduce restitution for a separate, isolated collision.
+-      for (const { da, db, nx, ny, wa, wb, impulse, correction, constraint } of contacts) {
++      for (const { da, db, nx, ny, wa, wb, impulse, correction, constraint, tangent } of contacts) {
+         const degree = Math.max(da.count, db.count);
+         const push = correction / degree;
+         let kick = impulse / degree;
+@@ -408,10 +414,12 @@
+         da.y += ny * push * wa;
+         db.x -= nx * push * wb;
+         db.y -= ny * push * wb;
+-        da.vx += nx * kick * wa;
+-        da.vy += ny * kick * wa;
+-        db.vx -= nx * kick * wb;
+-        db.vy -= ny * kick * wb;
++        const tx = nx * kick - ny * tangent / degree;
++        const ty = ny * kick + nx * tangent / degree;
++        da.vx += tx * wa;
++        da.vy += ty * wa;
++        db.vx -= tx * wb;
++        db.vy -= ty * wb;
+       }
+       for (const [i, body] of bodies.entries()) {
+         const change = delta[i];

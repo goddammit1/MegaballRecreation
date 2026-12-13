@@ -1,5 +1,6 @@
 """Run from this directory. Only temporary copies receive the patch."""
 from pathlib import Path
+from baseline import copy_engine
 import tempfile, shutil, subprocess, os
 import pandas as pd
 
@@ -11,6 +12,7 @@ with tempfile.TemporaryDirectory() as tmp:
     t=Path(tmp)
     for folder in ['lab','prototype/js','contact-lab/preprocessing','player-study']:
         shutil.copytree(root/folder,t/folder,ignore=shutil.ignore_patterns('blind','*.mp4','.git'))
+    copy_engine(t)
     run('git','apply',str(here/'arena.patch'),cwd=t)
     study=t/'player-study'
     shutil.copy('test.mjs',study)

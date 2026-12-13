@@ -1,0 +1,27 @@
+<button id="ref1">Видео 1:33</button><button id="ref2">Видео 3:26</button>
+<dialog id="film" style="width:min(94vw,1300px);background:#09151c;color:white;border:1px solid #33505e;border-radius:12px">
+ <header><strong>Рефери · верхняя бровка</strong><button id="repeat">Повтор</button><button id="back">К игре ×</button></header>
+ <video id="source" muted controls playsinline preload="none" style="width:100%;max-height:73vh" src="../../references/video/Yn3ZQafecNY.mp4"></video>
+ <span id="notice"></span>
+</dialog>
+<script>
+window.bindReferences=pause=>{
+ const film=document.getElementById('film'),video=document.getElementById('source');
+ let start=0,end=0;
+ function repeat(){
+   video.currentTime=start;
+   video.playbackRate=Number(document.getElementById('speed').value);
+   video.play().catch(e=>{if(e.name!=='AbortError')document.getElementById('notice').textContent='Для просмотра нужен исходный файл references/video/Yn3ZQafecNY.mp4 и поддержка H.264.'});
+ }
+ function openClip(t){
+   pause();start=t;end=t+10;film.showModal();repeat();
+ }
+ document.getElementById('ref1').onclick=()=>openClip(89);
+ document.getElementById('ref2').onclick=()=>openClip(201);
+ document.getElementById('repeat').onclick=repeat;
+ document.getElementById('back').onclick=()=>film.close();
+ film.onclose=()=>video.pause();
+ film.onkeydown=e=>e.stopPropagation();
+ video.ontimeupdate=()=>{if(video.currentTime>=end)video.pause()};
+};
+</script>

@@ -1,0 +1,30 @@
+--- a/lab/physics.js
++++ b/lab/physics.js
+@@ -337,6 +337,10 @@
+     const pinched = mode === 'pinch' && includeBall && players.filter(p =>
+       Math.hypot(p.position[0]-ball.position[0],p.position[1]-ball.position[1]) < RANGE/REFERENCE
+     ).length >= 2;
++    const glide = mode === 'slip' && includeBall &&
++      ball.position.every((x,k)=>Math.min(x,extents[k]-x)>145/REFERENCE) &&
++      players.filter(p=>Math.hypot(p.position[0]-ball.position[0],
++                                    p.position[1]-ball.position[1])<140/REFERENCE).length>=3;
+     const soft = mode === 'soft' || mode === 'both';
+     const grip = mode === 'grip' || mode === 'both';
+     const restitution = mode === "e50" ? .5 : mode === "e25" ? .25 : 0;
+@@ -400,7 +404,15 @@
+           // Oppose sliding only while the normal impulse is compressive.
+           const slide = (b.velocity[1]-a.velocity[1])*nx - (b.velocity[0]-a.velocity[0])*ny;
+           const limit = grip && !isBall ? .45 * Math.max(0, impulse) : 0;
+-          const tangent = clamp(slide/(wa+wb), -limit, limit);
++          let tangent = clamp(slide/(wa+wb), -limit, limit);
++          // Redirect part of the closing energy along the existing tangent.
++          // No invented side on a head-on hit. Only the first contact per opponent.
++          if (glide && isBall && closing>0 && !pairs.has(key)) {
++            pairs.set(key,true);
++            const share=.88*Math.min(1,Math.abs(slide)/(.3*closing));
++            const speed=Math.hypot(slide,Math.sqrt(share)*closing);
++            tangent=(slide-Math.sign(slide)*speed)/(wa+wb);
++          }
+           contacts.push({ da, db, nx, ny, wa, wb, impulse, correction, constraint, tangent });
+         }
+       }
