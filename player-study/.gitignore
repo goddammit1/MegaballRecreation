@@ -1,0 +1,5 @@
+*.raw
+*.obs
+*.so
+__pycache__/
+traces.json
