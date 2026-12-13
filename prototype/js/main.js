@@ -1,6 +1,7 @@
 import { createMatch } from './match.js';
-import { DT } from './arena.js';
+import { DT, physics } from './arena.js';
 import { GameRenderer } from './renderer.js';
+import { displayBall } from './gameplay.js';
 
 const canvas = document.getElementById('game-canvas');
 const theme = document.getElementById('theme');
@@ -8,9 +9,12 @@ const formation = document.getElementById('formation');
 const mode = document.getElementById('mode');
 const duration = document.getElementById('duration');
 function newMatch() {
-  return createMatch(formation.value, mode.value === 'human', Number(duration.value));
+  const solo = formation.value === 'solo';
+  mode.disabled = solo;
+  return createMatch(formation.value, solo || mode.value === 'human', Number(duration.value));
 }
 let match = newMatch();
+let shownBall = match.arena.ball;
 const renderer = new GameRenderer(canvas, theme.value, render);
 renderer.updateCamera(match.arena);
 const pressedKeys = new Set();
@@ -30,7 +34,8 @@ function wake() {
 }
 
 function render() {
-  renderer.render({ ...match.arena, match, time: lastFrameTime / 1000 });
+  const players = match.arena.players.map(p => ({ ...p, kickRing: null, strikeFlash: null }));
+  renderer.render({ players, ball: shownBall, match, time: match.arena.tick * DT });
 }
 
 function isPressed(primary, alternate) {
@@ -44,15 +49,18 @@ function animate(now) {
   const x = Number(isPressed('ArrowRight', 'KeyD')) - Number(isPressed('ArrowLeft', 'KeyA'));
   const y = Number(isPressed('ArrowDown', 'KeyS')) - Number(isPressed('ArrowUp', 'KeyW'));
   while (elapsed >= DT) {
+    const arena = match.arena;
+    const previous = { x: arena.ball.x, y: arena.ball.y, tick: arena.tick };
     match.step({
       x, y,
       shift: isPressed('ShiftLeft', 'ShiftRight'),
       charging: pressedKeys.has('KeyE'),
       action: actions.shift()
     });
+    shownBall = displayBall(previous, match, DT, physics.DAMPING);
+    renderer.updateCamera({ players: match.arena.players, ball: shownBall }, DT);
     elapsed -= DT;
   }
-  renderer.updateCamera(match.arena, dt);
   render();
   frame = null;
   if (match.phase !== 'finished') {
@@ -70,6 +78,7 @@ function clearInput() {
 function reset() {
   clearInput();
   match = newMatch();
+  shownBall = match.arena.ball;
   wake();
   renderer.updateCamera(match.arena);
   canvas.focus();

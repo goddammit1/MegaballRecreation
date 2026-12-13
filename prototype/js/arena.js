@@ -1,14 +1,15 @@
 import * as solver from '../../lab/physics.js';
 import { FIELD, BALL_RADIUS, GOAL_TOP, GOAL_BOTTOM } from './config.js';
 import { stepPlayerMovement } from './player_movement.js';
+import { SPRINT_SECONDS, RECOVERY_SECONDS, QUICK_KICK } from './gameplay.js';
 
 export const physics = solver.default ?? globalThis.CourtPhysics;
 export const DT = physics.DT;
 const { width, height } = FIELD;
-export const SPRINT_SECONDS = 1.7;
+export { SPRINT_SECONDS };
 const goal = { top: GOAL_TOP / width + physics.BALL_RADIUS, bottom: GOAL_BOTTOM / width - physics.BALL_RADIUS };
 
-function move(p, { x = 0, y = 0, shift, charging, action }) {
+function move(p, { x = 0, y = 0, shift, charging, action }, ball) {
   if (!shift) p.sprintLocked = false;
   const sprint = shift && !p.sprintLocked && !charging && Boolean(x || y);
   if (sprint) {
@@ -17,18 +18,22 @@ function move(p, { x = 0, y = 0, shift, charging, action }) {
       p.stamina = 0;
       p.sprintLocked = true;
     }
-  } else p.stamina = Math.min(1, p.stamina + DT / 2.4);
+  } else p.stamina = Math.min(1, p.stamina + DT / RECOVERY_SECONDS);
 
   const full = action === 'release' && p.charge >= 1;
   p.charge = charging ? Math.min(1, p.charge + DT) : 0;
   p.kickRing = charging ? (p.charge >= 1 ? 'super' : 'normal') : null;
-  stepPlayerMovement(p, x, y, sprint, DT, 0);
+  const carrying = ball && Math.hypot(p.x - ball.x, p.y - ball.y) <= physics.RANGE * width / physics.REFERENCE
+    && x * (ball.x - p.x) + y * (ball.y - p.y) > 0;
+  stepPlayerMovement(p, x, y, sprint, DT, 0, carrying, charging);
+  if (action === 'quick') return QUICK_KICK;
   return action ? physics.KICK * (full ? 1.3 : 1) : 0;
 }
 
 export function createArena(players) {
   const state = {
     ball: { position: [0.5, height / (2 * width)], velocity: [0, 0], goal },
+    contact: { restitution: 0 },
     extents: [1, height / width], range: physics.RANGE, rebounds: 0
   };
   const ball = { x: width / 2, y: height / 2, r: BALL_RADIUS, vx: 0, vy: 0, speed: 0,
@@ -89,7 +94,7 @@ export function createArena(players) {
   function step(inputs) {
     if (!Array.isArray(inputs)) inputs = [inputs];
     tick++;
-    const kicks = players.map((p, i) => move(p, inputs[i] ?? {}));
+    const kicks = players.map((p, i) => move(p, inputs[i] ?? {}, ball));
     syncBodies();
     const before = state.rebounds;
     physics.stepArena(state, bodies, 0);
@@ -105,7 +110,7 @@ export function createArena(players) {
       if (kicks[i] && !state.concedingTeam) {
         physics.kickBall(state, body, kicks[i]);
         if (state.kick.hit) {
-          p.strikeFlash = { kind: kicks[i] > physics.KICK ? 'super' : 'normal', progress: 0 };
+          p.strikeFlash = { kind: kicks[i] > QUICK_KICK ? 'super' : 'normal', progress: 0 };
           ball.lastKickTick = tick;
           ball.lastKickPlayerId = p.id;
           ball.lastTouchedBy = p.team;

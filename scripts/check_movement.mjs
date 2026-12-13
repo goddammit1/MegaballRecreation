@@ -9,18 +9,20 @@ function check(custom) {
   s.player.position=[.35,.35];
   s.ball.position=[.9,.45];
   const p={x:550,y:390,vx:0,vy:0,r:35,runSpeed:.108,sprintSpeed:.154,sprintTrail:[]};
-  const tick=(x,y,shift,k,normalized=true)=>{
+  const tick=(x,y,shift,k,normalized=true,matchRate=k)=>{
     const dir=normalized ? Math.hypot(x,y)||1 : 1;
     const goal=[x,y].map(v=>v*(shift?.154:.108)/dir);
-    const expected=[p.vx,p.vy].map((v,i)=>goal[i]+(v-goal[i])*Math.exp(-k/60));
+    const predict=(velocity,rate)=>velocity.map((v,i)=>goal[i]+(v-goal[i])*Math.exp(-rate/60));
+    const expected=predict([p.vx,p.vy],matchRate);
+    const practice=predict(s.player.velocity,k);
     stepPlayerMovement(p,x,y,shift,1/60);
     lab.step(s,{direction:[x,y],sprint:shift});
     for (let i=0;i<2;i++) {
       near([p.vx,p.vy][i],expected[i]);
-      near(s.player.velocity[i],expected[i]);
+      near(s.player.velocity[i],practice[i]);
     }
   };
-  tick(1,1,false,16);
+  tick(1,1,false,16,true,20);
   tick(1,1,true,custom?21:16,!custom);
   tick(0,0,false,custom?7:10);
   tick(0,0,false,custom?7:10);

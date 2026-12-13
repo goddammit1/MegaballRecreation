@@ -1,12 +1,13 @@
 import { FIELD, PLAYER_MOVEMENT, PLAYER_RADIUS } from './config.js';
 import { createArena, DT } from './arena.js';
+import { SPRINT_MULTIPLIER } from './gameplay.js';
 import { createController } from './controller.js';
 
 const { width, height } = FIELD;
 
 function player(team, name, presetId, x, y, {
   runSpeed = PLAYER_MOVEMENT.runSpeed,
-  sprintSpeed = PLAYER_MOVEMENT.sprintSpeed
+  sprintSpeed = runSpeed * SPRINT_MULTIPLIER
 } = {}) {
   return {
     team,
@@ -52,7 +53,8 @@ export function createMatch(format, human, seconds = 120, random = Math.random) 
   };
 
   function kickoff() {
-    const players = formations[format]();
+    const players = format === 'solo' ? formations['1v1']().slice(0, 1) : formations[format]();
+    if (format === 'solo') players[0].x = width / 2 - 55;
     if (human) players[0].name = 'Вы';
     else if (format === '1v1') players[0].name = 'Offender';
     // Vary the approach angle without changing ball placement or shot strength.
@@ -72,7 +74,7 @@ export function createMatch(format, human, seconds = 120, random = Math.random) 
       else match.phase = 'playing';
       return;
     }
-    const inputs = control(arena, input);
+    const inputs = format === 'solo' ? [input] : control(arena, input);
     if (arena.tick < ticks(0.35)) {
       inputs.forEach((cmd, i) => {
         if ((!human || i) && cmd.x) cmd.y += arena.players[i].approach;

@@ -349,7 +349,7 @@
           const nx = d ? dx / d : 1, ny = d ? dy / d : 0;
           const closing = (b.velocity[0] - a.velocity[0]) * nx + (b.velocity[1] - a.velocity[1]) * ny;
           if (depth <= POSITION_EPS / 10 && closing <= SPEED_EPS) continue;
-          const bounce = isBall && !touched.has(b) ? CONTACT_RESTITUTION : 0;
+          const bounce = isBall && !touched.has(b) ? (state.contact?.restitution ?? CONTACT_RESTITUTION) : 0;
           const impulse = Math.max(0, closing) * (1 + bounce) / (wa + wb);
           const correction = Math.max(0, depth) / (wa + wb);
           if (isBall) {

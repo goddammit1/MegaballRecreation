@@ -1,13 +1,28 @@
-import { FIELD, movementInput } from './config.js';
+import { SPRINT_MULTIPLIER, CARRY, START_RATE, SHIFT_RATE } from './gameplay.js';
+import { FIELD, PLAYER_MOVEMENT, movementInput } from './config.js';
 
 const TRAIL_LIFETIME = 0.36;
 // Less than 0.02 px of remaining travel at the coasting rate.
 const STOP_SPEED = 0.0001;
 
-export function stepPlayerMovement(player, inputX, inputY, sprinting, dt, radius = player.r) {
+export function stepPlayerMovement(player, inputX, inputY, sprinting, dt, radius = player.r, carrying = false, charging = false) {
   const inputLength = Math.hypot(inputX, inputY);
-  const {rate, divisor: directionLength} = movementInput(player, inputX, inputY, sprinting);
-  const speed = sprinting ? player.sprintSpeed : player.runSpeed;
+  const start = !player.lastInputX && !player.lastInputY;
+  const aligned = inputLength > 0 && inputX / inputLength === player.lastInputX && inputY / inputLength === player.lastInputY;
+  const initialSpeed = Math.hypot(player.vx, player.vy);
+  if (!inputLength) player.startRate = null;
+  else if (start) player.startRate = initialSpeed < 0.02 ? START_RATE : null;
+  else if (!aligned || player.lastSprint !== !!sprinting) {
+    player.startRate = aligned && sprinting && initialSpeed >= 0.085 ? SHIFT_RATE : null;
+  }
+  const input = movementInput(player, inputX, inputY, sprinting);
+  const directionLength = input.divisor;
+  const rate = carrying ? input.rate : player.startRate ?? input.rate;
+  let speed = sprinting ? player.sprintSpeed : player.runSpeed;
+  if (carrying) {
+    speed = player.runSpeed * ((charging ? CARRY.charge : CARRY.run) / PLAYER_MOVEMENT.runSpeed);
+    if (sprinting) speed *= SPRINT_MULTIPLIER;
+  }
   const targetVX = inputX * speed / directionLength;
   const targetVY = inputY * speed / directionLength;
   const progress = -Math.expm1(-rate * dt);
