@@ -1,0 +1,32 @@
+--- a/lab/physics.js
++++ b/lab/physics.js
+@@ -334,6 +334,20 @@
+     const pairs = new Map();
+     const mode = api.mode;
+     // Freeze eligibility and allowed compression once per tick.
++    const corner = includeBall && ball.position.every((x,k)=>Math.min(x,extents[k]-x)<70/REFERENCE);
++    if (state.impact) {
++      // Only reflect at a wall already touching the ball, never across the goal.
++      for (let k=0;k<2;k++){
++        const low=inset(ball,k), x=ball.position[k], v=ball.velocity[k];
++        if (low && ((x<=low+POSITION_EPS && v<0)||(x>=extents[k]-low-POSITION_EPS && v>0))){
++          ball.velocity[k] *= -WALL_BOUNCE[k];
++          ball.velocity[1-k] *= WALL_TANGENT_60HZ;
++          state.rebounds++;
++        }
++      }
++    }
++    const compression = corner ? (state.impact ? 4 : state.pulse || 0) * 1.6 / REFERENCE : 0;
++    if (!state.impact && state.pulse) state.pulse--;
+     const pinched = mode === 'pinch' && includeBall && players.filter(p =>
+       Math.hypot(p.position[0]-ball.position[0],p.position[1]-ball.position[1]) < RANGE/REFERENCE
+     ).length >= 2;
+@@ -347,7 +361,7 @@
+       contacts.length = 0;
+       for (let i = 0; i < bodies.length; i++) {
+         const a = bodies[i], isBall = a === ball;
+-        const radius = isBall ? SEPARATION : mode === "diameter" ? 71 / REFERENCE : 2 * PLAYER_RADIUS;
++        const radius = isBall ? SEPARATION - compression : mode === "diameter" ? 71 / REFERENCE : 2 * PLAYER_RADIUS;
+         const wa = isBall ? BALL_INVERSE_MASS : PLAYER_INVERSE_MASS;
+         const wb = PLAYER_INVERSE_MASS;
+         for (let j = i + 1; j < bodies.length; j++) {

@@ -1,3 +1,4 @@
+import { DT } from './arena.js';
 import { FIELD, GOAL_TOP, GOAL_BOTTOM } from './config.js';
 import { THEMES, createAssetStore } from './theme.js';
 
@@ -61,7 +62,7 @@ export class GameRenderer {
     return changed;
   }
 
-  render({ players, ball, time = 0 }) {
+  render({ players, ball, time = 0, match }) {
     this.resize();
 
     const ctx = this.ctx;
@@ -79,8 +80,9 @@ export class GameRenderer {
     const scale = Math.min(cw * POV_SCALE / 1920, ch / (FIELD.height + 32));
     const marginY = (ch / scale - FIELD.height) / 2;
     const maxY = Math.max(0, marginY - 16);
-    const offsetX = (cw - FIELD.width * scale) / 2 - this.panX * scale;
-    const offsetY = (marginY - Math.max(-maxY, Math.min(maxY, this.panY))) * scale;
+    const spectator = match && !match.human;
+    const offsetX = (cw - FIELD.width * scale) / 2 - (spectator ? 0 : this.panX) * scale;
+    const offsetY = (marginY - Math.max(-maxY, Math.min(maxY, spectator ? 0 : this.panY))) * scale;
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
@@ -90,7 +92,7 @@ export class GameRenderer {
       this._drawPlayerTrail(ctx, player);
     }
     for (const player of players) {
-      this._drawPlayer(ctx, player, time);
+      this._drawPlayer(ctx, player, time, !match || (match.human && player === players[0]));
     }
     this._drawBall(ctx, ball);
     this._drawGoals(ctx, true);
@@ -101,6 +103,7 @@ export class GameRenderer {
     }
 
     ctx.restore();
+    if (match) drawScore(ctx, match, cw, ch, dpr);
   }
 
   _drawPitch(ctx) {
@@ -825,7 +828,7 @@ export class GameRenderer {
     ctx.restore();
   }
 
-  _drawPlayer(ctx, p, time) {
+  _drawPlayer(ctx, p, time, showBars) {
     const tp = this.theme.players;
     const isBlue = p.team === 'blue';
     const ringColor = isBlue ? tp.blueRing : tp.redRing;
@@ -985,7 +988,7 @@ export class GameRenderer {
     ctx.strokeStyle = darkRing;
     ctx.stroke();
 
-    if (p.stamina !== undefined) {
+    if (showBars && p.stamina !== undefined) {
       const top = p.y - p.r - 22;
       const barY = top < 0 ? p.y + p.r + 22 : top;
       ctx.fillStyle = '#17243f';
@@ -1101,4 +1104,46 @@ export class GameRenderer {
     }
     ctx.closePath();
   }
+}
+
+function drawScore(ctx, match, w, h, dpr) {
+  const { phase, seconds, score, human, scorer } = match;
+  const scale = Math.min(w / 550, Math.max(0.75, Math.min(w / 1280, h / 720)));
+  const red = '#d62840', blue = '#008ada';
+  const pad = n => String(n).padStart(2, '0');
+  ctx.save();
+  ctx.scale(dpr * scale, dpr * scale);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  function panel(x, y, width, height, color, label, size) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 9);
+    ctx.fill();
+    ctx.font = 'bold ' + size + 'px Arial, sans-serif';
+    ctx.fillStyle = 'white';
+    ctx.fillText(label, x + width / 2, y + height / 2 + 1);
+  }
+  panel(16, 12, 184, 40, '#0c1c2ee8', pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60), 21);
+  panel(16, 12, 42, 40, red, score.red, 24);
+  panel(158, 12, 42, 40, blue, score.blue, 24);
+  ctx.translate(w / (2 * scale), h / (2 * scale));
+  if (phase === 'countdown') {
+    panel(-33, -99, 66, 60, '#102337ed', Math.ceil(match.delay * DT), 38);
+  } else if (phase === 'playing' && match.arena.tick * DT < 0.65) {
+    ctx.globalAlpha = Math.min(1, (0.65 - match.arena.tick * DT) * 4);
+    panel(-80, -94, 160, 50, '#102337ed', 'СТАРТ!', 30);
+  } else if (phase === 'goal') {
+    panel(-135, -38, 270, 76, scorer === 'red' ? red : blue,
+      match.ownGoal ? 'АВТОГОЛ' : 'ГОЛ!', 28);
+  } else if (phase === 'finished') {
+    const won = score.blue > score.red;
+    const result = score.blue === score.red ? 'НИЧЬЯ' : human
+      ? (won ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ') : (won ? 'ПОБЕДА СИНИХ' : 'ПОБЕДА КРАСНЫХ');
+    panel(-174, -62, 348, 124, '#0c1c2ef5', '', 20);
+    panel(-160, -52, 320, 52, 'transparent', result, 28);
+    panel(-74, 6, 66, 42, red, score.red, 25);
+    panel(8, 6, 66, 42, blue, score.blue, 25);
+  }
+  ctx.restore();
 }

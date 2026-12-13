@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "hard": 71.4,
+    "radius": 71,
+    "partial": 0.5,
+    "spring": 6400,
+    "limit": 1.0,
+    "filter": 0.9
+  },
+  "ranking": [
+    "radius",
+    "spring",
+    "hard",
+    "partial",
+    "filter",
+    "limit"
+  ]
+}

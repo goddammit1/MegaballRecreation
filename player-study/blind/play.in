@@ -1,0 +1,194 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>На поле · Тест приёма</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09151d;color:#eef8ff;font:15px/1.45 system-ui}
+main:fullscreen{background:#09151d;width:100%;padding:0}main:fullscreen section{width:100%;height:100%;border-radius:0}main:fullscreen header,main:fullscreen footer,main:fullscreen p{display:none}main{width:min(100%,max(820px,(100vh - 180px)*1.778));margin:auto;padding:12px}
+header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:10px}
+strong{font-size:19px;margin-right:auto}button,select{font:inherit;color:inherit;background:#162c39;border:1px solid #335062;padding:7px 11px;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:#95efd7}button[aria-pressed=true],#start{color:#082129;background:#90eccb;font-weight:650}
+section{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px}
+canvas{display:block;width:100%;height:100%;outline:none}
+#cover{position:absolute;inset:0;background:#00162477;display:grid;place-content:center;text-align:center;gap:10px}
+#cover[hidden]{display:none}#start{font-size:18px;padding:12px 26px}
+footer{justify-content:space-between;margin:10px 0 6px}small,p{color:#b6cdd9;font-size:14px;margin:0}b{color:#fff}
+</style>
+<main><header><strong>На поле</strong>
+<select id="format" aria-label="Состав"><option value="3v3">3 × 3</option><option value="1v1">1 × 1</option><option value="solo">Без соперников</option></select>
+<select id="law" aria-label="Физика приёма"><option value="bounce">Нулевая упругость</option><option value="mass">Тяжелее игрок</option><option value="stock">Прототип</option><option value="weak">Слабая отдача</option></select>
+<select id="fps" aria-label="Частота показа"><option value="60">60 к/с</option><option value="25">25 к/с</option></select>
+<button id="full">На весь экран</button>
+<button id="pause">Пауза · P</button><button id="restart">Заново · R</button></header>
+<section><canvas tabindex="0" aria-label="Поле"></canvas><div id="cover"><button id="start">Начать матч · Enter</button></div></section>
+<footer><nav><button id="m1">1 · Короткое сглаживание</button><button id="m2">2 · Прежнее</button><button id="m3">3 · Без фильтра</button></nav>
+<small id="status"></small></footer>
+<p><b>Вы</b> играете за синих вправо · <b>WASD / стрелки</b> бег · <b>Shift</b> спринт · <b>Пробел</b> удар · <b>E</b> зажать и отпустить для удара с зарядом · <b>F</b> полный экран</p>
+<p id="shot" style="color:#90eccb"></p>
+</main>
+<script type="module">
+GAME_MODULES
+const {createMatch}=modules.match,{DT,physics}=modules.arena;
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas');
+const renderer=new modules.renderer.GameRenderer(canvas);
+let match,historyFrames=[],mode=1,playing=false,elapsed=0,last=0;
+const held=new Set(),actions=[];
+function snapshot(){
+ const {players,ball,tick}=match.arena;
+ const state={players:players.map(p=>({...p,kickRing:null,strikeFlash:null,sprintTrail:p.sprintTrail.map(v=>({...v}))})),
+  ball:{...ball},match:{...match,score:{...match.score},arena:{tick}},time:tick*DT};
+ historyFrames.push(state);
+ if(historyFrames.length>5)historyFrames.shift();
+}
+// Approximate a centred three-point filter using the outgoing velocity
+// already known at this tick. Corrections last one frame on a clean kick.
+function live(prev,now,weight=now.ball.lastKickTick===now.match.arena.tick?pov.launch.weight:0.15){
+ const {ball:b,players}=now;
+ if(now.match.phase!=='playing'||now.match.arena.tick!==prev.match.arena.tick+1)return now;
+ const dt=-Math.expm1(-physics.DAMPING*DT)/physics.DAMPING;
+ const dx=prev.ball.x-b.x+b.vx*dt,dy=prev.ball.y-b.y+b.vy*dt;
+ let scale=Math.min(weight,4/Math.max(1e-8,Math.hypot(dx,dy)));
+ for(let j=0;j<10;j++){
+   if(!players.some(p=>Math.hypot(b.x+dx*scale-p.x,b.y+dy*scale-p.y)<42))break;
+   scale*=.7;
+ }
+ return {...now,ball:{...b,x:b.x+scale*dx,y:b.y+scale*dy}};
+}
+function view(){
+ if(mode===1)return live(historyFrames[3],historyFrames[4]);
+ if(mode===3)return historyFrames[4];
+ const mid=historyFrames[2];
+
+ const ball={...mid.ball};
+ const [dx,dy]=['x','y'].map(k=>historyFrames.reduce((v,s,i)=>v+s.ball[k]*[1,2,3,2,1][i],0)/9-ball[k]);
+ let scale=Math.min(1,8/Math.max(1e-8,Math.hypot(dx,dy)));
+ for(let j=0;j<10;j++){
+   if(!mid.players.some(p=>Math.hypot(ball.x+dx*scale-p.x,ball.y+dy*scale-p.y)<42))break;
+   scale*=.7;
+ }
+ ball.x+=scale*dx;ball.y+=scale*dy;
+ return {...mid,ball};
+}
+function draw(dt=0){
+ const scene=view();
+ renderer.updateCamera(scene,dt);
+ renderer.render(scene);
+}
+// Inspect the human impulse before any other player kicks in the same tick.
+let quick=false,attempt=null,tracking=null,contactId=null;
+const advance=physics.stepArena;
+physics.stepArena=(state,...args)=>{
+ advance(state,...args);
+ contactId=state.lastContact;
+};
+const originalKick=physics.kickBall;
+physics.kickBall=(state,body,strength)=>{
+ if(!quick||body.id!==match.arena.players[0].id)return originalKick(state,body,strength);
+ const speed=()=>Math.round(Math.hypot(...state.ball.velocity)*modules.config.FIELD.width);
+ const before=speed();
+ originalKick(state,body,strength);
+ attempt={before,after:speed(),...state.kick};
+};
+$('fps').onchange=()=>{cadence=0;canvas.focus()};
+$('full').onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else await document.querySelector('main').requestFullscreen();
+ canvas.focus();
+};
+let cadence=0;
+function clear(){cadence=0;held.clear();actions.length=0;elapsed=0;last=performance.now()}
+function toggle(run){
+ clear();playing=run;
+ $('cover').hidden=run;
+ $('pause').textContent=run?'Пауза · P':'Играть · P';
+ $('start').textContent=match.phase==='finished'?'Ещё матч · Enter':match.arena.tick?'Продолжить · Enter':'Начать матч · Enter';
+ canvas.focus({preventScroll:true});
+}
+function resume(){if(match.phase==='finished')reset(true);else toggle(!playing)}
+function reset(run){
+ let seed=642;
+ physics.setReception($('law').value);
+ match=createMatch($('format').value,true,120,()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296));
+ tracking=null;
+ $('shot').textContent='Пробел · в видео медиана скорости после удара 0,356 поля/с';
+ historyFrames=[];
+ for(let i=0;i<5;i++)snapshot();
+ renderer.updateCamera(view());toggle(run);draw();
+}
+function select(i){
+ mode=i;
+ for(let j=1;j<=3;j++)$('m'+j).setAttribute('aria-pressed',j===i);
+ $('status').textContent=i===2?'Буфер показа · 2 кадра (33 мс)':'Без буфера показа';
+ canvas.focus({preventScroll:true});draw();
+}
+function step(){
+ const key=(a,b)=>Number(held.has(a)||held.has(b));
+ const action=actions.shift();
+ quick=action==='quick'&&match.phase==='playing';
+ attempt=null;
+ match.step({x:key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),y:key('KeyS','ArrowDown')-key('KeyW','ArrowUp'),
+ shift:key('ShiftLeft','ShiftRight'),charging:held.has('KeyE'),action});
+ const {tick,ball,players}=match.arena;
+ if(attempt){
+   const {hit,distance,before,after}=attempt;
+   tracking=hit?{tick}:null;
+   $('shot').textContent=hit
+     ? 'Пробел · '+before+' → '+after+' пикс/с'
+     : 'Пробел · вне радиуса удара ('+distance.toFixed(1)+' при радиусе 62 пикс.)';
+ }
+ if(tracking){
+   const age=tick-tracking.tick;
+   const reply=ball.lastKickTick===tick&&ball.lastKickPlayerId!==players[0].id;
+   const name=id=>players.find(p=>p.id===id)?.name;
+   if(!tracking.event){
+    const event=reply?'удар игрока '+name(ball.lastKickPlayerId)
+      :age>0&&ball.lastWallBounceTick===tick?'борт'
+      :age>0&&contactId?'контакт с игроком '+name(contactId):null;
+    if(event){
+      tracking.event=event;
+      $('shot').textContent+=' · '+event+' через '+Math.round(age*1000/60)+' мс';
+    }
+   }
+   if(age===12||match.phase!=='playing'){
+     $('shot').textContent+=' · через '+Math.round(age*1000/60)+' мс '+Math.round(ball.speed)+' пикс/с';
+     tracking=null;
+   }
+ }
+ quick=false;
+ snapshot();
+}
+function loop(now){
+ if(playing){
+   const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;elapsed+=dt;
+   let present=false;
+   while(elapsed>=DT){
+     step();elapsed-=DT;
+     renderer.updateCamera(view(),DT);
+     cadence+=Number($('fps').value);
+     if(cadence>=60){present=true;cadence-=60}
+     if(match.phase==='finished'){snapshot();snapshot();toggle(false);break}
+   }
+   if(present||!playing)draw();
+ }
+ requestAnimationFrame(loop);
+}
+window.addEventListener('keydown',e=>{
+ const k=e.code;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,button'))return;
+ if(!/^(Key[WASDERPF]|Digit[123]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Space|Enter)$/.test(k))return;
+ e.preventDefault();if(e.repeat)return;
+ if(k==='KeyF')return $('full').click();
+ if(k==='KeyR')return reset(true);
+ if(k==='KeyP'||k==='Enter')return resume();
+ if(k.startsWith('Digit'))return select(+k[5]);
+ if(!playing)return;
+ held.add(k);if(k==='Space')actions.push('quick');
+});
+window.addEventListener('keyup',e=>{if(held.delete(e.code)&&e.code==='KeyE')actions.push('release')});
+window.addEventListener('blur',()=>toggle(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)toggle(false)});
+$('pause').onclick=$('start').onclick=resume;
+$('restart').onclick=()=>reset(true);
+$('format').onchange=()=>reset(playing);
+$('law').onchange=()=>{physics.setReception($('law').value);canvas.focus()};
+for(let i=1;i<=3;i++)$('m'+i).onclick=()=>select(i);
+reset(false);select(1);new ResizeObserver(()=>draw()).observe(canvas.parentElement);requestAnimationFrame(loop);
+</script></html>

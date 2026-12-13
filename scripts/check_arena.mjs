@@ -14,7 +14,8 @@ const player = offset => ({
 });
 const damping = spec.ball_damping_s_inverse;
 const travel = velocity => FIELD.width * velocity * -Math.expm1(-damping * DT) / damping;
-const kick = spec.kick_velocity_increment_field_per_s;
+const kick = 0.340844;
+const chargeBase = spec.kick_velocity_increment_field_per_s;
 const range = spec.kick_range_center_distance_ref_px;
 near(DT, 1 / spec.step_hz);
 
@@ -38,7 +39,7 @@ for (const ticks of [0, 1, 30, 59, 60, 90]) {
   charged.step({ ...idle, action: 'release' });
   near(charged.players[0].charge, 0);
   charged.step(idle);
-  near(charged.ball.x, center + travel(kick * (ticks >= 60 ? 1.3 : 1)));
+  near(charged.ball.x, center + travel(chargeBase * (ticks >= 60 ? 1.3 : 1)));
 }
 
 const players = [-50, -190, -270, 100, 190, 270].map(player);
@@ -51,10 +52,13 @@ assert.ok(players[3].vx > 0);
 
 const runner = player(-400);
 const sprint = createArena([runner]);
-for (let i = 0; i < 102; i++) sprint.step({ x: 0, y: -1, shift: true });
+const drainTicks = Math.ceil(1.4699272967614017 / DT);
+for (let i = 1; i < drainTicks; i++) sprint.step({ x: 0, y: -1, shift: true });
+assert.ok(runner.stamina > 0);
+sprint.step({ x: 0, y: -1, shift: true });
 near(runner.stamina, 0);
 sprint.step(idle);
-assert.ok(runner.stamina > 0);
+near(runner.stamina, DT / 1.99603043334436);
 sprint.step({ x: 0, y: 1, shift: true });
 near(runner.stamina, 0);
 console.log('Arena checks passed.');

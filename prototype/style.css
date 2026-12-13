@@ -81,3 +81,18 @@ body {
   outline: 2px solid #38bdf8;
   outline-offset: -2px;
 }
+
+#restart {
+  background: #b7ee76;
+  color: #172e26;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#restart:hover { background: #d3ffa2; }
+.controls { order: 2; width: 100%; }
+.toolbar { row-gap: 6px; }

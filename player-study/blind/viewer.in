@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Игра 3×3 · Борьба за мяч · серия 2</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:12px;width:min(100%,max(760px,calc((100vh - 255px)*1.78)));background:#09151c;color:#ecf4f4;font:15px system-ui}
+header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{margin-bottom:10px}strong{font-size:18px;margin-right:auto}
+button,select{background:#152c39;color:inherit;font:inherit;padding:8px 13px;border:1px solid #33505e;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:#87e3c1}button[aria-pressed=true],#next{background:#90edc6;color:#082521;font-weight:650}
+#field{aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#193527}canvas{display:block;width:100%;height:100%}
+.row{margin:6px 0;font:14px ui-monospace,monospace}input{flex:1;min-width:40px;accent-color:#90edc6}
+#hint{color:#abc3ce;margin-left:auto}footer{margin-top:12px;border-top:1px solid #29404b;padding-top:10px}
+#next{margin-left:auto}#result{white-space:pre-line;line-height:1.75;color:#90edc6}
+@media(max-width:700px){body{font-size:13px;padding:8px}button,select{padding:7px 9px}#hint{margin:0;width:100%}}
+</style>
+<header><strong>Борьба 3×3 · Серия 2</strong>
+<select id="episode" aria-label="Эпизод">
+<option>1 · Верхняя бровка</option><option>2 · Подбор в центре</option>
+<option>3 · У левых ворот</option><option>4 · Нижний фланг</option>
+<option>5 · Смена фланга</option><option>6 · Правый угол</option></select>
+<button id="a">A</button><button id="b">B</button></header>
+<div id="field"><canvas></canvas></div>
+<div class="row"><span id="time">0:00</span><input id="seek" aria-label="Время" type="range" min="0" max="899" value="0"><span>0:15</span></div>
+<nav><button id="play">Пауза</button><button id="restart">С начала</button>
+<select id="speed" aria-label="Скорость"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<span id="hint">Загрузка матча…</span></nav>
+<footer>Что ближе к референсу?
+<select id="vote" aria-label="Оценка"><option value="">Без оценки</option><option>A</option><option>B</option><option>Ни один</option><option>Не различаю</option></select>
+<label>Сходство с игрой <select id="fit">
+<option value="">Без оценки</option><option>Похоже</option><option>Частично</option><option>Далеко</option></select></label>
+<button id="next">Дальше →</button></footer>
+<div class="row"><small id="status"></small><button id="copy" hidden>Скопировать итоги</button></div>
+<p id="result"></p>
+<script type="module">
+GAME_MODULES
+const $=id=>document.getElementById(id);
+const bytes=Uint8Array.from(atob('GAME_DATA'),c=>c.charCodeAt(0));
+const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+const clips=await new Response(stream).json();
+const renderer=new GameRenderer(document.querySelector('canvas'));
+const names=['Offender','deepexsense','ingannamorte','Akashi','Хенаро','Strдж'];
+const storageKey='contact-3v3-round2-v1';
+let saved;
+try{saved=JSON.parse(localStorage.getItem(storageKey))}catch{}
+const order=saved?.order??clips.map(()=>Math.random()<.5?0:1);
+const votes=saved?.votes??clips.map(()=>'');
+const fits=saved?.fits??clips.map(()=>'');
+let episode=0,side=0,cursor=0,playing=true,last=0;
+function save(){
+ const count=votes.filter(Boolean).length;
+ try{
+  localStorage.setItem(storageKey,JSON.stringify({order,votes,fits,episode}));
+  $('status').textContent='Выборов '+count+' из 6 · Сохранено в этом браузере';
+ }catch{$('status').textContent='Ответы хранятся только в этой вкладке'}
+}
+const point=([x,y])=>({x:x/100,y:y/100});
+function draw(){
+ const clip=clips[episode],i=Math.floor(cursor);
+ const [ball,...team]=clip.frames[side^order[episode]][i];
+ const players=team.map((row,j)=>{
+  const [,,kickRing,kind,progress,trail,fx,fy]=row;
+  return {...point(row),team:j<3?'blue':'red',name:names[j],presetId:['kerzhakov','buffon','dida','kerzhakov','buffon','buffon'][j],r:PLAYER_RADIUS,
+    facingX:fx/100,facingY:fy/100,kickRing,strikeFlash:kind?{kind,progress}:null,
+    sprintTrail:trail.map(q=>({...point(q),life:q[2]/100}))};
+ });
+ const tick=clip.start+i+1;
+ renderer.render({players,ball:{...point(ball),r:BALL_RADIUS},time:tick/60,
+    match:{phase:'playing',human:false,score:{red:0,blue:0},seconds:120-Math.floor(tick/60),arena:{tick}}});
+ $('seek').value=i;
+ $('time').textContent='0:'+String(Math.floor(i/60)).padStart(2,'0');
+ $('play').textContent=playing?'Пауза':'Пуск';
+ $('a').setAttribute('aria-pressed',side===0);
+ $('b').setAttribute('aria-pressed',side===1);
+ $('hint').textContent=side?'B · Кнопки A и B сохраняют время повтора':'A · После повтора автоматически включится B';
+}
+function start(){cursor=0;last=0;playing=true;draw()}
+function select(i){
+ episode=i;side=0;$('episode').selectedIndex=i;$('vote').value=votes[i];$('fit').value=fits[i];save();
+ $('next').textContent=i===clips.length-1?'Итоги':'Дальше →';start();
+}
+$('episode').onchange=e=>select(e.target.selectedIndex);
+$('a').onclick=()=>{side=0;draw()};
+$('b').onclick=()=>{side=1;draw()};
+$('play').onclick=()=>{if(cursor>=899&&!playing)return start();playing=!playing;last=0;draw()};
+$('restart').onclick=start;
+$('seek').oninput=e=>{playing=false;cursor=+e.target.value;draw()};
+$('vote').onchange=$('fit').onchange=()=>{
+ votes[episode]=$('vote').value;fits[episode]=$('fit').value;
+ $('result').textContent='';$('copy').hidden=true;save();
+};
+$('copy').onclick=async()=>{
+ try{
+   await navigator.clipboard.writeText($('result').textContent);
+   $('copy').textContent='Скопировано';
+ }catch{
+   const selection=window.getSelection();
+   selection.selectAllChildren($('result'));$('copy').textContent='Нажмите Ctrl+C';
+ }
+};
+$('next').onclick=()=>{
+ if(episode<clips.length-1)return select(episode+1);
+ playing=false;draw();
+ $('result').textContent=clips.map(({kind},i)=>{
+   const labels=['базовый контакт',({soft:'постепенное раздвижение',grip:'трение',both:'раздвижение и трение'})[kind]];
+   if(order[i])labels.reverse();
+   return (i+1)+'. '+(votes[i]||'Без оценки')+' · '+(fits[i]||'сходство не оценено')+' · A — '+labels[0]+', B — '+labels[1];
+ }).join('\n');
+ $('copy').hidden=false;$('copy').textContent='Скопировать итоги';
+ $('result').scrollIntoView({block:'nearest'});
+};
+function loop(now){
+ if(playing){
+   const before=Math.floor(cursor);
+   cursor+=last?Math.min(now-last,100)*.06*+$('speed').value:0;
+   if(cursor>=900){
+     if(!side){side=1;start()}
+     else{cursor=899;playing=false;draw()}
+   }else if(Math.floor(cursor)!==before)draw();
+ }
+ last=now;requestAnimationFrame(loop);
+}
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select,input,button'))return;
+ const id={KeyA:'a',KeyB:'b',Space:'play',KeyR:'restart'}[e.code];
+ if(id){e.preventDefault();$(id).click()}
+});
+window.addEventListener('resize',draw);
+select(saved?.episode??0);requestAnimationFrame(loop);
+</script></html>

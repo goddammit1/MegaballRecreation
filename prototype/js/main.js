@@ -1,51 +1,22 @@
-import { FIELD, PLAYER_MOVEMENT, PLAYER_RADIUS } from './config.js';
-import { createArena, DT } from './arena.js';
+import { createMatch } from './match.js';
+import { DT, physics } from './arena.js';
 import { GameRenderer } from './renderer.js';
-
-const { width, height } = FIELD;
-
-function player(team, name, presetId, x, y, {
-  runSpeed = PLAYER_MOVEMENT.runSpeed,
-  sprintSpeed = PLAYER_MOVEMENT.sprintSpeed
-} = {}) {
-  return {
-    team,
-    name,
-    presetId,
-    x: width * x,
-    y: height * y,
-    r: PLAYER_RADIUS,
-    runSpeed,
-    sprintSpeed,
-    vx: 0,
-    vy: 0,
-    sprintTrail: [],
-    facingX: team === 'blue' ? 1 : -1,
-    facingY: 0
-  };
-}
-
-const formations = {
-  '1v1': () => [
-    player('blue', 'Игрок 1', 'buffon', 0.30, 0.5),
-    player('red', 'Бот / Игрок 2', 'dida', 0.70, 0.5)
-  ],
-  '3v3': () => [
-    player('blue', 'Offender', 'kerzhakov', 0.435, 0.50),
-    player('blue', 'deepexsense', 'buffon', 0.365, 0.625),
-    player('blue', 'ingannamorte', 'dida', 0.365, 0.375, { runSpeed: 0.102 }),
-    player('red', 'Akashi', 'kerzhakov', 0.565, 0.50),
-    player('red', 'Хенаро', 'buffon', 0.635, 0.375),
-    player('red', 'Strдж', 'buffon', 0.635, 0.625)
-  ]
-};
+import { displayBall } from './gameplay.js';
 
 const canvas = document.getElementById('game-canvas');
 const theme = document.getElementById('theme');
 const formation = document.getElementById('formation');
-let arena = createArena(formations[formation.value]());
+const mode = document.getElementById('mode');
+const duration = document.getElementById('duration');
+function newMatch() {
+  const solo = formation.value === 'solo';
+  mode.disabled = solo;
+  return createMatch(formation.value, solo || mode.value === 'human', Number(duration.value));
+}
+let match = newMatch();
+let shownBall = match.arena.ball;
 const renderer = new GameRenderer(canvas, theme.value, render);
-renderer.updateCamera(arena);
+renderer.updateCamera(match.arena);
 const pressedKeys = new Set();
 const movementKeys = new Set([
   'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
@@ -63,7 +34,8 @@ function wake() {
 }
 
 function render() {
-  renderer.render({ players: arena.players, ball: arena.ball, time: lastFrameTime / 1000 });
+  const players = match.arena.players.map(p => ({ ...p, kickRing: null, strikeFlash: null }));
+  renderer.render({ players, ball: shownBall, match, time: match.arena.tick * DT });
 }
 
 function isPressed(primary, alternate) {
@@ -77,18 +49,21 @@ function animate(now) {
   const x = Number(isPressed('ArrowRight', 'KeyD')) - Number(isPressed('ArrowLeft', 'KeyA'));
   const y = Number(isPressed('ArrowDown', 'KeyS')) - Number(isPressed('ArrowUp', 'KeyW'));
   while (elapsed >= DT) {
-    arena.step({
+    const arena = match.arena;
+    const previous = { x: arena.ball.x, y: arena.ball.y, tick: arena.tick };
+    match.step({
       x, y,
       shift: isPressed('ShiftLeft', 'ShiftRight'),
       charging: pressedKeys.has('KeyE'),
       action: actions.shift()
     });
+    shownBall = displayBall(previous, match, DT, physics.DAMPING);
+    renderer.updateCamera({ players: match.arena.players, ball: shownBall }, DT);
     elapsed -= DT;
   }
-  const panning = renderer.updateCamera(arena, dt);
   render();
   frame = null;
-  if (panning || x || y || actions.length || pressedKeys.has('KeyE') || arena.moving()) {
+  if (match.phase !== 'finished') {
     frame = requestAnimationFrame(animate);
   }
 }
@@ -102,8 +77,10 @@ function clearInput() {
 
 function reset() {
   clearInput();
-  arena = createArena(formations[formation.value]());
-  renderer.updateCamera(arena);
+  match = newMatch();
+  shownBall = match.arena.ball;
+  wake();
+  renderer.updateCamera(match.arena);
   canvas.focus();
   render();
 }
@@ -131,7 +108,9 @@ theme.addEventListener('change', () => {
   canvas.focus();
   render();
 });
-formation.addEventListener('change', reset);
+for (const select of [formation, mode, duration]) select.addEventListener('change', reset);
+document.getElementById('restart').addEventListener('click', reset);
 
 new ResizeObserver(render).observe(canvas.parentElement);
 render();
+wake();
