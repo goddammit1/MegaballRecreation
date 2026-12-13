@@ -1,0 +1,85 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контакт · Слепой просмотр</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;background:#0b1520;color:#e5efef;font:16px system-ui;padding:16px}
+header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}b{color:#7be6be}p{color:#b6c8cf;line-height:1.45}
+section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+article{background:#142734;border-radius:12px;padding:8px;text-align:center}
+canvas,input{width:100%;accent-color:#64dcaf}canvas{display:block;margin:6px auto;border-radius:6px}
+button,select{font:inherit;border:1px solid #456274;background:#193243;color:inherit;padding:9px;border-radius:8px;cursor:pointer}
+select{max-width:100%}button.active,button:hover{background:#86e6be;color:#082620}
+footer,nav{margin:12px 0}#next{margin-left:auto}#result{line-height:1.7;white-space:pre-line}
+@media(max-width:680px){section{grid-template-columns:1fr}canvas{max-height:30vh;object-fit:contain}body{font-size:14px;padding:10px}p{margin:6px 0}}
+</style>
+<header><strong>Контакт / A–B</strong><b id="counter"></b></header>
+<p>Сверху игроки отпускают направление в момент встречи, снизу продолжают давить. В центре — приём мяча. Сначала посмотрите на обычной скорости.</p>
+<section><article><strong id="left">A</strong><canvas width="960" height="760"></canvas></article>
+<article><strong id="right">B</strong><canvas width="960" height="760"></canvas></article></section>
+<input aria-label="Тик" type="range" min="0" max="105" step="0.05" value="0" id="seek">
+<nav><button id="pause">Пауза</button><button id="again">С начала</button>
+<select id="speed" aria-label="Скорость"><option value="1">1×</option><option value=".25">¼×</option><option value=".1">⅒×</option></select>
+<span id="clock"></span></nav>
+<footer><label>Мягче <select id="soft"></select></label><label>Резиновее <select id="rubber"></select></label>
+<button id="next">Записать</button></footer>
+<div id="result"></div>
+<script>
+const data=REPLAY_DATA;
+const names={base:'Контроль',e25:'Упругость 0,25',e50:'Упругость 0,50',entry:'Момент касания',half:'Коррекция 50%',diameter:'Диаметр 71',display:'Интерполяция'};
+const $=id=>document.getElementById(id);
+for(const id of ['soft','rubber'])for(const x of ['Не различаю','A','B'])$(id).add(new Option(x,x));
+const keys=Object.keys(data).filter(x=>x!=='base');
+for(let i=keys.length-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1));
+ [keys[i],keys[j]]=[keys[j],keys[i]];
+}
+const trials=keys.map(x=>Math.random()<.5?[x,'base']:['base',x]);
+let index=0,frame=0,last=0,playing=true,done=false;
+const votes=[];
+function draw(canvas,mode,t){
+ const c=canvas.getContext('2d'),tape=data[mode];
+ const time=mode==='display'?Math.max(0,t-1):Math.floor(t);
+ const i=Math.floor(time),alpha=time-i;
+ c.setTransform(2,0,0,2,-1150,-430);
+ c.fillStyle='#14634e';c.fillRect(575,215,480,380);
+ c.fillStyle='#175d4b';c.fillRect(695,215,120,380);c.fillRect(935,215,120,380);
+ c.strokeStyle='#ffffff45';c.lineWidth=3;c.beginPath();c.moveTo(815,215);c.lineTo(815,595);c.stroke();
+ c.beginPath();c.arc(815,405,110,0,Math.PI*2);c.stroke();
+ tape[i].forEach((p,k)=>{
+   const [x,y]=p.map((v,j)=>v+alpha*((tape[i+1]||tape[i])[k][j]-v));
+   c.beginPath();c.arc(x,y,k===6?14:34,0,Math.PI*2);
+   c.fillStyle=k===6?'#fff5cd':k%2?'#fb766c':'#59baff';c.fill();c.strokeStyle='#102335';c.stroke();
+   if(k===6){c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle='#193342';c.fill()}
+ });
+}
+function render(){
+ document.querySelectorAll('canvas').forEach((c,j)=>draw(c,trials[index][j],frame));
+ $('seek').value=frame;$('clock').textContent='Тик '+Math.floor(frame);
+ $('counter').textContent='Пара '+(index+1)+' / 6';
+ if(done) ['left','right'].forEach((id,j)=>$(id).textContent='AB'[j]+' · '+names[trials[index][j]]);
+}
+function play(flag){playing=flag;$('pause').textContent=flag?'Пауза':'Пуск'}
+$('pause').onclick=()=>play(!playing);
+$('again').onclick=()=>{frame=0;play(true)};
+$('seek').oninput=e=>{play(false);frame=+e.target.value;render()};
+$('next').onclick=()=>{
+ if(!done){
+   votes.push([$('soft').value,$('rubber').value]);
+   $('soft').selectedIndex=$('rubber').selectedIndex=0;
+   if(index===5){
+     done=true;
+     $('next').textContent='Следующая пара';
+     document.querySelectorAll('footer label').forEach(e=>e.hidden=true);
+     $('result').textContent=trials.map(([a,b],i)=>
+       (i+1)+'. A — '+names[a]+', B — '+names[b]+' · мягче — '+votes[i][0]+', резиновее — '+votes[i][1]).join('\n');
+   }
+ }
+ index=(index+1)%6;frame=0;play(true);render();
+};
+function loop(now){
+ if(playing){frame=(frame+(last?(now-last)*.06*+$('speed').value:0))%105;render()}
+ last=now;requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></html>

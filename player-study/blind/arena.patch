@@ -1,0 +1,126 @@
+--- a/lab/physics.js
++++ b/lab/physics.js
+@@ -215,7 +215,7 @@
+   function refineEntry(state, duration) {
+     const { player, ball } = state;
+     const inside = (p, margin) => p.every((x, i) =>
+-      x > margin + POSITION_EPS && x < EXTENTS[i] - margin - POSITION_EPS);
++      x > margin + POSITION_EPS && x < (state.extents ?? EXTENTS)[i] - margin - POSITION_EPS);
+     const playerAt = t => player.position.map((x, i) => x + (t - duration) * player.velocity[i]);
+     const ballAt = t => ball.position.map((x, i) => x - Math.expm1(-DAMPING * t) * ball.velocity[i] / DAMPING);
+     const gap = t => {
+@@ -326,25 +326,38 @@
+     if (includeBall) bodies.unshift(ball);
+     const delta = bodies.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, count: 0 }));
+     const touched = new Set();
++    const pairs = new Map();
++    const mode = state.mode;
+     const contacts = [];
+     let strongest = -1;
+     for (let pass = 0; pass < 96; pass++) {
+       contacts.length = 0;
+       for (let i = 0; i < bodies.length; i++) {
+         const a = bodies[i], isBall = a === ball;
+-        const radius = isBall ? SEPARATION : 2 * PLAYER_RADIUS;
++        const radius = isBall ? SEPARATION : mode === "diameter" ? 71 / REFERENCE : 2 * PLAYER_RADIUS;
+         const wa = isBall ? BALL_INVERSE_MASS : PLAYER_INVERSE_MASS;
+         const wb = PLAYER_INVERSE_MASS;
+         for (let j = i + 1; j < bodies.length; j++) {
+           const b = bodies[j];
+           const dx = a.position[0] - b.position[0], dy = a.position[1] - b.position[1];
+           if (Math.abs(dx) > radius + POSITION_EPS || Math.abs(dy) > radius + POSITION_EPS) continue;
+-          const d = Math.hypot(dx, dy), depth = radius - d;
++          const d = Math.hypot(dx, dy);
++          const key = i * bodies.length + j;
++          let depth = radius - d;
++          if (!isBall && mode === "half" && depth > 0) {
++            if (!pairs.has(key)) pairs.set(key, depth / 2);
++            depth -= pairs.get(key);
++          }
+           if (depth < -POSITION_EPS) continue;
+           const nx = d ? dx / d : 1, ny = d ? dy / d : 0;
+           const closing = (b.velocity[0] - a.velocity[0]) * nx + (b.velocity[1] - a.velocity[1]) * ny;
+           if (depth <= POSITION_EPS / 10 && closing <= SPEED_EPS) continue;
+-          const bounce = isBall && !touched.has(b) ? CONTACT_RESTITUTION : 0;
++          let bounce = isBall && !touched.has(b) ? CONTACT_RESTITUTION : 0;
++          if (!isBall && (mode === "e25" || mode === "e50") &&
++              closing > SPEED_EPS && !pairs.has(key)) {
++            pairs.set(key, true);
++            bounce = mode === "e25" ? .25 : .5;
++          }
+           const impulse = Math.max(0, closing) * (1 + bounce) / (wa + wb);
+           const correction = Math.max(0, depth) / (wa + wb);
+           if (isBall) {
+@@ -398,10 +411,39 @@
+     }
+   }
+ 
++  // Conservative isolation over the entire step. Bound relative travel by
++  // both path lengths, including the candidate's post-impact motion.
++  function isolatedEntry(state, players) {
++    const {ball, extents} = state;
++    const dist = (a,b) => Math.hypot(...a.map((x,i) => x-b[i]));
++    const speed = body => Math.hypot(...body.velocity);
++    for (const p of players) {
++      // refineEntry assumes constant velocity. Reject accelerated or clipped paths.
++      if (dist(p.start, p.position.map((x,i) => x-DT*p.velocity[i])) > POSITION_EPS) continue;
++      const copy = body => ({position: [...body.position], velocity: [...body.velocity]});
++      const trial = {player: copy(p), ball: copy(ball), extents, firstImpactMs: null};
++      if (!refineEntry(trial, DT)) continue;
++      const reach = (a,b) => DT * Math.max(speed(a),speed(b));
++      for (const q of players) {
++        if (p === q) continue;
++        const path = dist(q.start,q.position);
++        if (dist(q.start,ball.position) <= SEPARATION + path + reach(ball,trial.ball) ||
++            dist(q.start,p.start) <= 2*PLAYER_RADIUS + path + reach(p,trial.player)) return false;
++      }
++      Object.assign(ball,trial.ball);
++      Object.assign(p,trial.player);
++      state.lastContact = p.id;
++      state.entries++;
++      return true;
++    }
++    return false;
++  }
++
+   // Arena bodies use field widths for both position and velocity.
+   function stepArena(state, players, kickStrength) {
+     state.lastContact = null;
+-    advanceBall(state, DT, state.extents);
++    if (state.mode !== "entry" || kickStrength || !isolatedEntry(state, players))
++      advanceBall(state, DT, state.extents);
+     if (state.concedingTeam) return;
+     solveContacts(state, players);
+     const [x, y] = state.ball.position;
+--- a/prototype/js/arena.js
++++ b/prototype/js/arena.js
+@@ -26,8 +26,8 @@
+   return action ? physics.KICK * (full ? 1.3 : 1) : 0;
+ }
+ 
+-export function createArena(players) {
+-  const state = {
++export function createArena(players, mode = 'base') {
++  const state = { mode, entries: 0,
+     ball: { position: [0.5, height / (2 * width)], velocity: [0, 0], goal },
+     extents: [1, height / width], range: physics.RANGE, rebounds: 0
+   };
+@@ -89,9 +89,11 @@
+   function step(inputs) {
+     if (!Array.isArray(inputs)) inputs = [inputs];
+     tick++;
++    bodies.forEach((b,i) => b.start = [players[i].x / width, players[i].y / width]);
+     const kicks = players.map((p, i) => move(p, inputs[i] ?? {}));
+     syncBodies();
+     const before = state.rebounds;
++    state.mode = mode === 'entry' && kicks.some(Boolean) ? 'base' : mode;
+     physics.stepArena(state, bodies, 0);
+     syncPlayers();
+     if (state.rebounds !== before) {
+@@ -119,5 +121,5 @@
+     ball.speed = Math.hypot(ball.vx, ball.vy);
+     return state.concedingTeam;
+   }
+-  return { players, ball, step, afterGoal, predictBallPath, get tick() { return tick; } };
++  return { get entries() { return state.entries; }, players, ball, step, afterGoal, predictBallPath, get tick() { return tick; } };
+ }
