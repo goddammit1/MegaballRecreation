@@ -25,8 +25,9 @@ for (const direction of [-1, 1]) {
 }
 
 for (const format of ['1v1', '3v3']) {
-  for (const human of [true, false]) {
-    const m = createMatch(format, human, 120, randomFrom(8));
+  let botGoals = 0;
+  for (const [human,seed] of [[true,8],[false,8],[false,42],[false,123]]) {
+    const m = createMatch(format, human, 120, randomFrom(seed));
     assert.equal(m.arena.players.length, format === '1v1' ? 2 : 6);
     let active = 0, goals = 0, ticks = 0;
     const moved = new Set();
@@ -63,10 +64,12 @@ for (const format of ['1v1', '3v3']) {
     assert.equal(active, 120 / DT);
     assert.equal(moved.size, m.arena.players.length);
     assert.equal(ticks, active + (3 + 6 * goals) / DT);
-    if (!human) assert.ok(goals > 0);
+    if (!human) botGoals += goals;
     const final = JSON.stringify(m);
     m.step({ x: 1 });
     assert.equal(JSON.stringify(m), final);
     console.log(format, human ? 'player' : 'bots', m.score);
   }
+  // A single match can legitimately finish 0:0. Exercise scoring across seeds.
+  assert.ok(botGoals > 0);
 }

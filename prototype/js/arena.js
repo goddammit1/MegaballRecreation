@@ -7,7 +7,13 @@ export const physics = solver.default ?? globalThis.CourtPhysics;
 export const DT = physics.DT;
 const { width, height } = FIELD;
 export { SPRINT_SECONDS };
-const goal = { top: GOAL_TOP / width + physics.BALL_RADIUS, bottom: GOAL_BOTTOM / width - physics.BALL_RADIUS };
+export const goal = {
+  top: GOAL_TOP / width, bottom: GOAL_BOTTOM / width,
+  endInset: 19 / physics.REFERENCE,
+  offset: FIELD.postOffset / width,
+  postRadius: FIELD.postRadius / width,
+  clearance: (FIELD.postRadius + BALL_RADIUS) / width
+};
 
 function move(p, { x = 0, y = 0, shift, charging, action }, ball) {
   if (!shift) p.sprintLocked = false;
@@ -67,12 +73,30 @@ export function createArena(players) {
     syncBodies();
     physics.solveContacts(state, bodies, false);
     syncPlayers();
-    const dir = state.concedingTeam === 'red' ? 1 : -1;
-    ball.x += dir * Math.min(500, Math.abs(ball.vx)) * DT;
-    ball.x = Math.min(width + FIELD.goalDepth - ball.r, Math.max(ball.r - FIELD.goalDepth, ball.x));
-    ball.vx *= Math.exp(-4 * DT);
-    ball.speed = Math.abs(ball.vx);
-    ball.vy = 0;
+    rollIntoNet(DT);
+    syncBall();
+  }
+
+  // Both axes travel for the same fraction of the tick. The first net
+  // contact catches the whole ball, including a hit between two ticks.
+  function rollIntoNet(dt) {
+    const { position, velocity } = state.ball;
+    const [vx, vy] = velocity;
+    if (!vx && !vy) return;
+    const travel = -Math.expm1(-physics.DAMPING * dt) / physics.DAMPING;
+    const depth = (FIELD.postOffset + FIELD.goalDepth - BALL_RADIUS) / width;
+    const side = Math.sqrt(goal.clearance ** 2 - goal.offset ** 2);
+    const backX = vx > 0 ? 1 + depth : -depth;
+    const sideY = vy > 0 ? goal.bottom - side : goal.top + side;
+    const toBack = vx ? (backX - position[0]) / vx : Infinity;
+    const toSide = vy ? (sideY - position[1]) / vy : Infinity;
+    const contact = Math.max(0, Math.min(toBack, toSide));
+    const step = Math.min(travel, contact);
+    position[0] += vx * step;
+    position[1] += vy * step;
+    const decay = contact <= travel ? 0 : Math.exp(-physics.DAMPING * dt);
+    velocity[0] = vx * decay;
+    velocity[1] = vy * decay;
   }
 
   function syncBodies() {
@@ -117,12 +141,17 @@ export function createArena(players) {
         }
       }
     }
+    if (state.goalRemainder > 0) rollIntoNet(state.goalRemainder);
+    syncBall();
+    return state.concedingTeam;
+  }
+
+  function syncBall() {
     ball.x = state.ball.position[0] * width;
     ball.y = state.ball.position[1] * width;
     ball.vx = state.ball.velocity[0] * width;
     ball.vy = state.ball.velocity[1] * width;
     ball.speed = Math.hypot(ball.vx, ball.vy);
-    return state.concedingTeam;
   }
   return { players, ball, step, afterGoal, predictBallPath, get tick() { return tick; } };
 }

@@ -11,6 +11,8 @@ export const FIELD = {
   gkDepth: 159,
   gkHeight: 299,
   goalHeight: 326,    // Between the centers of the ground posts.
+  postOffset: 4,
+  postRadius: 8,
   goalDepth: 98
 };
 

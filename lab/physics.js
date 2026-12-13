@@ -99,9 +99,57 @@
 
   // Projection is not a wall impact. Only advanceBall applies wall restitution.
   // Match balls can enter the goal mouth. Lab scenarios retain closed walls.
+  function wallInset(ball, axis) {
+    return axis === 0 ? ball.goal?.endInset ?? INSET : INSET;
+  }
+
   function inset(ball, axis, y = ball.position[1]) {
     const goal = ball.goal;
-    return axis === 0 && goal && y > goal.top && y < goal.bottom ? 0 : INSET;
+    return axis === 0 && goal && y > goal.top && y < goal.bottom ? 0 : wallInset(ball, axis);
+  }
+
+  // The posts are vertical cylinders at the two ground anchors of each goal.
+  // Player steps are short. Also project overlaps caused by the contact solver.
+  function projectPost(body, goal, width, radius) {
+    const [x,y] = body.position;
+    if (x > radius && x < width-radius) return;
+    const dx = x < width/2 ? x+goal.offset : x-width-goal.offset;
+    const dy = y - (y < (goal.top+goal.bottom)/2 ? goal.top : goal.bottom);
+    const d = Math.hypot(dx,dy);
+    if (d >= radius) return;
+    const nx = dx/d, ny = dy/d;
+    body.position[0] += (radius-d)*nx;
+    body.position[1] += (radius-d)*ny;
+    const inward = Math.min(0,body.velocity[0]*nx+body.velocity[1]*ny);
+    body.velocity[0] -= inward*nx;
+    body.velocity[1] -= inward*ny;
+  }
+
+  // Free motion follows a straight segment in exponential time. Intersect
+  // that segment with the posts before accepting any wall hit or goal.
+  function firstPost(ball, width, limit) {
+    const {goal,position:[x,y],velocity:[vx,vy]} = ball;
+    const radius = goal.clearance;
+    const speed2 = vx*vx+vy*vy;
+    if (!speed2 || Math.min(x,width-x) > radius+Math.abs(vx)*limit) return;
+    let first;
+    for (const cx of [-goal.offset,width+goal.offset]) {
+      for (const cy of [goal.top,goal.bottom]) {
+        const dx = x-cx, dy = y-cy;
+        const approach = -(dx*vx+dy*vy);
+        if (approach <= 1e-14) continue;
+        const disc = speed2*radius*radius - (dx*vy-dy*vx)**2;
+        if (disc <= 0) continue;
+        const u = Math.max(0,(approach-Math.sqrt(disc))/speed2);
+        if (u*DAMPING >= 1) continue;
+        const time = -Math.log1p(-u*DAMPING)/DAMPING;
+        if (time <= limit) {
+          first = {time,cx,cy};
+          limit = time;
+        }
+      }
+    }
+    return first;
   }
 
   function constrainBall(ball, extents) {
@@ -118,6 +166,7 @@
         blocked = true;
       }
     }
+    if (ball.goal?.clearance) projectPost(ball,ball.goal,extents[0],ball.goal.clearance);
     return blocked;
   }
 
@@ -176,11 +225,12 @@
       for (let axis = 0; axis < 2; axis++) {
         const speed = ball.velocity[axis];
         if (Math.abs(speed) < 1e-10) continue;
-        let edge = speed > 0 ? extents[axis] - INSET : INSET;
+        const margin = wallInset(ball,axis);
+        let edge = speed > 0 ? extents[axis] - margin : margin;
         if (axis === 0 && ball.goal) {
           const yAtWall = ball.position[1] + ball.velocity[1] * (edge - ball.position[0]) / speed;
           if (!inset(ball, axis, yAtWall) || !inset(ball, axis) &&
-              (ball.position[0] < INSET || ball.position[0] > extents[0] - INSET)) {
+              (speed < 0 ? ball.position[0] < margin : ball.position[0] > extents[0] - margin)) {
             edge = speed > 0 ? extents[0] : 0;
           }
         }
@@ -192,15 +242,33 @@
           hit = axis;
         }
       }
+      const post = ball.goal?.clearance && firstPost(ball,extents[0],until);
+      if (post) {
+        travel(ball,post.time);
+        remaining -= post.time;
+        const dx = ball.position[0]-post.cx, dy = ball.position[1]-post.cy;
+        const d = Math.hypot(dx,dy), nx = dx/d, ny = dy/d;
+        ball.position[0] = post.cx + nx*ball.goal.clearance;
+        ball.position[1] = post.cy + ny*ball.goal.clearance;
+        const v = ball.velocity;
+        const vn = v[0]*nx + v[1]*ny;
+        const delta = (WALL_TANGENT_60HZ+WALL_BOUNCE[0])*vn;
+        v[0] = WALL_TANGENT_60HZ*v[0]-delta*nx;
+        v[1] = WALL_TANGENT_60HZ*v[1]-delta*ny;
+        state.rebounds++;
+        continue;
+      }
       travel(ball, until);
       remaining -= until;
       if (hit === -1) break;
       if (hit === 0 && ball.goal && !inset(ball, 0) &&
           (ball.position[0] <= POSITION_EPS || ball.position[0] >= extents[0] - POSITION_EPS)) {
+        state.goalRemainder = remaining;
         state.concedingTeam = ball.velocity[0] > 0 ? 'red' : 'blue';
         return;
       }
-      ball.position[hit] = ball.velocity[hit] > 0 ? extents[hit] - INSET : INSET;
+      const margin = wallInset(ball,hit);
+      ball.position[hit] = ball.velocity[hit] > 0 ? extents[hit] - margin : margin;
       ball.velocity[hit] *= -WALL_BOUNCE[hit];
       ball.velocity[1 - hit] *= WALL_TANGENT_60HZ;
       state.rebounds++;
@@ -324,6 +392,10 @@
   // create a new contact, including one with a player already checked.
   function solveContacts(state, players, includeBall = true) {
     const { ball, extents } = state;
+    const postLimit = ball.goal?.postRadius && PLAYER_RADIUS + ball.goal.postRadius;
+    if (postLimit) {
+      for (const p of players) projectPost(p,ball.goal,extents[0],postLimit);
+    }
     const bodies = [...players].sort((a, b) =>
       a.position[0] - b.position[0] || a.position[1] - b.position[1] ||
       a.velocity[0] - b.velocity[0] || a.velocity[1] - b.velocity[1] ||
@@ -398,6 +470,7 @@
             body.position[axis] = clamp(x, limit, high);
             if ((x <= limit && v < 0) || (x >= high && v > 0)) body.velocity[axis] = 0;
           }
+          if (postLimit) projectPost(body,ball.goal,extents[0],postLimit);
         }
       }
     }

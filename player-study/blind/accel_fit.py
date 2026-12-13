@@ -76,7 +76,7 @@ def player_events(series):
                 if any(abs(i-j)<20 for j in used):continue
                 used.append(i)
                 yield k,int(z[i,0]),kind,p,a,b
-def player_fit(series):
+def player_fit(series, output=here):
     # Fit the 2 asymptotes from independent windows. Profile out unknown input time.
     grid=np.arange(5,45.1,.25)
     t=np.arange(-10,18)
@@ -100,7 +100,7 @@ def player_fit(series):
         fit=(residual[:,:,~hide]**2).mean(2).argmin(1)
         held.append((residual[np.arange(len(grid)),fit][:,hide]**2).mean(1))
     df=pd.DataFrame(results,columns='track frame mode initial terminal rate onset error'.split())
-    df.to_csv(here/'accel_players.csv',index=False,float_format='%.5f')
+    df.to_csv(output/'accel_players.csv',index=False,float_format='%.5f')
     report={}
     for kind,g in df.groupby('mode'):
         loss=np.array(costs)[g.index]
@@ -113,5 +113,5 @@ def player_fit(series):
         report[kind]=dict(n=len(g),rate=float(fit),ci=np.quantile(samples,[.025,.975]).tolist(),old=float(np.sqrt(h[:,grid==16].mean())),test=float(np.sqrt(np.mean(test))),fraction=[round(1-np.exp(-fit*t),4)for t in [.05,.1,.2]])
         print(kind,len(g),fit,np.round(report[kind]['ci'],2),round(report[kind]['old'],3),round(report[kind]['test'],3))
     import json
-    (here/'accel_rates.json').write_text(json.dumps(report,indent=2)+'\n')
+    (output/'accel_rates.json').write_text(json.dumps(report,indent=2)+'\n')
 if __name__=='__main__':player_fit(tracks())

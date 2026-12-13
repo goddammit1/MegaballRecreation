@@ -23,7 +23,7 @@ def launches(series):
             if norm(b-a)<5 or norm(b)<5 or max(e,h)>2.25:continue
             used.append(i)
             yield int(z[i,0]),w
-def fit_ball(series):
+def fit_ball(series, output=here):
     cases=list(launches(series))
     observed={n:tick for n,tick,*_ in series[0]}
     ts=set(observed.values())
@@ -96,6 +96,6 @@ def fit_ball(series):
     print('complete',mask.sum(),weights[loss[:,mask].mean(1).argmin()],np.sqrt(loss[[0,15,ix]][:,mask].mean(1)))
     df['complete']=mask
     import json
-    (here/'accel_launch.json').write_text(json.dumps(dict(weight=weights[ix],events=len(p)),indent=2)+'\n')
-    df.to_csv(here/'accel_ball.csv',index=False,float_format='%.5f')
+    (output/'accel_launch.json').write_text(json.dumps(dict(weight=weights[ix],events=len(p)),indent=2)+'\n')
+    df.to_csv(output/'accel_ball.csv',index=False,float_format='%.5f')
 if __name__=='__main__':fit_ball(tracks())

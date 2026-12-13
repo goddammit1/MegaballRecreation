@@ -58,7 +58,7 @@ function animate(now) {
       action: actions.shift()
     });
     shownBall = displayBall(previous, match, DT, physics.DAMPING);
-    renderer.updateCamera({ players: match.arena.players, ball: shownBall }, DT);
+    renderer.updateCamera({ players: match.arena.players, ball: shownBall }, DT, match.phase);
     elapsed -= DT;
   }
   render();

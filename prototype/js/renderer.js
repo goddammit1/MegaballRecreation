@@ -51,7 +51,9 @@ export class GameRenderer {
     this.cssH = h;
   }
 
-  updateCamera({ players, ball }, dt) {
+  updateCamera({ players, ball }, dt, phase) {
+    // Keep the net still while the ball completes its shot and settles.
+    if (phase === 'goal') return false;
     // Smooth the midpoint before limiting travel at the sides of the pitch.
     const blend = dt === undefined ? 1 : -Math.expm1(-2.25 * dt);
     const x = follow(this.panX, (players[0].x + ball.x - FIELD.width) / 2, PAN_X, blend);
@@ -335,7 +337,7 @@ export class GameRenderer {
 
     const isLeft = side === 'left';
     const dir = isLeft ? -1 : 1; // outward direction away from pitch
-    const gx = isLeft ? -4 : W + 4;
+    const gx = isLeft ? -FIELD.postOffset : W + FIELD.postOffset;
 
     // Ground footprint
     const gFrontTop = { x: gx, y: GT };
@@ -509,7 +511,7 @@ export class GameRenderer {
     this._drawGoalTube(ctx, g.crossBot, g.backBot, sideTubeW);
 
     // Standing front posts and elevated crossbar with the team-colored center pad
-    const mainTubeW = isWood ? 20 : 16;
+    const mainTubeW = isWood ? 20 : 2 * FIELD.postRadius;
     this._drawGoalTube(ctx, g.gFrontTop, g.crossTop, mainTubeW);
     this._drawGoalTube(ctx, g.gFrontBot, g.crossBot, mainTubeW);
     this._drawCrossbarWithPad(ctx, g.crossTop, g.crossBot, mainTubeW + 1.5, g.isLeft);
