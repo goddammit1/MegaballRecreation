@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "target_hz": 20.0,
+  "max_goalpost_static_fp_rate": 0.001,
+  "min_median_pitch_reg_rate": 0.98,
+  "min_worst_pitch_reg_rate": 0.95,
+  "min_active_ball_coverage": 0.95,
+  "max_ball_gap_gt_025s_rate": 0.02,
+  "min_active_player_slot_coverage": 0.97,
+  "max_id_switches_per_active_min": 0.25,
+  "max_qa_6min_id_switches": 1,
+  "min_roster_nick_assignment_rate": 0.95,
+  "min_pred_ade_reduction_vs_const_vel_pct_at_050_100": 15.0,
+  "max_val_test_ade_gap_pct": 5.0
+}

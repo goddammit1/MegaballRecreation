@@ -1,0 +1,1493 @@
+{
+  "version": "v3",
+  "excluded_pov": [
+    "1b5aJt0Be88",
+    "gWQGfvGPWBA",
+    "Ky-ac7U9Jf0"
+  ],
+  "exploratory_locked_out_of_val_and_test": [
+    "Yn3ZQafecNY",
+    "OxAPrumLgkY",
+    "Anj6vIjSbNg",
+    "aoP_jv_S0hM",
+    "GujBr5cMQEc",
+    "-TPrdQPuiX8",
+    "X7OZm4o-oWM",
+    "lG7w3FIQiZc",
+    "9zrMUS3LhjE"
+  ],
+  "blowouts_locked_out_of_val_and_test": [
+    "I92dx3zR8ZQ",
+    "xhB74xg1dLk",
+    "30r6Ei2puNg"
+  ],
+  "qualitative_blowout_example": "xhB74xg1dLk",
+  "qualitative_blowout_note": "Single diagnostic blowout in train for qualitative visual inspection only; never a statistical benchmark.",
+  "val_tournament_matched_to_test": "MCL #7 (2018)",
+  "changes_from_v2": "Moved NcgS1Iqrbf0 (2019, MCL #8) from val to train; moved a7caqNaM-CQ (2018, MCL #7) from train to val so val and test are 100% MCL #7 (2018).",
+  "test_nickname_manual_audit": "verified_31_of_31_slots_zero_hidden_overlap",
+  "train": {
+    "count": 21,
+    "active_min": 343.0,
+    "total_min": 573.6,
+    "unique_players": 100,
+    "matches": [
+      {
+        "id": "Yn3ZQafecNY",
+        "date": "2019-12-09",
+        "year": 2019,
+        "tournament": "MCL #9",
+        "src": "MegaballTV_video",
+        "title": "MCL #9. Regular League. 5 Tour. Radioactive Waves vs Rebirth",
+        "active_min": 9.1,
+        "total_min": 11.8,
+        "scale": 0.9993,
+        "half_scores": [
+          "0:0",
+          "1:2"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "ingannamorte",
+          "deepexsense",
+          "Offender",
+          "Akashi",
+          "Хенаро",
+          "Strдж"
+        ],
+        "players_norm": [
+          "ingannamorte",
+          "deepexsense",
+          "offender",
+          "akashi",
+          "хенаро",
+          "strдж"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "akashi",
+          "deepexsense",
+          "ingannamorte",
+          "offender",
+          "strдж",
+          "хенаро"
+        ]
+      },
+      {
+        "id": "OxAPrumLgkY",
+        "date": "2019-12-09",
+        "year": 2019,
+        "tournament": "MCL #9",
+        "src": "MegaballTV_video",
+        "title": "MCL #9. Regular League. 4 Tour. Legendary Stars vs Radioactive Waves",
+        "active_min": 16.2,
+        "total_min": 18.2,
+        "scale": 1.0252,
+        "half_scores": [
+          "1:0",
+          "0:0"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "Муха",
+          "Друг Ангела",
+          "kenzzz",
+          "КаРаТеL",
+          "deepexsense",
+          "Offender",
+          "ingannamorte"
+        ],
+        "players_norm": [
+          "муха",
+          "друг ангела",
+          "kenzzz",
+          "karatel",
+          "deepexsense",
+          "offender",
+          "ingannamorte"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 7,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "deepexsense",
+          "ingannamorte",
+          "karatel",
+          "kenzzz",
+          "offender",
+          "друг ангела",
+          "муха"
+        ]
+      },
+      {
+        "id": "Anj6vIjSbNg",
+        "date": "2019-05-17",
+        "year": 2019,
+        "tournament": "MCL #8",
+        "src": "MegaballTV_video",
+        "title": "MCL #8. BOTTOM Play-Off. 1/4. Portugal vs WolfPack [WildVoron]",
+        "active_min": 18.0,
+        "total_min": 20.0,
+        "scale": 0.9869,
+        "half_scores": [
+          "0:0",
+          "0:0"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "iLLuZiONiST",
+          "DragonPro",
+          "PLEI",
+          "Mr Lipa",
+          "ЗаGiBat0r",
+          "Mr Enigma",
+          "футболист1",
+          "MrWeddy"
+        ],
+        "players_norm": [
+          "illuzionist",
+          "dragonpro",
+          "plei",
+          "mr lipa",
+          "заgibat0r",
+          "mr enigma",
+          "футболист1",
+          "mrweddy"
+        ],
+        "n_players": 8,
+        "familiar_in_train_count": 8,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 8,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "dragonpro",
+          "illuzionist",
+          "mr enigma",
+          "mr lipa",
+          "mrweddy",
+          "plei",
+          "заgibat0r",
+          "футболист1"
+        ]
+      },
+      {
+        "id": "aoP_jv_S0hM",
+        "date": "2019-05-03",
+        "year": 2019,
+        "tournament": "MCL #8",
+        "src": "MegaballTV_video",
+        "title": "MCL #8. 5 Tour. Group A. WolfPack — FromGod (no comment)",
+        "active_min": 16.9,
+        "total_min": 25.0,
+        "scale": 0.9945,
+        "half_scores": [
+          "1:0",
+          "0:0",
+          "1:1"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "Qwerty",
+          "CoRTeZz",
+          "MeMoL",
+          "Doumbia",
+          "WildGrizzly",
+          "PLEI",
+          "iLLuZiONiST",
+          "KorscuN"
+        ],
+        "players_norm": [
+          "qwerty",
+          "cortezz",
+          "memol",
+          "doumbia",
+          "wildgrizzly",
+          "plei",
+          "illuzionist",
+          "korscun"
+        ],
+        "n_players": 8,
+        "familiar_in_train_count": 8,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 8,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "cortezz",
+          "doumbia",
+          "illuzionist",
+          "korscun",
+          "memol",
+          "plei",
+          "qwerty",
+          "wildgrizzly"
+        ]
+      },
+      {
+        "id": "GujBr5cMQEc",
+        "date": "2019-04-10",
+        "year": 2019,
+        "tournament": "MCL #8",
+        "src": "MegaballTV_video",
+        "title": "MCL #8. 1 Tour. Group D. Bulldogs Team — Kolich Club",
+        "active_min": 15.7,
+        "total_min": 16.1,
+        "scale": 0.9771,
+        "half_scores": [
+          "1:0",
+          "0:0"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "Skvez",
+          "WenD",
+          "Batman",
+          "Dvachevskiy",
+          "Эль Крабиньо",
+          "Stamsner"
+        ],
+        "players_norm": [
+          "skvez",
+          "wend",
+          "batman",
+          "dvachevskiy",
+          "эль крабиньо",
+          "stamsner"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "batman",
+          "dvachevskiy",
+          "skvez",
+          "stamsner",
+          "wend",
+          "эль крабиньо"
+        ]
+      },
+      {
+        "id": "-TPrdQPuiX8",
+        "date": "2018-06-16",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_video",
+        "title": "MCL #7. Нижнее Play-Off. 1/8. Stickers vs Pitbull",
+        "active_min": 15.9,
+        "total_min": 20.1,
+        "scale": 1.0241,
+        "half_scores": [
+          "1:1",
+          "0:0",
+          "2:1"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "BW Squeezed",
+          "ЕЩКЕРЕ",
+          "санёк",
+          "WenD",
+          "т2",
+          "Lynn Sells"
+        ],
+        "players_norm": [
+          "bw squeezed",
+          "ещкере",
+          "санёк",
+          "wend",
+          "т2",
+          "lynn sells"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "bw squeezed",
+          "lynn sells",
+          "wend",
+          "ещкере",
+          "санёк",
+          "т2"
+        ]
+      },
+      {
+        "id": "X7OZm4o-oWM",
+        "date": "2018-06-09",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_video",
+        "title": "MCL #7. 7 Tour. Suicide Squad vs Gunners (Л. Яшин Group)",
+        "active_min": 16.5,
+        "total_min": 26.1,
+        "scale": 1.024,
+        "half_scores": [
+          "2:2",
+          "1:1",
+          "2:4"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "Ryan BooM",
+          "WildGrizzly",
+          "HellStaff",
+          "Савитар",
+          "MilkyWay",
+          "MagistrЙода"
+        ],
+        "players_norm": [
+          "ryan boom",
+          "wildgrizzly",
+          "hellstaff",
+          "савитар",
+          "milkyway",
+          "magistrйода"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "hellstaff",
+          "magistrйода",
+          "milkyway",
+          "ryan boom",
+          "wildgrizzly",
+          "савитар"
+        ]
+      },
+      {
+        "id": "lG7w3FIQiZc",
+        "date": "2018-06-08",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_video",
+        "title": "MCL #7. 7 Tour. The Age of Kings vs Style Evil (Hulk Group)",
+        "active_min": 16.6,
+        "total_min": 20.6,
+        "scale": 1.024,
+        "half_scores": [
+          "5:0",
+          "0:2",
+          "5:1"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "Skanway",
+          "Sd 007",
+          "eLpIsToLeRo",
+          "ИскоДабл",
+          "Ghost Angel",
+          "Зеняя"
+        ],
+        "players_norm": [
+          "skanway",
+          "sd 007",
+          "elpistolero",
+          "искодабл",
+          "ghost angel",
+          "зеняя"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "elpistolero",
+          "ghost angel",
+          "sd 007",
+          "skanway",
+          "зеняя",
+          "искодабл"
+        ]
+      },
+      {
+        "id": "9zrMUS3LhjE",
+        "date": "2018-06-06",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_video",
+        "title": "MCL #7. 6 Tour. King Of Game vs Suicide Squad (Л. Яшин Group)",
+        "active_min": 15.8,
+        "total_min": 22.4,
+        "scale": 1.0241,
+        "half_scores": [
+          "2:1",
+          "0:1",
+          "0:2"
+        ],
+        "exploratory": true,
+        "blowout": false,
+        "players_raw": [
+          "CoolCorner",
+          "MrBoogay",
+          "AllVka",
+          "Бог Футбола",
+          "WildGrizzly",
+          "Ryan BooM",
+          "ЦСКА Wall"
+        ],
+        "players_norm": [
+          "coolcorner",
+          "mrboogay",
+          "allvka",
+          "бог футбола",
+          "wildgrizzly",
+          "ryan boom",
+          "цска wall"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 7,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "allvka",
+          "coolcorner",
+          "mrboogay",
+          "ryan boom",
+          "wildgrizzly",
+          "бог футбола",
+          "цска wall"
+        ]
+      },
+      {
+        "id": "NcgS1Iqrbf0",
+        "date": "2019-04-27",
+        "year": 2019,
+        "tournament": "MCL #8",
+        "src": "MegaballTV_video",
+        "title": "MCL #8. 4 Tour. Group A. FromGod — Green Art Dragons",
+        "active_min": 16.1,
+        "total_min": 17.9,
+        "scale": 0.9722,
+        "half_scores": [
+          "0:0",
+          "2:0",
+          "3:0"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Gibridos",
+          "Qwerty",
+          "CoRTeZz",
+          "MeMoL",
+          "KorscuN",
+          "Privacy",
+          "CAM Mariano",
+          "Garrido"
+        ],
+        "players_norm": [
+          "gibridos",
+          "qwerty",
+          "cortezz",
+          "memol",
+          "korscun",
+          "privacy",
+          "cam mariano",
+          "garrido"
+        ],
+        "n_players": 8,
+        "familiar_in_train_count": 8,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 8,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "cam mariano",
+          "cortezz",
+          "garrido",
+          "gibridos",
+          "korscun",
+          "memol",
+          "privacy",
+          "qwerty"
+        ]
+      },
+      {
+        "id": "I92dx3zR8ZQ",
+        "date": "2018-07-01",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Play-Off. 1/4 Full Freedom vs Wicked Gear (2 игра)",
+        "active_min": 16.3,
+        "total_min": 30.6,
+        "scale": 1.024,
+        "half_scores": [
+          "0:2",
+          "6:0",
+          "1:1"
+        ],
+        "exploratory": false,
+        "blowout": true,
+        "players_raw": [
+          "AllNight",
+          "Danny",
+          "владок1317",
+          "Dark Ghost",
+          "FreshLemon",
+          "Unc Zeeman1",
+          "mysoulwantsorry"
+        ],
+        "players_norm": [
+          "allnight",
+          "danny",
+          "владок1317",
+          "dark ghost",
+          "freshlemon",
+          "unc zeeman1",
+          "mysoulwantsorry"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 7,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "allnight",
+          "danny",
+          "dark ghost",
+          "freshlemon",
+          "mysoulwantsorry",
+          "unc zeeman1",
+          "владок1317"
+        ]
+      },
+      {
+        "id": "p6XplSK45c4",
+        "date": "2018-06-27",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Финал Нижней сетки Анжи Махачкала vs Butterflies",
+        "active_min": 16.1,
+        "total_min": 31.5,
+        "scale": 1.0241,
+        "half_scores": [
+          "4:2",
+          "0:0",
+          "1:2"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Артур",
+          "Koopin",
+          "Ronaldinho",
+          "Pinguin",
+          "Диарам",
+          "Babbly"
+        ],
+        "players_norm": [
+          "артур",
+          "koopin",
+          "роналдинио",
+          "pinguin",
+          "диарам",
+          "babbly"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "babbly",
+          "koopin",
+          "pinguin",
+          "артур",
+          "диарам",
+          "роналдинио"
+        ]
+      },
+      {
+        "id": "QNHE-7z3iFc",
+        "date": "2018-06-26",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Play-Off. 1/4. Kolich Club vs Gunners (1 игра)",
+        "active_min": 15.7,
+        "total_min": 29.7,
+        "scale": 1.1084,
+        "half_scores": [
+          "0:2",
+          "0:3",
+          "3:0"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Burlik",
+          "Возможно",
+          "Konor",
+          "Werner",
+          "Lamborgini",
+          "MagistrЙода"
+        ],
+        "players_norm": [
+          "burlik",
+          "возможно",
+          "konor",
+          "werner",
+          "lamborgini",
+          "magistrйода"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "burlik",
+          "konor",
+          "lamborgini",
+          "magistrйода",
+          "werner",
+          "возможно"
+        ]
+      },
+      {
+        "id": "KDZOpyrh4lY",
+        "date": "2018-06-17",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Play-Off. 1/8. Sharks Team vs Style Evils (2 матч).",
+        "active_min": 15.7,
+        "total_min": 35.9,
+        "scale": 1.024,
+        "half_scores": [
+          "1:0",
+          "2:1",
+          "0:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "JokerZ",
+          "Трава",
+          "MrCrAuCh",
+          "Зеняя",
+          "Roy",
+          "Ghost Angel"
+        ],
+        "players_norm": [
+          "jokerz",
+          "трава",
+          "mrcrauch",
+          "зеняя",
+          "roy",
+          "ghost angel"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "ghost angel",
+          "jokerz",
+          "mrcrauch",
+          "roy",
+          "зеняя",
+          "трава"
+        ]
+      },
+      {
+        "id": "i99XQP60hGw",
+        "date": "2018-06-08",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 7 Tour. FC Torino vs Wicked Gear (Hulk Group).",
+        "active_min": 17.4,
+        "total_min": 39.1,
+        "scale": 1.024,
+        "half_scores": [
+          "0:0",
+          "1:0",
+          "0:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Noldor",
+          "why i live",
+          "Babirov10",
+          "ЗаРулём",
+          "ACM Sting",
+          "mysoulwantsorry"
+        ],
+        "players_norm": [
+          "noldor",
+          "why i live",
+          "babirov10",
+          "зарулём",
+          "acm sting",
+          "mysoulwantsorry"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "acm sting",
+          "babirov10",
+          "mysoulwantsorry",
+          "noldor",
+          "why i live",
+          "зарулём"
+        ]
+      },
+      {
+        "id": "E4Tf2jONweE",
+        "date": "2018-06-06",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 6 Tour. Style Evil vs FC Torino (Hulk Group)",
+        "active_min": 20.6,
+        "total_min": 33.1,
+        "scale": 1.024,
+        "half_scores": [
+          "0:0",
+          "0:2",
+          "4:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "ИскоДабл",
+          "Ghost Angel",
+          "Зеняя",
+          "Babirov10",
+          "why i live",
+          "Noldor",
+          "BDN"
+        ],
+        "players_norm": [
+          "искодабл",
+          "ghost angel",
+          "зеняя",
+          "babirov10",
+          "why i live",
+          "noldor",
+          "bdn"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 7,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "babirov10",
+          "bdn",
+          "ghost angel",
+          "noldor",
+          "why i live",
+          "зеняя",
+          "искодабл"
+        ]
+      },
+      {
+        "id": "xhB74xg1dLk",
+        "date": "2018-06-06",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 6 Tour. Argentina vs The Crazy Team (C. Ronaldo Group)",
+        "active_min": 17.6,
+        "total_min": 27.9,
+        "scale": 1.024,
+        "half_scores": [
+          "2:1",
+          "0:8",
+          "5:1"
+        ],
+        "exploratory": false,
+        "blowout": true,
+        "players_raw": [
+          "FunnyWay",
+          "Санитар",
+          "Ermolov20",
+          "Pavlov",
+          "Рональдинио",
+          "WildVoron"
+        ],
+        "players_norm": [
+          "funnyway",
+          "санитар",
+          "ermolov20",
+          "pavlov",
+          "роналдинио",
+          "wildvoron"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "ermolov20",
+          "funnyway",
+          "pavlov",
+          "wildvoron",
+          "роналдинио",
+          "санитар"
+        ]
+      },
+      {
+        "id": "hkaTcddBk10",
+        "date": "2018-06-01",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 5 Tour. Full Freedom vs Argentina (C. Ronaldo Group)",
+        "active_min": 15.2,
+        "total_min": 37.8,
+        "scale": 1.024,
+        "half_scores": [
+          "0:1",
+          "0:0",
+          "0:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Danny",
+          "владок1317",
+          "Eugene",
+          "Pavlov",
+          "WildVoron",
+          "Linus Ocampos",
+          "Рональдинио"
+        ],
+        "players_norm": [
+          "danny",
+          "владок1317",
+          "eugene",
+          "pavlov",
+          "wildvoron",
+          "linus ocampos",
+          "роналдинио"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 7,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "danny",
+          "eugene",
+          "linus ocampos",
+          "pavlov",
+          "wildvoron",
+          "владок1317",
+          "роналдинио"
+        ]
+      },
+      {
+        "id": "hOc6XJ2AIZM",
+        "date": "2018-05-31",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 5 Tour. New Age Megaball Wicked Gear (Hulk Group)",
+        "active_min": 16.2,
+        "total_min": 33.6,
+        "scale": 1.024,
+        "half_scores": [
+          "0:3",
+          "4:0",
+          "0:3"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "mysoulwantsorry",
+          "ACM Sting",
+          "ЗаРулём",
+          "Mozee Montana",
+          "Shouwide",
+          "iLLuZiONiST",
+          "GoGa"
+        ],
+        "players_norm": [
+          "mysoulwantsorry",
+          "acm sting",
+          "зарулём",
+          "mozee montana",
+          "shouwide",
+          "illuzionist",
+          "goga"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 7,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "acm sting",
+          "goga",
+          "illuzionist",
+          "mozee montana",
+          "mysoulwantsorry",
+          "shouwide",
+          "зарулём"
+        ]
+      },
+      {
+        "id": "30r6Ei2puNg",
+        "date": "2018-05-30",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 4 Tour. Stickers vs Kolich Club (Messi Group)",
+        "active_min": 18.1,
+        "total_min": 35.3,
+        "scale": 1.0241,
+        "half_scores": [
+          "3:2",
+          "0:7",
+          "2:2"
+        ],
+        "exploratory": false,
+        "blowout": true,
+        "players_raw": [
+          "Lynn Sells",
+          "т2",
+          "Roberto Firmino",
+          "Burlik",
+          "Kolich",
+          "Нежность",
+          "Ruud Gullit"
+        ],
+        "players_norm": [
+          "lynn sells",
+          "т2",
+          "roberto firmino",
+          "burlik",
+          "kolich",
+          "нежность",
+          "ruud gullit"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 7,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "burlik",
+          "kolich",
+          "lynn sells",
+          "roberto firmino",
+          "ruud gullit",
+          "нежность",
+          "т2"
+        ]
+      },
+      {
+        "id": "QDHeBoD9TJc",
+        "date": "2018-05-29",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 4 Tour. Gunners vs Godsent (Л. Яшин Group)",
+        "active_min": 17.3,
+        "total_min": 40.9,
+        "scale": 1.024,
+        "half_scores": [
+          "2:1",
+          "0:3",
+          "1:3"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Lamborgini",
+          "MagistrЙода",
+          "Werner",
+          "Кохан",
+          "Swith",
+          "LLLampyr4ik"
+        ],
+        "players_norm": [
+          "lamborgini",
+          "magistrйода",
+          "werner",
+          "кохан",
+          "swith",
+          "lllampyr4ik"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 6,
+        "familiar_in_train_pct": 100.0,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "lamborgini",
+          "lllampyr4ik",
+          "magistrйода",
+          "swith",
+          "werner",
+          "кохан"
+        ]
+      }
+    ]
+  },
+  "val": {
+    "count": 4,
+    "active_min": 64.7,
+    "total_min": 137.4,
+    "unique_players": 28,
+    "unique_familiar_in_train": 15,
+    "slot_familiar_in_train": 15,
+    "slot_total": 28,
+    "matches": [
+      {
+        "id": "a7caqNaM-CQ",
+        "date": "2018-06-17",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Play-Off. 1/8. Kolich Club vs Adventus (2 матч)",
+        "active_min": 15.9,
+        "total_min": 32.1,
+        "scale": 1.024,
+        "half_scores": [
+          "1:0",
+          "1:1",
+          "3:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "f1nya",
+          "Murphy",
+          "Murray",
+          "Burlik",
+          "Нежность",
+          "Jeff Hardy"
+        ],
+        "players_norm": [
+          "f1nya",
+          "murphy",
+          "murray",
+          "burlik",
+          "нежность",
+          "jeff hardy"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 2,
+        "familiar_in_train_pct": 33.3,
+        "familiar_in_train_val_count": 6,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "burlik",
+          "f1nya",
+          "jeff hardy",
+          "murphy",
+          "murray",
+          "нежность"
+        ]
+      },
+      {
+        "id": "G94prpSaE2Y",
+        "date": "2018-06-29",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Play-Off. 1/4 Style Evil vs Argentina (2 игра)",
+        "active_min": 16.1,
+        "total_min": 28.7,
+        "scale": 1.0252,
+        "half_scores": [
+          "0:2",
+          "1:2",
+          "1:0"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Рональдинио",
+          "Ghost Angel",
+          "RiseS",
+          "Roy",
+          "StanisV",
+          "WildVoron",
+          "Kolich"
+        ],
+        "players_norm": [
+          "роналдинио",
+          "ghost angel",
+          "rises",
+          "roy",
+          "stanisv",
+          "wildvoron",
+          "kolich"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 5,
+        "familiar_in_train_pct": 71.4,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "ghost angel",
+          "kolich",
+          "rises",
+          "roy",
+          "stanisv",
+          "wildvoron",
+          "роналдинио"
+        ]
+      },
+      {
+        "id": "YIyscL4qv2Q",
+        "date": "2018-06-02",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 5 Tour. Butterflies vs Gunners (Л. Яшин Group)",
+        "active_min": 16.7,
+        "total_min": 35.3,
+        "scale": 1.024,
+        "half_scores": [
+          "1:4",
+          "2:0",
+          "3:4"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Lamborgini",
+          "Савитар",
+          "Игорь I",
+          "Диарам",
+          "Timosha",
+          "Koopin",
+          "NikeStale",
+          "Vitaminka"
+        ],
+        "players_norm": [
+          "lamborgini",
+          "савитар",
+          "игорь i",
+          "диарам",
+          "timosha",
+          "koopin",
+          "nikestale",
+          "vitaminka"
+        ],
+        "n_players": 8,
+        "familiar_in_train_count": 4,
+        "familiar_in_train_pct": 50.0,
+        "familiar_in_train_val_count": 8,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "koopin",
+          "lamborgini",
+          "nikestale",
+          "timosha",
+          "vitaminka",
+          "диарам",
+          "игорь i",
+          "савитар"
+        ]
+      },
+      {
+        "id": "9_DsZOhNrqU",
+        "date": "2018-05-30",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 4 Tour. FC Torino vs Dragon Age (Hulk Group)",
+        "active_min": 16.0,
+        "total_min": 41.3,
+        "scale": 1.024,
+        "half_scores": [
+          "0:1",
+          "0:1",
+          "0:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Reall Коноплянк",
+          "АНЖИ 05",
+          "PELE",
+          "Noldor",
+          "why i live",
+          "Babirov10",
+          "BDN"
+        ],
+        "players_norm": [
+          "reall коноплянк",
+          "анжи 05",
+          "pele",
+          "noldor",
+          "why i live",
+          "babirov10",
+          "bdn"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 4,
+        "familiar_in_train_pct": 57.1,
+        "familiar_in_train_val_count": 7,
+        "familiar_in_train_val_pct": 100.0,
+        "familiar_nicknames_vs_train_val": [
+          "babirov10",
+          "bdn",
+          "noldor",
+          "pele",
+          "reall коноплянк",
+          "why i live",
+          "анжи 05"
+        ]
+      }
+    ]
+  },
+  "test": {
+    "locked_until_final_eval": true,
+    "count": 5,
+    "active_min": 83.3,
+    "total_min": 177.9,
+    "unique_players": 21,
+    "unique_familiar_in_train_val": 6,
+    "unique_familiar_pct": 28.6,
+    "slot_familiar_in_train_val": 6,
+    "slot_total": 31,
+    "matches": [
+      {
+        "id": "Gre6JSomPSc",
+        "date": "2018-06-29",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Play-Off. 1/4 Альби vs Winterfell (2 игра)",
+        "active_min": 16.7,
+        "total_min": 42.8,
+        "scale": 1.0242,
+        "half_scores": [
+          "1:1",
+          "0:2",
+          "0:0"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "METALLICA",
+          "SFC Derskij",
+          "Mr Dazz",
+          "Серхио Бускетс",
+          "Marcel Desailly",
+          "Stanimal"
+        ],
+        "players_norm": [
+          "metallica",
+          "sfc derskij",
+          "mr dazz",
+          "серхио бускетс",
+          "marcel desailly",
+          "stanimal"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 0,
+        "familiar_in_train_pct": 0.0,
+        "familiar_in_train_val_count": 0,
+        "familiar_in_train_val_pct": 0.0,
+        "familiar_nicknames_vs_train_val": []
+      },
+      {
+        "id": "gE16svI7m6I",
+        "date": "2018-06-21",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. Play-Off. 1/8. HIM vs Winterfell (2 матч)",
+        "active_min": 16.3,
+        "total_min": 31.3,
+        "scale": 1.024,
+        "half_scores": [
+          "0:2",
+          "4:2",
+          "1:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Chavez",
+          "FroDo",
+          "RoOLeX",
+          "Danger",
+          "Marcel Desailly",
+          "Stanimal",
+          "Серхио Бускетс"
+        ],
+        "players_norm": [
+          "chavez",
+          "frodo",
+          "roolex",
+          "danger",
+          "marcel desailly",
+          "stanimal",
+          "серхио бускетс"
+        ],
+        "n_players": 7,
+        "familiar_in_train_count": 0,
+        "familiar_in_train_pct": 0.0,
+        "familiar_in_train_val_count": 0,
+        "familiar_in_train_val_pct": 0.0,
+        "familiar_nicknames_vs_train_val": []
+      },
+      {
+        "id": "8SMc-c1qrlk",
+        "date": "2018-06-09",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 7 Tour. Winterfell vs Argentina (C. Ronaldo Group)",
+        "active_min": 16.9,
+        "total_min": 42.6,
+        "scale": 1.024,
+        "half_scores": [
+          "3:1",
+          "5:1",
+          "1:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "Рональдинио",
+          "Pavlov",
+          "WildVoron",
+          "ZeUs",
+          "Marcel Desailly",
+          "Stanimal"
+        ],
+        "players_norm": [
+          "роналдинио",
+          "pavlov",
+          "wildvoron",
+          "zeus",
+          "marcel desailly",
+          "stanimal"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 3,
+        "familiar_in_train_pct": 50.0,
+        "familiar_in_train_val_count": 3,
+        "familiar_in_train_val_pct": 50.0,
+        "familiar_nicknames_vs_train_val": [
+          "pavlov",
+          "wildvoron",
+          "роналдинио"
+        ]
+      },
+      {
+        "id": "PK2XPXGkhEg",
+        "date": "2018-05-24",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 3 Tour. Black Scorpions vs Sharks Team (Messi Group)",
+        "active_min": 16.7,
+        "total_min": 32.3,
+        "scale": 1.024,
+        "half_scores": [
+          "2:3",
+          "1:0",
+          "0:0"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "JokerZ",
+          "KaRaTeL",
+          "Трава",
+          "z0nG",
+          "KenZeY",
+          "Kqucki"
+        ],
+        "players_norm": [
+          "jokerz",
+          "karatel",
+          "трава",
+          "z0ng",
+          "kenzey",
+          "kqucki"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 3,
+        "familiar_in_train_pct": 50.0,
+        "familiar_in_train_val_count": 3,
+        "familiar_in_train_val_pct": 50.0,
+        "familiar_nicknames_vs_train_val": [
+          "jokerz",
+          "karatel",
+          "трава"
+        ]
+      },
+      {
+        "id": "DGKpwKw6IpI",
+        "date": "2018-05-20",
+        "year": 2018,
+        "tournament": "MCL #7",
+        "src": "MegaballTV_stream",
+        "title": "MCL #7. 2 Tour. HIM vs Black Scorpions ( Messi Group )",
+        "active_min": 16.7,
+        "total_min": 28.9,
+        "scale": 1.024,
+        "half_scores": [
+          "2:0",
+          "3:1",
+          "2:1"
+        ],
+        "exploratory": false,
+        "blowout": false,
+        "players_raw": [
+          "нагибашка",
+          "FroDo",
+          "Chavez",
+          "z0nG",
+          "Kqucki",
+          "KenZeY"
+        ],
+        "players_norm": [
+          "нагибашка",
+          "frodo",
+          "chavez",
+          "z0ng",
+          "kqucki",
+          "kenzey"
+        ],
+        "n_players": 6,
+        "familiar_in_train_count": 0,
+        "familiar_in_train_pct": 0.0,
+        "familiar_in_train_val_count": 0,
+        "familiar_in_train_val_pct": 0.0,
+        "familiar_nicknames_vs_train_val": []
+      }
+    ]
+  }
+}
