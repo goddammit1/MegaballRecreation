@@ -51,9 +51,7 @@ export class GameRenderer {
     this.cssH = h;
   }
 
-  updateCamera({ players, ball }, dt, phase) {
-    // Keep the net still while the ball completes its shot and settles.
-    if (phase === 'goal') return false;
+  updateCamera({ players, ball }, dt) {
     // Smooth the midpoint before limiting travel at the sides of the pitch.
     const blend = dt === undefined ? 1 : -Math.expm1(-2.25 * dt);
     const x = follow(this.panX, (players[0].x + ball.x - FIELD.width) / 2, PAN_X, blend);
@@ -64,7 +62,7 @@ export class GameRenderer {
     return changed;
   }
 
-  render({ players, ball, time = 0, match }) {
+  render({ players, ball, time = 0, match, hideHud = false, hideFinishedBanner = false }) {
     this.resize();
 
     const ctx = this.ctx;
@@ -105,7 +103,38 @@ export class GameRenderer {
     }
 
     ctx.restore();
-    if (match) drawScore(ctx, match, cw, ch, dpr);
+    if (match && !hideHud) drawHud(ctx, match, cw, ch, dpr, { hideFinishedBanner });
+  }
+
+  // Static lobby artwork. Arena geometry is reserved for the match.
+  renderMenuStage(centerX, centerY) {
+    this.resize();
+    const { ctx, cssW: w, cssH: h, dpr } = this;
+    const x = centerX ?? w / 2;
+    const y = centerY ?? h / 2;
+    const radius = Math.max(w, h) * 0.76;
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, '#aedb48');
+    light.addColorStop(0.38, '#539830');
+    light.addColorStop(0.8, '#15522d');
+    light.addColorStop(1, '#0c3524');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, w, h);
+
+    // Diagonal bands like the fabric of a football shirt.
+    const step = Math.max(w / 9, 110);
+    ctx.fillStyle = 'rgba(255,255,190,.048)';
+    for (let i = 0; i < w + h; i += step) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + step / 2, 0);
+      ctx.lineTo(i + step / 2 - h * 0.65, h);
+      ctx.lineTo(i - h * 0.65, h);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   _drawPitch(ctx) {
@@ -894,101 +923,18 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // Main circular player body
-    const avatarSrc =
-      this.theme.assets.avatars[p.name] ||
-      this.theme.assets.avatars[p.presetId] ||
-      null;
-    const avatarImg = this.assets.get(avatarSrc);
+    drawPlayerMedallion(ctx, tp, this.assets, {
+      ...p,
+      avatarSrc:
+        this.theme.assets.avatars[p.name] ||
+        this.theme.assets.avatars[p.presetId] ||
+        null
+    });
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r - 2.5, 0, Math.PI * 2);
-    ctx.clip();
-
-    if (avatarImg) {
-      ctx.drawImage(avatarImg, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
-    } else {
-      // Rich procedural sports-medallion avatar backdrop
-      const bodyGrad = ctx.createRadialGradient(
-        p.x - p.r * 0.32,
-        p.y - p.r * 0.36,
-        p.r * 0.08,
-        p.x,
-        p.y,
-        p.r
-      );
-      bodyGrad.addColorStop(0, fillTop);
-      bodyGrad.addColorStop(1, fillBot);
-      ctx.fillStyle = bodyGrad;
-      ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
-
-      // Subtle jersey V-stripe motif inside badge
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
-      ctx.beginPath();
-      ctx.moveTo(p.x - p.r, p.y - p.r * 0.25);
-      ctx.lineTo(p.x + p.r, p.y - p.r * 0.72);
-      ctx.lineTo(p.x + p.r, p.y - p.r * 0.12);
-      ctx.lineTo(p.x - p.r, p.y + p.r * 0.35);
-      ctx.closePath();
-      ctx.fill();
-
-      // Top glossy curved sheen
-      const sheenGrad = ctx.createLinearGradient(p.x, p.y - p.r, p.x, p.y);
-      sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
-      sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
-      ctx.fillStyle = sheenGrad;
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y - p.r * 0.52, p.r * 0.78, p.r * 0.44, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle facing direction chevron/dot near rim
-      const faceDist = p.r * 0.69;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-      ctx.beginPath();
-      ctx.arc(p.x + p.facingX * faceDist, p.y + p.facingY * faceDist, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Crisp centered initials
-      const initials =
-        p.presetId === 'kerzhakov'
-          ? 'КР'
-          : p.presetId === 'buffon'
-            ? 'БФ'
-            : p.presetId === 'dida'
-              ? 'ДД'
-              : 'КС';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetY = 1.5;
-      ctx.font = '800 20px "Inter", system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(initials, p.x, p.y + 1);
+    // Defender role shield badge (Section 2: visible role marker without changing hitbox)
+    if (p.role === 'defender') {
+      drawDefenderBadge(ctx, p.x + p.r * 0.72, p.y - p.r * 0.72, isBlue);
     }
-    ctx.restore();
-
-    // 4. Crisp reference-style saturated team border ring (with subtle 3D rim & dark outer hairline)
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r - 3.4, 0, Math.PI * 2);
-    ctx.lineWidth = 5.4;
-    ctx.strokeStyle = ringColor;
-    ctx.stroke();
-
-    // Subtle inner light highlight ring
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r - 5.8, 0, Math.PI * 2);
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-    ctx.stroke();
-
-    // Crisp outer dark hairline so player pops cleanly off lime turf & yellow kick halo
-    ctx.beginPath();
-    ctx.lineWidth = 1.6;
-    ctx.arc(p.x, p.y, p.r - ctx.lineWidth * 0.5, 0, Math.PI * 2);
-    ctx.strokeStyle = darkRing;
-    ctx.stroke();
 
     if (showBars && p.stamina !== undefined) {
       const top = p.y - p.r - 22;
@@ -1002,15 +948,16 @@ export class GameRenderer {
     }
 
     // Player nameplate
+    const displayName = p.clubTag ? `[${p.clubTag}] ${p.name}` : p.name;
     ctx.font = '700 13px "Inter", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.lineWidth = 3.2;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = tp.nameplateStroke;
-    ctx.strokeText(p.name, p.x, p.y + p.r + 4);
+    ctx.strokeText(displayName, p.x, p.y + p.r + 4);
     ctx.fillStyle = tp.nameplateColor;
-    ctx.fillText(p.name, p.x, p.y + p.r + 4);
+    ctx.fillText(displayName, p.x, p.y + p.r + 4);
 
     ctx.restore();
   }
@@ -1108,44 +1055,952 @@ export class GameRenderer {
   }
 }
 
-function drawScore(ctx, match, w, h, dpr) {
-  const { phase, seconds, score, human, scorer } = match;
+function resolvePlayerInitials(name, presetId) {
+  if (presetId === 'kerzhakov') return 'КР';
+  if (presetId === 'buffon') return 'БФ';
+  if (presetId === 'dida') return 'ДД';
+  const clean = String(name || '').replace(/[^\p{L}\p{N}]/gu, '');
+  return clean.slice(0, 2).toUpperCase() || 'ИГ';
+}
+
+function drawPlayerMedallion(ctx, tp, assets, p) {
+  const isBlue = p.team !== 'red';
+  const ringColor = isBlue ? tp.blueRing : tp.redRing;
+  const darkRing = isBlue ? tp.blueRingDark : tp.redRingDark;
+  const fillTop = isBlue ? tp.blueFillTop : tp.redFillTop;
+  const fillBot = isBlue ? tp.blueFillBot : tp.redFillBot;
+
+  const avatarSrc = p.avatarSrc || null;
+  const avatarImg = avatarSrc && assets ? assets.get(avatarSrc) : null;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r - 2.5, 0, Math.PI * 2);
+  ctx.clip();
+
+  if (avatarImg) {
+    ctx.drawImage(avatarImg, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+  } else {
+    const bodyGrad = ctx.createRadialGradient(
+      p.x - p.r * 0.32,
+      p.y - p.r * 0.36,
+      p.r * 0.08,
+      p.x,
+      p.y,
+      p.r
+    );
+    bodyGrad.addColorStop(0, fillTop);
+    bodyGrad.addColorStop(1, fillBot);
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+    ctx.beginPath();
+    ctx.moveTo(p.x - p.r, p.y - p.r * 0.25);
+    ctx.lineTo(p.x + p.r, p.y - p.r * 0.72);
+    ctx.lineTo(p.x + p.r, p.y - p.r * 0.12);
+    ctx.lineTo(p.x - p.r, p.y + p.r * 0.35);
+    ctx.closePath();
+    ctx.fill();
+
+    const sheenGrad = ctx.createLinearGradient(p.x, p.y - p.r, p.x, p.y);
+    sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+    sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = sheenGrad;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y - p.r * 0.52, p.r * 0.78, p.r * 0.44, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const faceDist = p.r * 0.69;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.beginPath();
+    ctx.arc(p.x + (p.facingX ?? 0) * faceDist, p.y + (p.facingY ?? 1) * faceDist, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    const initials = resolvePlayerInitials(p.name, p.presetId);
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 1.5;
+    ctx.font = '900 20px "Rubik", "Arial Black", "Inter", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(initials, p.x, p.y + 1);
+  }
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r - 3.4, 0, Math.PI * 2);
+  ctx.lineWidth = 5.4;
+  ctx.strokeStyle = ringColor;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r - 5.8, 0, Math.PI * 2);
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.lineWidth = 1.6;
+  ctx.arc(p.x, p.y, p.r - ctx.lineWidth * 0.5, 0, Math.PI * 2);
+  ctx.strokeStyle = darkRing;
+  ctx.stroke();
+}
+
+const showcaseAssetStore = createAssetStore();
+
+/**
+ * Render a 1:1 procedural player token onto a dedicated showcase canvas
+ * (used for the central skin showcase and flanking party slots).
+ */
+export function renderPlayerShowcaseCanvas(canvas, themeId = 'stadium', {
+  name = 'Игрок',
+  presetId = 'kerzhakov',
+  team = 'blue',
+  clubTag = '',
+  fit = 'stage'
+} = {}) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const cssW = Math.max(24, Math.round(rect.width || canvas.clientWidth || 156));
+  const cssH = Math.max(24, Math.round(rect.height || canvas.clientHeight || 156));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const targetW = Math.round(cssW * dpr);
+  const targetH = Math.round(cssH * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const theme = THEMES[themeId] || THEMES.stadium;
+  const tp = theme.players;
+  const baseRadius = 35.5;
+  const isBadge = fit === 'badge';
+  const targetRadius = Math.min(cssW, cssH) * (isBadge ? 0.49 : 0.39);
+  const scale = targetRadius / baseRadius;
+
+  ctx.translate(cssW * 0.5, cssH * (isBadge ? 0.5 : 0.47));
+  ctx.scale(scale, scale);
+
+  if (!isBadge) {
+    // Ground drop shadow matched to pitch token
+    ctx.fillStyle = 'rgba(8, 22, 6, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(1.5, baseRadius * 0.28, baseRadius * 1.04, baseRadius * 0.88, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const avatarSrc =
+    theme.assets?.avatars?.[name] ||
+    theme.assets?.avatars?.[presetId] ||
+    null;
+
+  drawPlayerMedallion(ctx, tp, showcaseAssetStore, {
+    x: 0,
+    y: 0,
+    r: baseRadius,
+    team,
+    name,
+    presetId,
+    clubTag,
+    facingX: 0,
+    facingY: 1,
+    avatarSrc
+  });
+
+  ctx.restore();
+}
+
+const HUD_DARK_OUTLINE = '#262d2c';
+
+function easeOutBack(t, overshoot = 1.7) {
+  const x = t - 1;
+  return 1 + (overshoot + 1) * x * x * x + overshoot * x * x;
+}
+
+function clamp01(v) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function drawDefenderBadge(ctx, cx, cy, isBlue) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.moveTo(0, -10.5);
+  ctx.lineTo(9.2, -6.8);
+  ctx.lineTo(7.8, 3.4);
+  ctx.quadraticCurveTo(4.5, 8.6, 0, 10.6);
+  ctx.quadraticCurveTo(-4.5, 8.6, -7.8, 3.4);
+  ctx.lineTo(-9.2, -6.8);
+  ctx.closePath();
+
+  ctx.fillStyle = isBlue ? '#1574e8' : '#d61c24';
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = '#ffd84d';
+  ctx.stroke();
+
+  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = '#182028';
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(0, -4.5);
+  ctx.lineTo(3.6, -2.5);
+  ctx.lineTo(2.8, 2.5);
+  ctx.lineTo(0, 4.4);
+  ctx.lineTo(-2.8, 2.5);
+  ctx.lineTo(-3.6, -2.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHud(ctx, match, w, h, dpr, opts = {}) {
+  const { phase, seconds, score, human, scorer, overtime, overtimeBannerTicks } = match;
   const scale = Math.min(w / 550, Math.max(0.75, Math.min(w / 1280, h / 720)));
-  const red = '#d62840', blue = '#008ada';
-  const pad = n => String(n).padStart(2, '0');
   ctx.save();
   ctx.scale(dpr * scale, dpr * scale);
+
+  const vw = w / scale;
+  const vh = h / scale;
+  const goalElapsed = phase === 'goal' ? Math.max(0, 3 - match.delay * DT) : -1;
+  drawTopScoreboard(ctx, seconds, score, scorer, goalElapsed, Boolean(overtime));
+
+  if (phase === 'countdown') {
+    const countdownElapsed = Math.max(0, 3 - match.delay * DT);
+    const digit = Math.max(1, Math.min(3, Math.ceil(match.delay * DT)));
+    drawCountdownDigit(ctx, vw * 0.5, vh * 0.5 - 78, digit, countdownElapsed % 1);
+  } else if (phase === 'playing' && overtime && overtimeBannerTicks > 0) {
+    const t = Math.max(0, 2.2 - overtimeBannerTicks * DT);
+    drawGoldenGoalBanner(ctx, vw * 0.5, vh * 0.5 - 42, t);
+  } else if (phase === 'playing' && match.arena.tick * DT < 0.96) {
+    drawStartBanner(ctx, vw * 0.5, vh * 0.5 - 42, match.arena.tick * DT);
+  } else if (phase === 'goal') {
+    drawGoalBanner(ctx, vw * 0.5, vh * 0.5 - 56, match, goalElapsed);
+  } else if (phase === 'finished' && !opts.hideFinishedBanner) {
+    drawFinishedBanner(ctx, vw * 0.5, vh * 0.5 - 52, score, human);
+  }
+
+  ctx.restore();
+}
+
+function drawTopScoreboard(ctx, seconds, score, scorer, goalElapsed, overtime = false) {
+  const pad = n => String(n).padStart(2, '0');
+  const x = 14;
+  const y = 12;
+  const w = 178;
+  const h = 38;
+  const capW = 38;
+  const r = 9;
+
+  ctx.save();
+  // Subtle drop shadow under the pill
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 1.5;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+  ctx.restore();
+
+  // Left red score cap
+  const redGrad = ctx.createLinearGradient(0, y, 0, y + h);
+  redGrad.addColorStop(0, '#f0161e');
+  redGrad.addColorStop(1, '#cf0008');
+  ctx.fillStyle = redGrad;
+  ctx.beginPath();
+  ctx.roundRect(x, y, capW, h, [r, 0, 0, r]);
+  ctx.fill();
+
+  // Right blue score cap
+  const blueGrad = ctx.createLinearGradient(0, y, 0, y + h);
+  blueGrad.addColorStop(0, '#1fc0ff');
+  blueGrad.addColorStop(1, '#0296e0');
+  ctx.fillStyle = blueGrad;
+  ctx.beginPath();
+  ctx.roundRect(x + w - capW, y, capW, h, [0, r, r, 0]);
+  ctx.fill();
+
+  // Subtle top glossy highlight inside caps
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.beginPath();
+  ctx.roundRect(x + 1, y + 1, w - 2, h * 0.42, [r - 1, r - 1, 2, 2]);
+  ctx.fill();
+
+  // Vertical separators and outer dark border
+  ctx.strokeStyle = overtime ? '#ffd83b' : '#16202b';
+  ctx.lineWidth = overtime ? 2.2 : 1.6;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.moveTo(x + capW, y);
+  ctx.lineTo(x + capW, y + h);
+  ctx.moveTo(x + w - capW, y);
+  ctx.lineTo(x + w - capW, y + h);
+  ctx.stroke();
+
+  // Score digits with brief pop animation when a goal is scored
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  function panel(x, y, width, height, color, label, size) {
-    ctx.fillStyle = color;
+  const pop = goalElapsed >= 0 && goalElapsed < 0.24
+    ? 1 + 0.24 * Math.sin((goalElapsed / 0.24) * Math.PI)
+    : 1;
+
+  const drawScoreNum = (val, cx, boosted) => {
+    ctx.save();
+    ctx.translate(cx, y + h * 0.5 + 1);
+    if (boosted) ctx.scale(pop, pop);
+    ctx.font = '900 22px "Trebuchet MS", "Arial Black", sans-serif';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillText(val, 0, 1.5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(val, 0, 0);
+    ctx.restore();
+  };
+
+  drawScoreNum(score.red, x + capW * 0.5, scorer === 'red');
+  drawScoreNum(score.blue, x + w - capW * 0.5, scorer === 'blue');
+
+  // Center translucent timer text
+  const clock = (overtime ? '+' : '') + pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+  ctx.font = overtime ? '800 18px "Trebuchet MS", "Segoe UI", Arial, sans-serif' : '800 21px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.40)';
+  ctx.fillText(clock, x + w * 0.5, y + h * 0.5 + 2.5);
+  ctx.fillStyle = overtime ? '#ffe066' : '#ffffff';
+  ctx.fillText(clock, x + w * 0.5, y + h * 0.5 + 1);
+
+  if (overtime) {
+    ctx.fillStyle = 'rgba(18, 26, 34, 0.88)';
     ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 9);
+    ctx.roundRect(x + 22, y + h + 4, w - 44, 18, 5);
     ctx.fill();
-    ctx.font = 'bold ' + size + 'px Arial, sans-serif';
-    ctx.fillStyle = 'white';
-    ctx.fillText(label, x + width / 2, y + height / 2 + 1);
+    ctx.strokeStyle = '#ffd83b';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.font = '900 10px "Trebuchet MS", Arial, sans-serif';
+    ctx.fillStyle = '#ffe066';
+    ctx.fillText('ЗОЛОТОЙ ГОЛ', x + w * 0.5, y + h + 13.5);
   }
-  panel(16, 12, 184, 40, '#0c1c2ee8', pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60), 21);
-  panel(16, 12, 42, 40, red, score.red, 24);
-  panel(158, 12, 42, 40, blue, score.blue, 24);
-  ctx.translate(w / (2 * scale), h / (2 * scale));
-  if (phase === 'countdown') {
-    panel(-33, -99, 66, 60, '#102337ed', Math.ceil(match.delay * DT), 38);
-  } else if (phase === 'playing' && match.arena.tick * DT < 0.65) {
-    ctx.globalAlpha = Math.min(1, (0.65 - match.arena.tick * DT) * 4);
-    panel(-80, -94, 160, 50, '#102337ed', 'СТАРТ!', 30);
-  } else if (phase === 'goal') {
-    panel(-135, -38, 270, 76, scorer === 'red' ? red : blue,
-      match.ownGoal ? 'АВТОГОЛ' : 'ГОЛ!', 28);
-  } else if (phase === 'finished') {
-    const won = score.blue > score.red;
-    const result = score.blue === score.red ? 'НИЧЬЯ' : human
-      ? (won ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ') : (won ? 'ПОБЕДА СИНИХ' : 'ПОБЕДА КРАСНЫХ');
-    panel(-174, -62, 348, 124, '#0c1c2ef5', '', 20);
-    panel(-160, -52, 320, 52, 'transparent', result, 28);
-    panel(-74, 6, 66, 42, red, score.red, 25);
-    panel(8, 6, 66, 42, blue, score.blue, 25);
+  ctx.restore();
+}
+
+function drawOutlinedText(ctx, text, x, y, font, outlineWidth, outlineColor = HUD_DARK_OUTLINE) {
+  ctx.save();
+  ctx.font = font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(10, 28, 6, 0.36)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 3;
+  ctx.lineWidth = outlineWidth;
+  ctx.strokeStyle = outlineColor;
+  ctx.strokeText(text, x, y);
+  ctx.shadowColor = 'transparent';
+  const grad = ctx.createLinearGradient(0, y - 34, 0, y + 34);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(1, '#eef3f7');
+  ctx.fillStyle = grad;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function drawBlockyPolygon(ctx, pts) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+}
+
+function drawCountdownDigit(ctx, cx, cy, digit, frac) {
+  let alpha = 1;
+  let offsetY = 0;
+  let s = 1;
+  if (frac < 0.16) {
+    const p = frac / 0.16;
+    alpha = clamp01(p * 1.4);
+    offsetY = -36 * (1 - p) * (1 - p);
+    s = 0.78 + 0.22 * easeOutBack(p, 1.4);
+  } else if (frac > 0.64 && frac <= 0.84) {
+    const p = (frac - 0.64) / 0.20;
+    alpha = 1 - p;
+    offsetY = 26 * p * p;
+    s = 1 - 0.12 * p;
+  } else if (frac > 0.84) {
+    return;
   }
+
+  ctx.save();
+  ctx.globalAlpha = clamp01(alpha);
+  ctx.translate(cx, cy + offsetY);
+  ctx.rotate(-0.04);
+  ctx.scale(s, s);
+
+  if (digit === 3) {
+    drawBlockyPolygon(ctx, [
+      [-40, -56], [36, -56], [42, -24], [14, -10], [42, 6],
+      [42, 54], [-38, 56], [-38, 22], [2, 22], [2, 8],
+      [-22, 8], [-22, -20], [2, -20], [2, -28], [-40, -28]
+    ]);
+  } else if (digit === 2) {
+    drawBlockyPolygon(ctx, [
+      [-40, -56], [22, -56], [42, -34], [42, -4], [-4, 28],
+      [42, 28], [42, 56], [-42, 56], [-42, 22], [4, -14],
+      [4, -26], [-40, -26]
+    ]);
+  } else {
+    drawBlockyPolygon(ctx, [
+      [-8, -56], [28, -56], [28, 56], [-10, 56],
+      [-10, -18], [-30, -10], [-30, -36]
+    ]);
+  }
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(10, 28, 6, 0.36)';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 4;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 12;
+  ctx.strokeStyle = HUD_DARK_OUTLINE;
+  ctx.stroke();
+  ctx.restore();
+
+  const fillGrad = ctx.createLinearGradient(0, -56, 0, 56);
+  fillGrad.addColorStop(0, '#ffffff');
+  fillGrad.addColorStop(1, '#edf2f7');
+  ctx.fillStyle = fillGrad;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawStartBanner(ctx, cx, cy, t) {
+  let alpha = 1;
+  let s = 1;
+  if (t < 0.14) {
+    const p = t / 0.14;
+    alpha = clamp01(p * 2);
+    s = 0.45 + 0.55 * easeOutBack(p, 1.9);
+  } else if (t > 0.72) {
+    alpha = clamp01((0.96 - t) / 0.24);
+    s = 1 + 0.06 * (1 - alpha);
+  }
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  drawOutlinedText(ctx, 'СТАРТ!', 0, 0, '900 78px "Arial Black", "Impact", sans-serif', 13);
+  ctx.restore();
+}
+
+function drawGoldenGoalBanner(ctx, cx, cy, t) {
+  let alpha = 1;
+  let s = 1;
+  if (t < 0.16) {
+    const p = t / 0.16;
+    alpha = clamp01(p * 2);
+    s = 0.55 + 0.45 * easeOutBack(p, 1.8);
+  } else if (t > 1.75) {
+    alpha = clamp01((2.2 - t) / 0.45);
+  }
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  drawOutlinedText(ctx, 'ЗОЛОТОЙ ГОЛ!', 0, 0, '900 58px "Arial Black", "Impact", sans-serif', 12, '#3a2204');
+  ctx.restore();
+}
+
+function drawGoalBanner(ctx, cx, cy, match, t) {
+  let alpha = 1;
+  let s = 1;
+  if (t < 0.28) {
+    const p = t / 0.28;
+    alpha = clamp01(p * 2.2);
+    s = 0.15 + 0.85 * easeOutBack(p, 1.85);
+  } else if (t > 2.82) {
+    const p = clamp01((3.0 - t) / 0.18);
+    alpha = p;
+    s = 0.7 + 0.3 * p;
+  }
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+
+  if (match.ownGoal) {
+    drawAutogoalCrest(ctx, t);
+  } else if (match.human && match.scorer === 'red') {
+    drawOpponentGoalCrest(ctx, t);
+  } else {
+    drawCelebrationGoalCrest(ctx, t, match.scorer === 'red' ? 'red' : 'blue');
+  }
+
+  if (match.lastGoal) {
+    const g = match.lastGoal;
+    let label = 'Командный гол';
+    if (g.kind === 'goal') {
+      label = g.scorerName || 'Гол';
+      if (g.assistName) label += ` · пас: ${g.assistName}`;
+    } else if (g.kind === 'own_goal') {
+      label = g.ownGoalPlayerName ? `Автогол: ${g.ownGoalPlayerName}` : 'Автогол';
+    }
+    ctx.font = '800 15px "Inter", "Segoe UI", sans-serif';
+    const textW = ctx.measureText(label).width;
+    const pillW = Math.max(150, textW + 32);
+    const pillY = 66;
+    ctx.fillStyle = 'rgba(13, 22, 32, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(-pillW * 0.5, pillY, pillW, 30, 8);
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = g.kind === 'own_goal' ? '#94a3b8' : '#ffd84d';
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, 0, pillY + 15.5);
+  }
+  ctx.restore();
+}
+
+function drawMiniSoccerBall(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#222831';
+  ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 1.2, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = '#232b36';
+  const poly = (px, py, pr) => {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5 - Math.PI * 0.5;
+      const vx = px + Math.cos(a) * pr;
+      const vy = py + Math.sin(a) * pr;
+      if (i === 0) ctx.moveTo(vx, vy);
+      else ctx.lineTo(vx, vy);
+    }
+    ctx.closePath();
+    ctx.fill();
+  };
+  poly(0, 0, r * 0.42);
+  for (let i = 0; i < 5; i++) {
+    const a = (i * Math.PI * 2) / 5 - Math.PI * 0.5;
+    poly(Math.cos(a) * r * 0.96, Math.sin(a) * r * 0.96, r * 0.36);
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawTrumpetCluster(ctx, side, pulse) {
+  ctx.save();
+  ctx.scale(side, 1);
+  const drawHorn = (ox, oy, ang, len, bellW, bellH, back) => {
+    ctx.save();
+    ctx.translate(ox + pulse * 6, oy);
+    ctx.rotate(ang + pulse * 0.04);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#24180c';
+
+    // Horn cone body
+    const g = ctx.createLinearGradient(0, -bellH * 0.6, 0, bellH * 0.6);
+    g.addColorStop(0, back ? '#e59f24' : '#ffd24c');
+    g.addColorStop(0.5, back ? '#c97e14' : '#f29f1f');
+    g.addColorStop(1, back ? '#99570c' : '#c97412');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.quadraticCurveTo(len * 0.55, -8, len, -bellH);
+    ctx.lineTo(len, bellH);
+    ctx.quadraticCurveTo(len * 0.55, 8, 0, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Bell rim
+    ctx.beginPath();
+    ctx.ellipse(len, 0, bellW, bellH, 0, 0, Math.PI * 2);
+    ctx.fillStyle = back ? '#d89a2c' : '#ffe384';
+    ctx.fill();
+    ctx.stroke();
+
+    // Dark crimson inner mouth
+    ctx.beginPath();
+    ctx.ellipse(len, 0, bellW * 0.68, bellH * 0.72, 0, 0, Math.PI * 2);
+    ctx.fillStyle = back ? '#4f0c0e' : '#691014';
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawHorn(82, -16, -0.44, 62, 13, 25, true);
+  drawHorn(82, 26, 0.50, 56, 12, 22, true);
+  drawHorn(88, 6, -0.02, 74, 17, 36, false);
+  ctx.restore();
+}
+
+function drawArchedCrestShield(ctx, topFill, botFill) {
+  ctx.save();
+  ctx.lineJoin = 'round';
+  const traceShield = (inset = 0) => {
+    const w = 98 - inset;
+    const shoulderY = -28 + inset * 0.4;
+    const peakY = -60 + inset * 0.7;
+    const botY = 48 - inset;
+    ctx.beginPath();
+    ctx.moveTo(-w, shoulderY);
+    ctx.lineTo(-42, shoulderY - 8);
+    ctx.quadraticCurveTo(0, peakY, 42, shoulderY - 8);
+    ctx.lineTo(w, shoulderY);
+    ctx.lineTo(w - 6, botY);
+    ctx.lineTo(-w + 6, botY);
+    ctx.closePath();
+  };
+
+  // Outer drop shadow + dark outline + golden bevel rim
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 5;
+  traceShield(-6);
+  ctx.fillStyle = '#251c10';
+  ctx.fill();
+  ctx.restore();
+
+  traceShield(-4);
+  const goldGrad = ctx.createLinearGradient(0, -64, 0, 52);
+  goldGrad.addColorStop(0, '#ffe37a');
+  goldGrad.addColorStop(0.5, '#f4ae22');
+  goldGrad.addColorStop(1, '#c97e10');
+  ctx.fillStyle = goldGrad;
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#2a1c0a';
+  ctx.stroke();
+
+  // Inner team-colored field
+  traceShield(2.5);
+  const bodyGrad = ctx.createLinearGradient(0, -56, 0, 46);
+  bodyGrad.addColorStop(0, topFill);
+  bodyGrad.addColorStop(1, botFill);
+  ctx.fillStyle = bodyGrad;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#99600a';
+  ctx.stroke();
+
+  // Subtle top glossy sweep inside shield
+  ctx.save();
+  traceShield(3.5);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.fillRect(-105, -62, 210, 48);
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawCelebrationGoalCrest(ctx, t, team) {
+  const pulse = Math.sin(t * 9.5) * 0.5 + 0.5;
+  drawTrumpetCluster(ctx, -1, pulse);
+  drawTrumpetCluster(ctx, 1, pulse);
+
+  const isRed = team === 'red';
+  drawArchedCrestShield(ctx, isRed ? '#f44336' : '#3a9dff', isRed ? '#b71219' : '#1256d1');
+
+  // Top golden medallion cradling a soccer ball
+  ctx.beginPath();
+  ctx.arc(0, -58, 25, 0, Math.PI * 2);
+  ctx.fillStyle = '#f8bb2c';
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#2a1c0a';
+  ctx.stroke();
+  drawMiniSoccerBall(ctx, 0, -58, 19);
+
+  drawOutlinedText(ctx, 'ГОЛ!', 0, 12, '900 58px "Arial Black", "Impact", sans-serif', 9, '#192231');
+}
+
+function drawCannonCluster(ctx, side, pulse) {
+  ctx.save();
+  ctx.scale(side, 1);
+  const drawCannon = (ox, oy, ang, sx, sy, dark) => {
+    ctx.save();
+    ctx.translate(ox - pulse * 3, oy);
+    ctx.rotate(ang);
+    ctx.scale(sx, sy);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#181e29';
+
+    // Barrel body
+    const g = ctx.createLinearGradient(0, -28, 0, 28);
+    g.addColorStop(0, dark ? '#3c4966' : '#57688c');
+    g.addColorStop(0.55, dark ? '#2a344a' : '#3e4c6b');
+    g.addColorStop(1, dark ? '#1d2436' : '#2a344b');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(24, 0, 44, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Flared muzzle collar
+    ctx.beginPath();
+    ctx.ellipse(62, 0, 14, 26, 0, 0, Math.PI * 2);
+    ctx.fillStyle = dark ? '#556585' : '#7c8eb5';
+    ctx.fill();
+    ctx.stroke();
+
+    // Dark bore
+    ctx.beginPath();
+    ctx.ellipse(64, 0, 7.5, 16, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#141923';
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawCannon(82, 24, 0.38, 0.72, 0.72, true);
+  drawCannon(76, -16, -0.34, 1.0, 1.0, false);
+  ctx.restore();
+}
+
+function drawCartoonSkull(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = '#222222';
+
+  // Gold medallion backing
+  ctx.beginPath();
+  ctx.arc(0, 0, 25, 0, Math.PI * 2);
+  ctx.fillStyle = '#f8bb2c';
+  ctx.fill();
+  ctx.stroke();
+
+  // Cranium + jaw
+  ctx.fillStyle = '#f4f6f8';
+  ctx.beginPath();
+  ctx.arc(0, -3, 17, Math.PI * 0.85, Math.PI * 0.15, false);
+  ctx.lineTo(11, 14);
+  ctx.lineTo(11, 20);
+  ctx.lineTo(-11, 20);
+  ctx.lineTo(-11, 14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Eye sockets
+  ctx.fillStyle = '#262b33';
+  ctx.beginPath();
+  ctx.ellipse(-6.5, -1, 4.5, 5.5, -0.15, 0, Math.PI * 2);
+  ctx.ellipse(6.5, -1, 4.5, 5.5, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Nasal triangle & tooth lines
+  ctx.beginPath();
+  ctx.moveTo(0, 4);
+  ctx.lineTo(-2.5, 9);
+  ctx.lineTo(2.5, 9);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-4, 14); ctx.lineTo(-4, 20);
+  ctx.moveTo(0, 14); ctx.lineTo(0, 20);
+  ctx.moveTo(4, 14); ctx.lineTo(4, 20);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawOpponentGoalCrest(ctx, t) {
+  const pulse = Math.sin(t * 8) * 0.5 + 0.5;
+  drawCannonCluster(ctx, -1, pulse);
+  drawCannonCluster(ctx, 1, pulse);
+  drawArchedCrestShield(ctx, '#ef242c', '#b50b12');
+  drawCartoonSkull(ctx, 0, -58);
+
+  drawOutlinedText(ctx, 'ПРОТИВНИК', 0, -4, '900 28px "Arial Black", "Impact", sans-serif', 6, '#1e1010');
+  drawOutlinedText(ctx, 'ЗАБИВАЕТ', 0, 26, '900 28px "Arial Black", "Impact", sans-serif', 6, '#1e1010');
+}
+
+function drawAutogoalCrest(ctx, t) {
+  ctx.save();
+  const sway = Math.sin(t * 6) * 2;
+
+  // Smoke puff cloud behind the broken post
+  ctx.fillStyle = '#333b3f';
+  const puffs = [[-58, 6, 36], [-24, -22, 42], [22, -26, 48], [62, 2, 36], [10, 18, 40], [-32, 20, 34]];
+  ctx.beginPath();
+  for (const [px, py, pr] of puffs) {
+    ctx.moveTo(px + pr, py);
+    ctx.arc(px, py, pr, 0, Math.PI * 2);
+  }
+  ctx.fill();
+
+  ctx.fillStyle = '#454f54';
+  for (const [px, py, pr] of [[-18, -16, 30], [20, -18, 34], [48, 2, 24], [-44, 6, 24]]) {
+    ctx.beginPath();
+    ctx.arc(px, py, pr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Broken wooden goal post corners sticking out left & right
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.translate(0, sway * 0.4);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#3a1a08';
+    ctx.fillStyle = '#a84f1d';
+    ctx.beginPath();
+    ctx.moveTo(80, -12);
+    ctx.lineTo(116, -42);
+    ctx.lineTo(136, -32);
+    ctx.lineTo(154, 18);
+    ctx.lineTo(132, 28);
+    ctx.lineTo(114, -6);
+    ctx.lineTo(80, 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Bandage / rope cross wrap
+    ctx.fillStyle = '#ebd7aa';
+    ctx.beginPath();
+    ctx.roundRect(108, -32, 24, 10, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(128, 6, 22, 9, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Steel-grey arched plaque
+  ctx.lineJoin = 'round';
+  const trace = (inset = 0) => {
+    const w = 98 - inset;
+    ctx.beginPath();
+    ctx.moveTo(-w, -24 + inset * 0.4);
+    ctx.quadraticCurveTo(0, -40 + inset * 0.6, w, -24 + inset * 0.4);
+    ctx.lineTo(w - 4, 34 - inset);
+    ctx.lineTo(-w + 4, 34 - inset);
+    ctx.closePath();
+  };
+
+  trace(-4);
+  ctx.fillStyle = '#c0cbd6';
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#20272b';
+  ctx.stroke();
+
+  trace(2.5);
+  const steelGrad = ctx.createLinearGradient(0, -36, 0, 34);
+  steelGrad.addColorStop(0, '#5a6673');
+  steelGrad.addColorStop(1, '#39424b');
+  ctx.fillStyle = steelGrad;
+  ctx.fill();
+
+  drawOutlinedText(ctx, 'АВТОГОЛ', 0, 7, '900 34px "Arial Black", "Impact", sans-serif', 7, '#1b2226');
+  ctx.restore();
+}
+
+function drawFinishedBanner(ctx, cx, cy, score, human) {
+  const won = score.blue > score.red;
+  const draw = score.blue === score.red;
+  const title = draw ? 'НИЧЬЯ' : human
+    ? (won ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ')
+    : (won ? 'ПОБЕДА СИНИХ' : 'ПОБЕДА КРАСНЫХ');
+
+  ctx.save();
+  // Top-center match-over badge (ТАЙМ ОКОНЧЕН)
+  ctx.save();
+  ctx.translate(cx, 30);
+  ctx.fillStyle = 'rgba(14, 28, 42, 0.86)';
+  ctx.beginPath();
+  ctx.roundRect(-84, -15, 168, 30, 8);
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#1b2836';
+  ctx.stroke();
+  ctx.font = '800 14px "Trebuchet MS", Arial, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ТАЙМ ОКОНЧЕН', 0, 1);
+  ctx.restore();
+
+  // Center result crest
+  ctx.translate(cx, cy);
+  if (!draw && (!human || won)) {
+    drawArchedCrestShield(ctx, won ? '#3a9dff' : '#ef242c', won ? '#1256d1' : '#b50b12');
+    ctx.beginPath();
+    ctx.arc(0, -58, 24, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8bb2c';
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#2a1c0a';
+    ctx.stroke();
+    drawMiniSoccerBall(ctx, 0, -58, 18);
+  } else {
+    drawArchedCrestShield(ctx, '#4f5d6b', '#2b343d');
+  }
+
+  const fontSize = title.length > 9 ? 28 : 38;
+  drawOutlinedText(ctx, title, 0, 8, `900 ${fontSize}px "Arial Black", "Impact", sans-serif`, 7, '#192231');
+
+  // Final score summary pill below crest
+  const pillY = 82;
+  ctx.fillStyle = 'rgba(12, 24, 38, 0.90)';
+  ctx.beginPath();
+  ctx.roundRect(-86, pillY - 22, 172, 44, 10);
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#1d2b3a';
+  ctx.stroke();
+
+  ctx.fillStyle = '#e60008';
+  ctx.beginPath();
+  ctx.roundRect(-86, pillY - 22, 56, 44, [10, 0, 0, 10]);
+  ctx.fill();
+  ctx.fillStyle = '#0fb2f5';
+  ctx.beginPath();
+  ctx.roundRect(30, pillY - 22, 56, 44, [0, 10, 10, 0]);
+  ctx.fill();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 24px "Trebuchet MS", Arial, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(score.red, -58, pillY + 1);
+  ctx.fillText(':', 0, pillY);
+  ctx.fillText(score.blue, 58, pillY + 1);
   ctx.restore();
 }

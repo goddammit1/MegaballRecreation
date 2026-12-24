@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 44">
+  <style>svg > g { display: none; } svg > g:target { display: inline; }</style>
+  <defs>
+    <linearGradient id="gold" x2=".95" y2=".45">
+      <stop stop-color="#fffab4"/>
+      <stop offset=".23" stop-color="#ffe72e"/>
+      <stop offset=".68" stop-color="#ffc400"/>
+      <stop offset="1" stop-color="#dc7800"/>
+    </linearGradient>
+    <linearGradient id="wood" x2=".25" y2="1">
+      <stop stop-color="#ffbf54"/>
+      <stop offset=".5" stop-color="#d47a23"/>
+      <stop offset="1" stop-color="#94420b"/>
+    </linearGradient>
+    <radialGradient id="brass" cx=".28" cy=".2" r=".82">
+      <stop stop-color="#fff854"/>
+      <stop offset=".5" stop-color="#ffd400"/>
+      <stop offset="1" stop-color="#de7100"/>
+    </radialGradient>
+    <linearGradient id="red" x2=".6" y2="1">
+      <stop stop-color="#ff8371"/>
+      <stop offset=".55" stop-color="#ff3920"/>
+      <stop offset="1" stop-color="#c71e11"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".35" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".6" stop-color="#d9dadd"/>
+      <stop offset="1" stop-color="#9198a7"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".25" y2="1">
+      <stop stop-color="#526179"/>
+      <stop offset=".55" stop-color="#18293b"/>
+      <stop offset="1" stop-color="#071724"/>
+    </linearGradient>
+    <g id="handle" fill="none" stroke-linecap="round">
+      <path d="M15 11C3 5 4 22 17 22" stroke="#351606" stroke-width="7.5"/>
+      <path d="M15 11C3 5 4 22 17 22" stroke="url(#gold)" stroke-width="4.3"/>
+      <path d="M8 13Q9 9 13 10" stroke="#fff9c6" stroke-width="1.5"/>
+    </g>
+    <g id="finial">
+      <circle r="3.8" fill="url(#brass)" stroke="#341505" stroke-width="2"/>
+      <ellipse cx="-1" cy="-1.4" rx="1.4" ry="1" fill="#ffffef" stroke="none"/>
+    </g>
+  </defs>
+
+  <g id="ranked" stroke="#371607" stroke-width="2" stroke-linejoin="round">
+    <use href="#handle"/>
+    <use href="#handle" transform="translate(56) scale(-1 1)"/>
+    <path d="M16 33Q17 30 28 30T40 33L41 39Q41 41 28 41T15 39Z" fill="#71310e"/>
+    <path d="M17 37L18 33H38L39 37" stroke="#ad561e" stroke-width="1.5" fill="none"/>
+    <rect x="21" y="34" width="14" height="4.5" rx="1.2" stroke="#572406" stroke-width="1.3" fill="url(#gold)"/>
+    <path d="M24 25H32Q32 29 35 31Q28 33 21 31Q24 29 24 25Z" fill="url(#gold)"/>
+    <path d="M13 7H43Q42 28 28 28T13 7Z" fill="url(#gold)"/>
+    <path d="M37 9Q37 26 23 25Q39 30 41 9" fill="#e48800" stroke="none"/>
+    <ellipse cx="28" cy="7" rx="15" ry="3.8" fill="#ffdb18"/>
+    <ellipse cx="28" cy="7" rx="12" ry="1.8" fill="#ac4d00" stroke="#fff9b0" stroke-width="1"/>
+    <path d="M18 14Q18 17 19.5 18.5" fill="none" stroke="#fff9b0" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <g id="unranked" stroke="#351506" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M19 8Q9 13 2 22Q1 24 4 24Q12 24 27 29Z" fill="url(#red)"/>
+    <path d="M37 8Q47 13 54 22Q55 24 52 24Q44 24 29 29Z" fill="url(#gold)"/>
+    <path d="M6 21L17 12Q15 17 6 21" fill="#ffb5a2" stroke="none"/>
+    <path d="M38 11L48 19Q41 15 37 17" fill="#fff689" stroke="none"/>
+    <path d="M19 6L34 38" stroke-width="7"/>
+    <path d="M19 6L34 38" stroke="url(#wood)" stroke-width="3.5"/>
+    <use href="#finial" x="19" y="6"/>
+    <path d="M37 6L22 38" stroke-width="7"/>
+    <path d="M37 6L22 38" stroke="url(#wood)" stroke-width="3.5"/>
+    <path d="M35 10L23 35" stroke="#f8a742" stroke-width="1.3"/>
+    <use href="#finial" x="37" y="6"/>
+  </g>
+
+  <g id="bots" stroke="#141619" stroke-width="2" stroke-linejoin="round">
+    <rect x="5" y="21" width="46" height="13" rx="5" fill="url(#gold)"/>
+    <path d="M10 26Q10 11 28 11T46 26V30Q46 41 32 41H24Q10 41 10 30Z" fill="url(#metal)"/>
+    <path d="M15 20Q17 16 22 15" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M26 8H30V14Q28 15 26 14Z" fill="url(#wood)" stroke-width="1.5"/>
+    <use href="#finial" transform="translate(28 6.2) scale(1.13)"/>
+    <rect x="14" y="20" width="28" height="16" rx="7" fill="url(#glass)" stroke="#141923"/>
+    <path d="M17 25Q18 22 23 22H32" stroke="#92acc2" fill="none" stroke-width="1.1" stroke-linecap="round"/>
+    <g fill="#00e8ef" stroke="none">
+      <ellipse cx="21" cy="28" rx="2.2" ry="3.1"/>
+      <ellipse cx="35" cy="28" rx="2.2" ry="3.1"/>
+      <circle cx="20.5" cy="26.8" r=".85" fill="white"/>
+      <circle cx="34.5" cy="26.8" r=".85" fill="white"/>
+    </g>
+    <path d="M25.5 30.5Q28 34 30.5 30.5" fill="none" stroke="#00e8ef" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <g id="rooms" stroke="#381601" stroke-width="2" stroke-linejoin="round">
+    <path d="M9 38V19A15 15 0 0 1 36 10L34 38Z" fill="url(#gold)"/>
+    <path d="M12 17Q14 7 24 7" stroke="#fff190" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M15 38V20Q15 9 27 10L34 12V38Z" fill="#562406"/>
+    <path d="M25 14L39 5Q42 3 46 6V40Q45 42 41 41L25 38Z" fill="#84350c"/>
+    <path d="M25 14L39 5Q42 4 42 8V39Q42 41 39 41L25 38Z" fill="url(#wood)" stroke-width="1.6"/>
+    <path d="M29 16L38 11V23L29 24ZM29 28H38V36L29 34Z" fill="#a94b0a" stroke="#753000" stroke-width="1.3"/>
+    <path d="M29 16L38 11M29 34L38 36" stroke="#ffba52" stroke-width="1.2"/>
+    <use href="#finial" transform="translate(37 25) scale(.92)"/>
+  </g>
+</svg>

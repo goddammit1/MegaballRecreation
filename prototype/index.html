@@ -3,42 +3,534 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Арена Megaball</title>
+  <title>Мегабол</title>
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./menu.css" />
 </head>
 <body>
-  <main class="arena">
-    <header class="toolbar">
-      <h1>Арена Megaball</h1>
-      <p class="controls" id="controls">WASD / стрелки — бег · Shift — спринт · Пробел — удар · E — зарядить и отпустить · R — сброс</p>
-      <div class="settings">
-        <label for="theme">Оформление</label>
-        <select id="theme">
-          <option value="stadium">Стадион</option>
-          <option value="jungle">Джунгли</option>
-        </select>
-        <label for="formation">Формат</label>
-        <select id="formation">
-          <option value="1v1">1 × 1</option>
-          <option value="3v3" selected>3 × 3</option>
-          <option value="solo">Без соперников</option>
-        </select>
-        <select id="mode" aria-label="Участие">
-          <option value="human">Играть за синих</option>
-          <option value="bots">Боты против ботов</option>
-        </select>
-        <select id="duration" aria-label="Время матча">
-          <option value="120">2 мин</option>
-          <option value="300">5 мин</option>
-        </select>
-        <button id="restart">Новый матч</button>
-        <a href="./replay.html" style="color:#98d7ff">Проверка контактов</a>
-      </div>
-    </header>
+  <main class="stage">
     <div class="canvas-wrap">
-      <canvas id="game-canvas" tabindex="0" role="img" aria-label="Футбольное поле с воротами, игроками двух команд и мячом" aria-describedby="controls"></canvas>
+      <canvas id="game-canvas" tabindex="0" role="img" aria-label="Футбольное поле с воротами, игроками двух команд и мячом"></canvas>
+    </div>
+
+    <!-- MAIN MENU (PC EDGE-ANCHORED LOBBY) -->
+    <section id="menu-layer" class="menu-layer" aria-label="Стартовое меню">
+      <!-- TOP BAR -->
+      <header class="menu-topbar">
+        <button type="button" class="hud-plate" id="hud-profile-btn" title="Открыть профиль и статистику">
+          <span class="avatar-medallion" id="hud-avatar-slot">
+            <canvas id="hud-avatar-canvas" class="hud-avatar-canvas" width="96" height="96" aria-hidden="true"></canvas>
+            <img id="hud-avatar-img" class="hud-avatar-img hidden" alt="" />
+          </span>
+          <span class="hud-profile-meta">
+            <span class="hud-name" id="hud-player-name">Игрок</span>
+            <span class="hud-pts"><strong id="hud-pts-label">1 000</strong> PTS</span>
+          </span>
+        </button>
+
+        <div class="brand-crest" aria-hidden="true">
+          <img class="art-ball" src="./assets/menu/brand-ball.svg" width="60" height="44" alt="" />
+          <div class="brand-title">МЕГАБОЛ</div>
+        </div>
+
+        <div class="top-actions">
+          <div class="server-pill" title="Игровой регион по умолчанию">
+            <span class="status-dot status-online" aria-hidden="true"></span>
+            <span>Москва · 18 мс</span>
+          </div>
+          <button type="button" id="leaderboard-stub-btn" class="mb-btn mb-btn-slate mb-icon-btn" title="Таблица лидеров" aria-label="Таблица лидеров">
+            <img class="art-cup" src="./assets/menu/leaderboard.svg" width="24" height="24" alt="" />
+          </button>
+          <button type="button" id="toggle-dev-btn" class="mb-btn mb-btn-slate mb-icon-btn" title="Физика / Dev" aria-label="Физика / Dev">
+            <svg class="top-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 1h4l.6 3.1 1.3.6 2.7-1.8 2.6 2.7-1.9 2.5.6 1.4L23 10v4l-3.1.6-.6 1.3 1.9 2.6-2.7 2.7-2.6-1.9-1.3.6L14 23h-4l-.6-3.1-1.3-.6-2.6 1.9-2.7-2.7 1.9-2.6-.6-1.3L1 14v-4l3.1-.5.6-1.4-1.9-2.5 2.7-2.7 2.6 1.8 1.3-.6Z" fill="#fff8e0" stroke="#0b2b0a" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="3.7" fill="#1c571f" stroke="#0b2b0a" stroke-width="1.6"/>
+            </svg>
+          </button>
+          <button type="button" id="fullscreen-btn" class="mb-btn mb-btn-slate mb-icon-btn" title="Полный экран" aria-label="Полный экран">
+            <svg class="top-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4.5 9V5a.5.5 0 0 1 .5-.5h4M15 4.5h4a.5.5 0 0 1 .5.5v4M19.5 15v4a.5.5 0 0 1-.5.5h-4M9 19.5H5a.5.5 0 0 1-.5-.5v-4" fill="none" stroke="#fff8e0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- LEFT VERTICAL RAIL: FRIENDS / CLUB -->
+      <aside class="social-rail" aria-label="Друзья и клуб">
+        <div class="rail-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="true" id="social-tab-friends" class="rail-tab active" data-social-tab="friends">
+            <span>Друзья</span>
+            <span class="rail-count" id="friends-online-count">0</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" id="social-tab-club" class="rail-tab" data-social-tab="club">
+            <span>Клуб</span>
+            <span class="rail-count" id="club-online-count">MGB</span>
+          </button>
+        </div>
+
+        <div id="social-pane-friends" class="rail-pane">
+          <div class="rail-search-wrap">
+            <svg class="rail-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="#0b2b0a" stroke-width="4.4"/>
+              <path d="M15.2 15.2L20 20" stroke="#0b2b0a" stroke-width="4.8" stroke-linecap="round"/>
+              <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="#ffd83b" stroke-width="2.5"/>
+              <path d="M15.2 15.2L20 20" stroke="#ffd83b" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="friends-search" class="rail-search" aria-label="Поиск друга" placeholder="Поиск друга..." autocomplete="off" />
+          </div>
+          <div id="friends-list" class="rail-list"></div>
+          <div class="rail-footer">
+            <button type="button" id="add-friend-btn" class="rail-footer-btn">+ Добавить друга</button>
+          </div>
+        </div>
+
+        <div id="social-pane-club" class="rail-pane hidden">
+          <div id="club-summary-card" class="club-summary-card"></div>
+          <div id="club-members-list" class="rail-list"></div>
+          <div class="rail-footer">
+            <button type="button" id="club-details-btn" class="rail-footer-btn">О клубе</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE: PLAYER SKIN SHOWCASE + PARTY SLOTS -->
+      <div class="center-stage">
+        <div class="squad-formation" role="group" aria-label="Состав группы">
+          <div id="party-slot-1" class="party-slot"></div>
+          <button type="button" id="center-skin-btn" class="hero-showcase-btn" title="Открыть редактор скина" aria-label="Открыть редактор скина">
+            <canvas id="showcase-canvas" class="showcase-canvas" width="312" height="312"></canvas>
+          </button>
+          <div class="party-meta">
+            <strong id="center-player-name">Игрок</strong>
+            <span id="party-status-pill" aria-live="polite">Соло · 1/3</span>
+          </div>
+          <div id="party-slot-2" class="party-slot"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM-CENTER: COLLAPSIBLE PC CHAT -->
+      <section id="chat-dock" class="chat-dock collapsed" aria-label="Чат">
+        <div class="chat-header">
+          <svg class="chat-bubbles-icon" viewBox="0 0 36 30" aria-hidden="true">
+            <path d="M21 9c5.8 0 10.5 3.6 10.5 8 0 2.1-1 4-2.7 5.5l1.3 4-4.5-1.5c-1.4.6-3 .9-4.6.9-5.8 0-10.5-3.6-10.5-8S15.2 9 21 9z" fill="#f0be38" stroke="#0b2b0a" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M13.5 3C7.2 3 2 6.8 2 11.5c0 2.3 1.2 4.4 3.2 6L3.6 22l5.2-1.8c1.5.5 3.1.8 4.7.8 6.4 0 11.5-3.8 11.5-9.5C25 6.8 19.9 3 13.5 3z" fill="#fff6dc" stroke="#0b2b0a" stroke-width="2.3" stroke-linejoin="round"/>
+            <circle cx="9" cy="11.8" r="1.4" fill="#0b2b0a"/>
+            <circle cx="13.5" cy="11.8" r="1.4" fill="#0b2b0a"/>
+            <circle cx="18" cy="11.8" r="1.4" fill="#0b2b0a"/>
+          </svg>
+          <div class="chat-channels" role="tablist" aria-label="Каналы чата">
+            <button type="button" role="tab" class="chat-ch-btn active" data-chat-channel="world">Мир</button>
+            <button type="button" role="tab" class="chat-ch-btn" data-chat-channel="club">Клуб</button>
+            <button type="button" role="tab" class="chat-ch-btn" data-chat-channel="party">Пати</button>
+          </div>
+          <div class="chat-preview-wrap" id="chat-preview-wrap">
+            <span class="chat-unread-dot hidden" id="chat-unread-dot" aria-hidden="true"></span>
+            <span class="chat-preview-text" id="chat-preview-text"></span>
+          </div>
+          <button type="button" id="chat-toggle-btn" class="chat-toggle-btn" aria-expanded="false" aria-label="Развернуть или свернуть чат" title="Развернуть или свернуть чат">▲</button>
+        </div>
+
+        <div class="chat-body">
+          <div class="chat-messages" id="chat-messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input type="text" id="chat-input" class="chat-input" aria-label="Сообщение" placeholder="Сообщение…" maxlength="160" autocomplete="off" />
+            <button type="submit" class="chat-send-btn" aria-label="Отправить сообщение" title="Отправить сообщение">
+              <svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3.5 11.6L20.5 4.2L15.4 20.2L11.2 14.3L3.5 11.6Z" fill="#133407" stroke="#0b2b0a" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M20.5 4.2L11.2 14.3" stroke="#ffd83b" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- BOTTOM-RIGHT: 4-TAB PLAY DOCK -->
+      <section class="play-dock" aria-label="Выбор режима и запуск игры">
+        <button type="button" class="mode-summary" id="mode-toggle" aria-controls="mode-picker" aria-expanded="false">
+          <span id="mode-summary-title">Рейтинг · 3×3</span>
+        </button>
+        <div class="mode-picker hidden" id="mode-picker">
+          <div class="mode-board">
+            <div class="play-tabs" role="tablist" aria-label="Режимы игры">
+              <button type="button" role="tab" class="play-tab active" data-play-tab="ranked">
+                <img class="mode-tab-icon" src="./assets/menu/mode-icons.svg#ranked" width="42" height="33" alt="" />
+                <span class="play-tab-label">Рейтинг</span>
+              </button>
+              <button type="button" role="tab" class="play-tab" data-play-tab="unranked">
+                <img class="mode-tab-icon" src="./assets/menu/mode-icons.svg#unranked" width="42" height="33" alt="" />
+                <span class="play-tab-label">Нерейтинг</span>
+              </button>
+              <button type="button" role="tab" class="play-tab" data-play-tab="bots">
+                <img class="mode-tab-icon" src="./assets/menu/mode-icons.svg#bots" width="42" height="33" alt="" />
+                <span class="play-tab-label">С ботами</span>
+              </button>
+              <button type="button" role="tab" class="play-tab" data-play-tab="rooms">
+                <img class="mode-tab-icon" src="./assets/menu/mode-icons.svg#rooms" width="42" height="33" alt="" />
+                <span class="play-tab-label">Комнаты</span>
+              </button>
+            </div>
+
+          </div>
+          <div class="play-body" id="match-options">
+            <!-- TAB: RANKED -->
+            <div class="play-pane" data-play-pane="ranked">
+              <div class="lobby-chips">
+                <span class="lobby-chip lobby-chip-gold">3×3 Рейтинг</span>
+                <span class="lobby-chip">5 мин</span>
+                <span class="lobby-chip">Золотой гол</span>
+                <span class="lobby-chip">±25 PTS</span>
+              </div>
+
+              <label class="check-pill check-compact">
+                <input type="checkbox" class="defender-sync-chk" checked />
+                <span>Выбрать защитника перед матчем</span>
+              </label>
+
+              <div id="ranked-duo-warning" class="inline-warning hidden">
+                В пати 2 игрока — для 3×3 Рейтинг нужен 1 или полная тройка (3/3).
+              </div>
+            </div>
+
+            <!-- TAB: UNRANKED -->
+            <div class="play-pane hidden" data-play-pane="unranked">
+              <div class="opt-group">
+                <span class="opt-label">Формат (без PTS · 5 мин)</span>
+                <div class="seg-group" id="seg-unranked-format">
+                  <button type="button" class="seg-btn active" data-value="3v3">3×3</button>
+                  <button type="button" class="seg-btn" data-value="2v2">2×2</button>
+                  <button type="button" class="seg-btn" data-value="1v1">1×1</button>
+                </div>
+              </div>
+
+              <label class="check-pill check-compact" id="unranked-defender-wrap">
+                <input type="checkbox" class="defender-sync-chk" checked />
+                <span>Выбрать защитника перед матчем</span>
+              </label>
+            </div>
+
+            <!-- TAB: BOTS -->
+            <div class="play-pane hidden" data-play-pane="bots">
+              <div class="opt-group">
+                <span class="opt-label">Формат с ботами</span>
+                <div class="seg-group" id="seg-bots-format">
+                  <button type="button" class="seg-btn active" data-value="3v3">3×3</button>
+                  <button type="button" class="seg-btn" data-value="2v2">2×2</button>
+                  <button type="button" class="seg-btn" data-value="1v1">1×1</button>
+                  <button type="button" class="seg-btn" data-value="solo">Тренировка</button>
+                </div>
+              </div>
+
+              <div class="bots-options-grid">
+                <div class="opt-group">
+                  <span class="opt-label">Участие</span>
+                  <div class="seg-group" id="seg-participation">
+                    <button type="button" class="seg-btn active" data-value="human">За синих</button>
+                    <button type="button" class="seg-btn" data-value="bots">Боты</button>
+                  </div>
+                </div>
+                <div class="opt-group">
+                  <span class="opt-label">Время</span>
+                  <div class="seg-group" id="seg-duration">
+                    <button type="button" class="seg-btn" data-value="120">2 мин</button>
+                    <button type="button" class="seg-btn active" data-value="300">5 мин</button>
+                  </div>
+                </div>
+              </div>
+
+              <label class="check-pill check-compact" id="bots-defender-wrap">
+                <input type="checkbox" class="defender-sync-chk" checked />
+                <span>Выбрать защитника перед матчем</span>
+              </label>
+            </div>
+
+            <!-- TAB: ROOMS -->
+            <div class="play-pane hidden" data-play-pane="rooms">
+              <div class="lobby-details-box">
+                <div class="detail-line">
+                  <span class="detail-label">Пользовательские лобби</span>
+                  <span class="detail-value" id="rooms-count-label">4 комнаты</span>
+                </div>
+                <p class="rooms-hint-text">
+                  Открытые и приватные матчи без изменения PTS.
+                </p>
+                <div class="rooms-dock-actions">
+                  <button type="button" id="open-rooms-modal-btn" class="mb-btn mb-btn-slate" style="flex:1;">Открыть список</button>
+                  <button type="button" id="open-create-room-btn" class="mb-btn mb-btn-cream">+ Создать</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <button type="button" id="play-btn" class="play-cta-btn" aria-describedby="mode-toggle">ИГРАТЬ</button>
+      </section>
+
+      <!-- NON-BLOCKING TOAST FOR STUB ACTIONS -->
+      <div id="ui-toast" class="ui-toast hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- ROOMS LIST MODAL (TRIGGERED BY 4TH PLAY TAB) -->
+    <div id="rooms-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Список лобби">
+      <div class="pc-modal pc-modal-wide">
+        <div class="pc-modal-head">
+          <h2>Список лобби</h2>
+          <div class="pc-modal-head-actions">
+            <button type="button" id="toggle-create-room" class="mb-btn mb-btn-lime">+ Создать комнату</button>
+            <button type="button" id="close-rooms-btn" class="mb-btn mb-btn-slate pc-close-btn" aria-label="Закрыть">✕</button>
+          </div>
+        </div>
+
+        <div class="pc-modal-parchment">
+          <div class="rooms-toolbar">
+            <input type="search" id="rooms-search-input" class="profile-input" placeholder="Фильтр по названию..." autocomplete="off" />
+            <div class="seg-group seg-compact" id="rooms-format-filter">
+              <button type="button" class="seg-btn active" data-value="all">Все</button>
+              <button type="button" class="seg-btn" data-value="3v3">3×3</button>
+              <button type="button" class="seg-btn" data-value="2v2">2×2</button>
+              <button type="button" class="seg-btn" data-value="1v1">1×1</button>
+            </div>
+          </div>
+
+          <form id="create-room-form" class="room-form hidden">
+            <input type="text" id="room-name-input" placeholder="Название" value="Моя арена" maxlength="32" />
+            <select id="room-format-select">
+              <option value="3v3">3 × 3</option>
+              <option value="2v2">2 × 2</option>
+              <option value="1v1">1 × 1</option>
+            </select>
+            <select id="room-duration-select">
+              <option value="300">5 мин</option>
+              <option value="120">2 мин</option>
+            </select>
+            <label class="check-pill"><input type="checkbox" id="room-human-chk" checked /><span>За синих</span></label>
+            <label class="check-pill"><input type="checkbox" id="room-lock-chk" /><span>Пароль</span></label>
+            <label class="check-pill"><input type="checkbox" id="room-club-chk" /><span>Клубный</span></label>
+            <button type="submit" class="mb-btn mb-btn-lime">Создать и войти</button>
+          </form>
+
+          <div class="room-list" id="room-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE MODAL (TRIGGERED BY TOP-LEFT PROFILE PLATE) -->
+    <div id="profile-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Профиль игрока">
+      <div class="pc-modal pc-modal-wide">
+        <div class="pc-modal-head">
+          <h2>Профиль игрока</h2>
+          <button type="button" id="close-profile-btn" class="mb-btn mb-btn-slate pc-close-btn" aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="pc-modal-parchment">
+          <div class="profile-grid">
+            <div class="profile-card-box">
+              <div class="profile-score">
+                <strong id="profile-pts">1 000 PTS</strong>
+                <span id="profile-rank-text">Серебро</span>
+              </div>
+              <div class="profile-avatar-row">
+                <div class="profile-avatar-preview" id="profile-avatar-preview">
+                  <canvas id="profile-avatar-canvas" class="hud-avatar-canvas" width="96" height="96" aria-hidden="true"></canvas>
+                  <img id="profile-avatar-img" class="hud-avatar-img hidden" alt="Аватар профиля" />
+                </div>
+                <div class="profile-avatar-controls">
+                  <span class="opt-label">Аватар в профиле</span>
+                  <div class="seg-group" id="profile-avatar-mode-group">
+                    <button type="button" class="seg-btn active" data-avatar-mode="skin">Скин игрока</button>
+                    <button type="button" class="seg-btn" data-avatar-mode="custom">Своя аватарка</button>
+                  </div>
+                  <div class="profile-avatar-actions">
+                    <button type="button" id="profile-avatar-upload-btn" class="mb-btn mb-btn-cream" style="padding:4px 10px;font-size:0.78rem;">Загрузить фото…</button>
+                    <button type="button" id="profile-avatar-clear-btn" class="mb-btn mb-btn-slate hidden" style="padding:4px 10px;font-size:0.78rem;">Убрать</button>
+                  </div>
+                  <input type="file" id="profile-avatar-file" accept="image/*" class="hidden" />
+                </div>
+              </div>
+              <label class="opt-group">
+                <span class="opt-label">Ник</span>
+                <input type="text" id="profile-name-input" class="profile-input" maxlength="18" />
+              </label>
+              <label class="opt-group">
+                <span class="opt-label">Клантэг</span>
+                <input type="text" id="profile-club-input" class="profile-input" maxlength="5" placeholder="MGB" />
+              </label>
+              <div class="opt-group">
+                <span class="opt-label">Образ</span>
+                <div class="seg-group" id="profile-preset-group">
+                  <button type="button" class="seg-btn active" data-preset="kerzhakov">КР</button>
+                  <button type="button" class="seg-btn" data-preset="buffon">БФ</button>
+                  <button type="button" class="seg-btn" data-preset="dida">ДД</button>
+                  <button type="button" class="seg-btn" data-preset="custom">Ник</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-card-box">
+              <div class="lobby-header">
+                <h3 class="section-title">Статистика по форматам</h3>
+                <button type="button" id="reset-stats-btn" class="mb-btn mb-btn-cream" style="padding:4px 10px;font-size:0.78rem;">Сбросить</button>
+              </div>
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>Формат</th>
+                    <th>Игры</th>
+                    <th>W/L</th>
+                    <th>Голы</th>
+                    <th>Пасы</th>
+                    <th>Сейвы</th>
+                    <th>MVP</th>
+                  </tr>
+                </thead>
+                <tbody id="profile-stats-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIGHTWEIGHT SKIN EDITOR STUB (TRIGGERED BY CENTER MODEL) -->
+    <div id="skin-stub-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Редактор скина">
+      <div class="pc-modal pc-modal-compact">
+        <div class="pc-modal-head">
+          <h2>Редактор скина</h2>
+          <button type="button" id="close-skin-stub-btn" class="mb-btn mb-btn-slate pc-close-btn" aria-label="Закрыть">✕</button>
+        </div>
+        <div class="pc-modal-parchment skin-stub-body">
+          <p class="skin-stub-note">
+            Полноценный конструктор из готовых деталей (основа, лицо, головной убор, аксессуар и покраска) появится на следующем этапе. Пока можно переключить базовый образ:
+          </p>
+          <div class="seg-group" id="skin-stub-preset-group">
+            <button type="button" class="seg-btn active" data-preset="kerzhakov">КР</button>
+            <button type="button" class="seg-btn" data-preset="buffon">БФ</button>
+            <button type="button" class="seg-btn" data-preset="dida">ДД</button>
+            <button type="button" class="seg-btn" data-preset="custom">Ник</button>
+          </div>
+          <div class="skin-stub-actions">
+            <button type="button" id="skin-stub-done-btn" class="mb-btn mb-btn-lime">Готово</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE DEV / PHYSICS DRAWER -->
+    <aside id="dev-drawer" class="dev-drawer hidden" aria-label="Настройки физики и тестирования">
+      <div class="dev-drawer-head">
+        <span>Физика (Dev)</span>
+        <button type="button" id="close-dev-btn" class="mb-btn mb-btn-slate" style="padding:3px 9px;font-size:0.78rem;">✕</button>
+      </div>
+      <label class="dev-field">
+        <span>Повороты</span>
+        <select id="movement-preset">
+          <option value="new" selected>Новый (8; 5,5)</option>
+          <option value="old">Старый (16; 16)</option>
+        </select>
+      </label>
+      <label class="dev-field">
+        <span>Контакты</span>
+        <select id="contact-preset">
+          <option value="m8_e15_r120" selected>Новый (M=8, e=0,15, R=12)</option>
+          <option value="m8_e25">Старый (M=8, e=0,25, R=9,8)</option>
+        </select>
+      </label>
+      <label class="check-pill" style="background:#213245;border-color:#3a526c;color:#f1f5f9;">
+        <input type="checkbox" id="prevent-double-kick" checked />
+        <span>Без двойного удара</span>
+      </label>
+      <div class="dev-actions">
+        <button id="blind-ab" type="button" class="mb-btn mb-btn-slate" aria-pressed="false">Слепой A/B</button>
+        <a href="./replay.html" class="mb-btn mb-btn-cream" style="padding:7px 11px;font-size:0.82rem;">Проверка контактов</a>
+      </div>
+    </aside>
+
+    <!-- IN-MATCH FLOATING BAR -->
+    <div id="match-bar" class="match-bar hidden">
+      <button type="button" id="inmatch-restart-btn" class="mb-btn mb-btn-slate" title="Новый матч (R)">↻ R</button>
+      <button type="button" id="inmatch-pause-btn" class="mb-btn mb-btn-cream" title="Пауза (Esc)">⏸ Меню</button>
+    </div>
+
+    <!-- PRE-MATCH DEFENDER SELECTION (3x3) -->
+    <div id="role-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Выбор роли в 3×3">
+      <div class="role-modal">
+        <div class="lobby-header">
+          <h2 style="margin:0;font-size:1.25rem;font-weight:900;">Выбор роли</h2>
+          <span id="role-timer-text" style="font-weight:900;color:#b45309;">5 с</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="role-timer-bar" style="width:100%"></div></div>
+        <div class="role-cards">
+          <button type="button" class="role-card" data-role="human">
+            <strong>🛡 Защитник</strong>
+          </button>
+          <button type="button" class="role-card active" data-role="bot">
+            <strong>⚡ Полевой</strong>
+          </button>
+        </div>
+        <div class="role-actions">
+          <button type="button" id="role-confirm-btn" class="mb-btn mb-btn-lime">В бой</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="pause-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Пауза">
+      <div class="pause-modal">
+        <h2>ПАУЗА</h2>
+        <button type="button" id="pause-resume-btn" class="mb-btn mb-btn-lime">Продолжить</button>
+        <button type="button" id="pause-restart-btn" class="mb-btn mb-btn-cream">Заново</button>
+        <button type="button" id="pause-dev-btn" class="mb-btn mb-btn-slate">⚙ Физика</button>
+        <button type="button" id="pause-menu-btn" class="mb-btn mb-btn-slate">В меню</button>
+      </div>
+    </div>
+
+    <!-- POST-MATCH SCOREBOARD OVERLAY -->
+    <div id="postmatch-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Итоги матча">
+      <div class="postmatch-modal">
+        <div class="postmatch-head">
+          <div>
+            <h2 class="postmatch-title" id="pm-title">ПОБЕДА!</h2>
+            <div id="pm-subtitle" style="font-size:0.86rem;color:#cbd5e1;font-weight:700;"></div>
+          </div>
+          <div class="postmatch-score-pill">
+            <span class="pm-cap-red" id="pm-score-red">0</span>
+            <span class="pm-cap-mid"> : </span>
+            <span class="pm-cap-blue" id="pm-score-blue">0</span>
+          </div>
+        </div>
+
+        <div class="pm-pts-strip" id="pm-pts-strip">
+          <div id="pm-pts-delta" style="font-weight:900;font-size:1rem;"></div>
+          <div style="flex:1;min-width:180px;">
+            <div id="pm-rank-label" style="font-size:0.8rem;color:#cbd5e1;margin-bottom:4px;font-weight:700;"></div>
+            <div class="progress-track" style="height:10px;"><div class="progress-fill" id="pm-rank-bar" style="width:50%"></div></div>
+          </div>
+        </div>
+
+        <table class="pm-table">
+          <thead>
+            <tr>
+              <th>Игрок</th>
+              <th>Голы</th>
+              <th>Пасы</th>
+              <th>Сейвы</th>
+              <th>Перехваты</th>
+              <th>Автоголы</th>
+              <th>Оценка</th>
+            </tr>
+          </thead>
+          <tbody id="pm-table-body"></tbody>
+        </table>
+
+        <div class="pm-goals-timeline" id="pm-goals-timeline"></div>
+
+        <div class="postmatch-actions">
+          <button type="button" id="pm-menu-btn" class="mb-btn mb-btn-cream">В главное меню</button>
+          <button type="button" id="pm-rematch-btn" class="mb-btn mb-btn-lime">Играть ещё</button>
+        </div>
+      </div>
     </div>
   </main>
+
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

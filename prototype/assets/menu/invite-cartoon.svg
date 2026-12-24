@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <circle cx="128" cy="128" r="109" fill="#297a0d" stroke="#062d04" stroke-width="14"/>
+  <path d="M30 156a102 102 0 1 1 196 0q-98 56-196 0" fill="#48ad16"/>
+  <path d="M61 72a87 87 0 0 1 112-19" stroke="#94e63a" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- The cream face sits above a single continuous gold extrusion. -->
+  <path d="M108 86a20 20 0 0 1 40 0v22h22a20 20 0 0 1 0 40h-22v22a20 20 0 0 1-40 0v-22H86a20 20 0 0 1 0-40h22Z"
+        fill="#ecc04c" stroke="#062d04" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill"/>
+  <path d="M108 86a20 20 0 0 1 40 0v22h23q16 0 18.5 15Q187 138 171 138h-23v20a20 20 0 0 1-40 0v-20H85q-16 0-18.5-15Q69 108 85 108h23Z" fill="#fbf2da"/>
+</svg>

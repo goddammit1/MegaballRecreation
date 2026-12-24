@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="leather" cx=".35" cy=".24" r=".77">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#fff4dd"/>
+      <stop offset=".88" stop-color="#ddccb6"/>
+      <stop offset="1" stop-color="#a4bfdc"/>
+    </radialGradient>
+    <linearGradient id="patch" x2=".28" y2="1">
+      <stop stop-color="#4f5c80"/>
+      <stop offset=".5" stop-color="#222841"/>
+      <stop offset="1" stop-color="#101226"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="1" x2=".9" y2=".3">
+      <stop stop-color="#ff8200"/>
+      <stop offset=".55" stop-color="#ffcd00"/>
+      <stop offset="1" stop-color="#fff479"/>
+    </linearGradient>
+    <clipPath id="disc">
+      <circle cx="82" cy="38" r="34.5"/>
+    </clipPath>
+  </defs>
+
+  <!-- Three tapered streaks behind the ball. -->
+  <g fill="url(#tail)" stroke="#ae3905" stroke-width="2">
+    <path d="M56 21Q30 34 12 57Q31 44 57 37Z"/>
+    <path d="M57 34Q25 47 2 76Q21 65 38 63L28 73Q50 63 72 60Z"/>
+    <path d="M60 62Q37 68 16 84Q40 75 82 73Z"/>
+  </g>
+  <path d="M7 72Q24 54 54 42L59 48Q26 59 7 72M22 81Q49 69 70 68L76 72Q44 73 22 81" fill="#ff7300"/>
+  <path d="M20 60Q36 46 53 40L54 44M26 45Q39 34 53 29L52 32" fill="#fff9ac"/>
+
+  <circle cx="82" cy="38" r="34.5" fill="url(#leather)"/>
+  <g clip-path="url(#disc)">
+    <path d="M49 42C65 63 101 49 110 20L120 38L98 80L64 78Z" fill="#775747" opacity=".22"/>
+    <path d="M81 69Q110 58 113 31Q117 66 81 72Z" fill="#bae6ff"/>
+    <g stroke="#0c1226" stroke-width="2">
+      <path d="M55 25L54 13M65 20L75 11M89 12L95 20M109 28L115 25M104 43L110 52L102 62L86 67M91 46L83 57M83 33L67 31M47 44L52 37M60 42L65 54"/>
+      <g fill="url(#patch)">
+        <path d="M51 25Q56 21 66 20L69 32L60 43Q55 41 51 37Z"/>
+        <path d="M74 7Q83 4 93 7L89 13L74 12Z"/>
+        <path d="M83 33L94 20Q104 22 109 28L104 43L89 46Z"/>
+        <path d="M65 54Q73 57 83 57L87 67L77 71L62 65Z"/>
+        <path d="M110 52L116 48L103 66L102 62Z"/>
+      </g>
+    </g>
+    <path d="M52 30A31 31 0 0 1 101 13M72 30L80 31M89 32L95 25" stroke="#fff" stroke-width="2" opacity=".82"/>
+    <circle cx="62" cy="24" r="1.8" fill="#fff"/>
+  </g>
+  <circle cx="82" cy="38" r="34.5" stroke="#0b1329" stroke-width="3.5"/>
+</svg>

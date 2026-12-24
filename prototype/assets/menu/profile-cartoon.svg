@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 242" fill="none">
+  <defs>
+    <path id="frame" d="M188 51Q206 38 238 38H617a83 83 0 0 1 0 166H238q-32 0-50-13a97 97 0 1 1 0-140Z"/>
+    <clipPath id="frame-clip"><use href="#frame"/></clipPath>
+    <clipPath id="well-clip">
+      <rect x="202" y="52" width="484" height="138" rx="69" />
+    </clipPath>
+    <clipPath id="bezel-clip">
+      <circle cx="121" cy="121" r="84" />
+    </clipPath>
+  </defs>
+
+  <!-- Shared contour keeps the outline even around both lobes. -->
+  <use href="#frame" fill="#369811" stroke="#062d04" stroke-width="24" stroke-linejoin="round" paint-order="stroke fill"/>
+  <g clip-path="url(#frame-clip)">
+    <path d="M12 108Q30 34 121 34Q157 34 188 62Q211 47 245 47H617Q686 47 702 114V10H12Z" fill="#6aca20"/>
+    <path d="M12 133Q32 208 121 208Q157 208 188 180Q211 194 245 194H617Q686 194 702 128V230H12Z" fill="#1f6a08"/>
+  </g>
+
+  <!-- Recessed, striped nameplate -->
+  <g clip-path="url(#well-clip)">
+    <rect x="202" y="52" width="484" height="138" fill="#134416" />
+    <g fill="#18501c">
+      <polygon points="240,52 292,52 232,190 180,190" />
+      <polygon points="344,52 396,52 336,190 284,190" />
+      <polygon points="448,52 500,52 440,190 388,190" />
+      <polygon points="552,52 604,52 544,190 492,190" />
+      <polygon points="656,52 708,52 648,190 596,190" />
+    </g>
+    <path d="M202 121A69 69 0 0 1 271 52H617a69 69 0 0 1 69 69Q675 66 617 66H271Q213 66 202 121Z" fill="#0f3712"/>
+  </g>
+  <rect x="202" y="52" width="484" height="138" rx="69" stroke="#062d04" stroke-width="8" />
+
+  <!-- The avatar is centred on (121,121) with a 71-unit radius. -->
+  <g clip-path="url(#bezel-clip)">
+    <circle cx="121" cy="121" r="84" fill="#fbf2da" />
+    <path d="M 32 136 Q 121 198 210 136 L 210 212 L 32 212 Z" fill="#ecc04c" />
+  </g>
+  <circle cx="121" cy="121" r="84" stroke="#062d04" stroke-width="8" />
+
+  <circle cx="121" cy="121" r="71" fill="#0f3712" stroke="#062d04" stroke-width="6" />
+</svg>

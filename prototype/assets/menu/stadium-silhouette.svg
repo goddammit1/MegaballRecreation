@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" fill="none">
+  <!-- Subtle low-contrast matte cartoon stadium silhouette for social rail background -->
+  <!-- Floodlight towers -->
+  <g fill="#18501c">
+    <polygon points="48,146 62,146 70,88 60,88" />
+    <rect x="44" y="64" width="38" height="26" rx="5" transform="rotate(-12 63 77)" />
+    <polygon points="338,146 352,146 340,88 330,88" />
+    <rect x="318" y="64" width="38" height="26" rx="5" transform="rotate(12 337 77)" />
+  </g>
+  <g fill="#226826">
+    <circle cx="52" cy="73" r="2.8" /><circle cx="61" cy="71" r="2.8" /><circle cx="70" cy="69" r="2.8" />
+    <circle cx="54" cy="82" r="2.8" /><circle cx="63" cy="80" r="2.8" /><circle cx="72" cy="78" r="2.8" />
+    <circle cx="328" cy="69" r="2.8" /><circle cx="337" cy="71" r="2.8" /><circle cx="346" cy="73" r="2.8" />
+    <circle cx="326" cy="78" r="2.8" /><circle cx="335" cy="80" r="2.8" /><circle cx="344" cy="82" r="2.8" />
+  </g>
+
+  <!-- Curved stadium bowl & center canopy -->
+  <path d="M 0 132 Q 200 102 400 132 L 400 172 Q 200 144 0 172 Z" fill="#18501c" />
+  <path d="M 136 116 Q 200 102 264 116 L 254 134 Q 200 124 146 134 Z" fill="#1e5e22" />
+  <path d="M 0 156 Q 200 134 400 156 L 400 220 L 0 220 Z" fill="#0e3311" />
+
+  <!-- Subtle perspective pitch markings -->
+  <g stroke="#1b591f" stroke-width="2.5" stroke-linecap="round">
+    <line x1="200" y1="154" x2="200" y2="220" />
+    <ellipse cx="200" cy="186" rx="46" ry="15" />
+    <line x1="36" y1="164" x2="0" y2="206" />
+    <line x1="364" y1="164" x2="400" y2="206" />
+    <line x1="92" y1="158" x2="54" y2="220" />
+    <line x1="308" y1="158" x2="346" y2="220" />
+  </g>
+</svg>
