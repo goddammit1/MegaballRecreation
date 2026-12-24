@@ -1,0 +1,21 @@
+{
+  "clock_dt_rates": {
+    "0": 0.21192,
+    "1": 0.65052,
+    "2": 0.13756
+  },
+  "n_ball_flight_pts": 1020,
+  "n_player_track_pts": 7392,
+  "sigma_ball_2d_px": 0.718,
+  "sigma_player_2d_px": 1.122,
+  "sigma_dv_1d_W_per_s": 0.0063,
+  "sigma_J_rel_pct": 1.89,
+  "sigma_centers_angle_deg": 1.04,
+  "sigma_dv_angle_deg": 1.08,
+  "sigma_total_angle_deg": 1.5,
+  "pov_cutoffs": {
+    "A": 3665,
+    "B": 12637,
+    "C": 11136
+  }
+}

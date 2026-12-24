@@ -26,15 +26,15 @@ export const BALL_RADIUS = 15.5;
 // BEGIN movement_config.py
 export const PLAYER_MOVEMENT = {
   runSpeed: 0.108, // оценка по Akashi, поля/с
-  sprintSpeed: 0.154, // оценка по Akashi, поля/с
+  sprintSpeed: 0.1404, // единый профиль B (0.108 * 1.30), поля/с
   driveResponseRate: 16, // старты обычного бега, с⁻¹
   coastDampingRate: 10, // остановки с обычного бега, с⁻¹
   sprintResponseRate: 16, // допущение, вход в спринт, с⁻¹
   sprintCoastDampingRate: 10, // допущение, остановка со спринта, с⁻¹
   normalizeRunDiagonal: true, // поддержано обычным бегом
   normalizeSprintDiagonal: true, // допущение, три диагонали
-  turnResponseRate: null, // допущение, null наследует активный отклик
-  reverseResponseRate: null, // допущение, null наследует активный отклик
+  turnResponseRate: 8, // повороты (>32°, dot < 0.85), с⁻¹
+  reverseResponseRate: 5.5, // развороты (>110°, dot < -0.35), с⁻¹
 };
 export function movementInput(player, x, y, sprint) {
   const c = PLAYER_MOVEMENT;
@@ -46,16 +46,18 @@ export function movementInput(player, x, y, sprint) {
   const normalized = sprint ? c.normalizeSprintDiagonal : c.normalizeRunDiagonal;
   const active = sprint ? c.sprintResponseRate : c.driveResponseRate;
   const dx = x / length, dy = y / length;
-  if (dx !== player.lastInputX || dy !== player.lastInputY) {
-    const dot = dx * (player.lastInputX || 0) + dy * (player.lastInputY || 0);
-    player.turnRate = dot < -0.999999 ? c.reverseResponseRate :
-      (player.lastInputX || player.lastInputY) ? c.turnResponseRate : null;
-  } else if (player.lastSprint !== !!sprint) {
-    player.turnRate = null;
+  const vx = player.vx ?? player.velocity?.[0] ?? 0;
+  const vy = player.vy ?? player.velocity?.[1] ?? 0;
+  const speed = Math.hypot(vx, vy);
+  let rate = active;
+  if (speed >= 0.02) {
+    const dot = (vx * dx + vy * dy) / speed;
+    if (dot < -0.35 && c.reverseResponseRate != null) rate = c.reverseResponseRate;
+    else if (dot < 0.85 && c.turnResponseRate != null) rate = c.turnResponseRate;
   }
   player.lastInputX = dx;
   player.lastInputY = dy;
   player.lastSprint = !!sprint;
-  return {rate: player.turnRate ?? active, divisor: normalized ? length : 1};
+  return {rate, divisor: normalized ? length : 1};
 }
 // END movement_config.py

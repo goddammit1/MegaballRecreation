@@ -1,0 +1,122 @@
+[
+  {
+    "id": "base",
+    "pickup": {
+      "pre_pv": 0.10632,
+      "hit_pv": 0.07079,
+      "drop_pct": -33.421,
+      "p50ms_pv": 0.0833,
+      "end_pv": 0.10099,
+      "end_bv": 0.10099,
+      "end_d": 45.5
+    },
+    "receive": {
+      "vin": 0.19927,
+      "vb_out": -0.06497,
+      "vp_out": -0.06497,
+      "alpha_ball_single": 0.67397,
+      "recoil_ratio": 0.32603,
+      "e_eff": 0
+    },
+    "wallEndConfig": 0.68,
+    "wallSideConfig": 0.77,
+    "wallProbeEnd": 0.6725,
+    "wallProbeSide": 0.76151
+  },
+  {
+    "id": "m6_e25",
+    "pickup": {
+      "pre_pv": 0.108,
+      "hit_pv": 0.08871,
+      "drop_pct": -17.857,
+      "p50ms_pv": 0.09933,
+      "end_pv": 0.10633,
+      "end_bv": 0.10688,
+      "end_d": 45.5
+    },
+    "receive": {
+      "vin": 0.19927,
+      "vb_out": 0.01392,
+      "vp_out": -0.0348,
+      "alpha_ball_single": 1.06986,
+      "recoil_ratio": 0.17466,
+      "e_eff": 0.24452
+    },
+    "wallEndConfig": 0.76,
+    "wallSideConfig": 0.77,
+    "wallProbeEnd": 0.75162,
+    "wallProbeSide": 0.76151
+  },
+  {
+    "id": "m8_e25",
+    "pickup": {
+      "pre_pv": 0.108,
+      "hit_pv": 0.093,
+      "drop_pct": -13.889,
+      "p50ms_pv": 0.10126,
+      "end_pv": 0.10674,
+      "end_bv": 0.10727,
+      "end_d": 45.5
+    },
+    "receive": {
+      "vin": 0.19927,
+      "vb_out": 0.02166,
+      "vp_out": -0.02707,
+      "alpha_ball_single": 1.10868,
+      "recoil_ratio": 0.13584,
+      "e_eff": 0.24452
+    },
+    "wallEndConfig": 0.76,
+    "wallSideConfig": 0.77,
+    "wallProbeEnd": 0.75162,
+    "wallProbeSide": 0.76151
+  },
+  {
+    "id": "m6_e30",
+    "pickup": {
+      "pre_pv": 0.108,
+      "hit_pv": 0.08794,
+      "drop_pct": -18.571,
+      "p50ms_pv": 0.09899,
+      "end_pv": 0.10633,
+      "end_bv": 0.10696,
+      "end_d": 45.5
+    },
+    "receive": {
+      "vin": 0.19927,
+      "vb_out": 0.02227,
+      "vp_out": -0.0362,
+      "alpha_ball_single": 1.11178,
+      "recoil_ratio": 0.18164,
+      "e_eff": 0.29342
+    },
+    "wallEndConfig": 0.77,
+    "wallSideConfig": 0.77,
+    "wallProbeEnd": 0.76151,
+    "wallProbeSide": 0.76151
+  },
+  {
+    "id": "m6_e25_r118",
+    "pickup": {
+      "pre_pv": 0.108,
+      "hit_pv": 0.08871,
+      "drop_pct": -17.857,
+      "p50ms_pv": 0.09933,
+      "end_pv": 0.10633,
+      "end_bv": 0.10688,
+      "end_d": 47.5
+    },
+    "receive": {
+      "vin": 0.20374,
+      "vb_out": 0.01423,
+      "vp_out": -0.03558,
+      "alpha_ball_single": 1.06986,
+      "recoil_ratio": 0.17466,
+      "e_eff": 0.24452
+    },
+    "wallEndConfig": 0.76,
+    "wallSideConfig": 0.77,
+    "wallProbeEnd": 0.75162,
+    "wallProbeSide": 0.76151
+  }
+]

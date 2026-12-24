@@ -1,0 +1,30 @@
+{
+  "total_events": 25,
+  "dev_events": 8,
+  "holdout_events": 17,
+  "chain_3p_events": 11,
+  "med_d_min_px": 70.81,
+  "med_contact_ticks": 8.0,
+  "med_sym_frac": 0.4932,
+  "med_e_pp_obs": -0.0557,
+  "med_tan_retention": 1.0308,
+  "n_sprint_vs_run": 6,
+  "med_sprint_impulse_share": 0.4971,
+  "n_moving_vs_stationary": 3,
+  "moving_vs_stationary_med": {
+    "dv_mov_share": 0.6674,
+    "stat_gain_W": 0.0231
+  },
+  "recovery_ratio_by_k": {
+    "1": 0.5573,
+    "2": 0.6322,
+    "3": 0.6866,
+    "4": 0.6211,
+    "5": 0.6711,
+    "6": 0.6363,
+    "7": 0.6931,
+    "8": 0.6618,
+    "9": 0.7583,
+    "10": 0.8983
+  }
+}

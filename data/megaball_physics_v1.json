@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "reference_field_width_px": 1629.5,
+  "reference_field_width_px": 1630,
   "step_hz": 60,
   "ball_damping_s_inverse": 1.33,
-  "ball_radius_ref_px": 9.8,
-  "player_radius_ref_px": 35.7,
-  "player_ball_contact_distance_ref_px": 45.5,
+  "ball_radius_ref_px": 12.0,
+  "player_radius_ref_px": 35.5,
+  "player_ball_contact_distance_ref_px": 47.5,
   "ball_inverse_mass": 1,
-  "player_inverse_mass": 0.5,
-  "player_ball_restitution": 0.3,
+  "player_inverse_mass": 0.125,
+  "player_ball_restitution": 0.15,
   "side_wall_restitution": 0.77,
-  "end_wall_restitution": 0.68,
+  "end_wall_restitution": 0.76,
   "wall_tangential_multiplier": 0.98,
   "effective_side_wall_ball_center_inset_ref_px": 22.6,
-  "effective_end_wall_ball_center_inset_ref_px": 22.6,
+  "effective_end_wall_ball_center_inset_ref_px": 19.0,
   "kick_velocity_increment_field_per_s": 0.334,
   "kick_direction": "centers",
   "kick_charging": false,
@@ -28,8 +28,8 @@
       "status": "оценка по Akashi, поля/с"
     },
     "sprintSpeed": {
-      "value": 0.154,
-      "status": "оценка по Akashi, поля/с"
+      "value": 0.1404,
+      "status": "единый профиль B (0.108 * 1.30), поля/с"
     },
     "driveResponseRate": {
       "value": 16,
@@ -56,12 +56,12 @@
       "status": "допущение, три диагонали"
     },
     "turnResponseRate": {
-      "value": null,
-      "status": "допущение, null наследует активный отклик"
+      "value": 8,
+      "status": "повороты (>32°, dot < 0.85), с⁻¹"
     },
     "reverseResponseRate": {
-      "value": null,
-      "status": "допущение, null наследует активный отклик"
+      "value": 5.5,
+      "status": "развороты (>110°, dot < -0.35), с⁻¹"
     }
   }
 }

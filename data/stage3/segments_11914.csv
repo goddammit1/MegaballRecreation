@@ -1,0 +1,8 @@
+segment,desc,legacy_lab_rmse,legacy_lab_contacts,m8_e25_rmse,m8_e25_contacts,m8_e15_r120_rmse,m8_e15_r120_contacts,B_m16_e20_r120_rmse,B_m16_e20_r120_contacts,B_m285_e15_r120_rmse,B_m285_e15_r120_contacts
+"1_init_pre_kick","11908..11914 (ticks 54..59)","3.203","","3.203","","3.779","55:Akashi","3.815","55:Akashi","3.832","55:Akashi"
+"2_active_kick","11914..11917 (ticks 59..63, Akashi kick)","4.458","","4.458","","4.458","","4.458","","4.458",""
+"3_pre_wall_flight","11917..11925 (ticks 63..71, ingannamorte pass)","14.828","65:ingannamorte;66:ingannamorte","19.098","65:ingannamorte","19.08","65:ingannamorte","21.04","65:ingannamorte","20.806","65:ingannamorte"
+"4_top_wall_bounce","11924..11930 (ticks 70..75, top wall)","3.098","","3.098","","3.098","","3.098","","3.098",""
+"5_post_wall_flight","11930..11943 (ticks 75..88, free flight)","3.399","","3.399","","3.399","","3.399","","3.399",""
+"6_player_contact","11942..11949 (ticks 87..95, Strdz contact)","2.923","91:Strдж;92:Strдж","2.584","91:Strдж","1.326","91:Strдж;92:Strдж","1.232","91:Strдж","1.222","91:Strдж"
+"7_post_contact","11949..11955 (ticks 95..100, post-contact)","0.471","","0.471","","0.471","","0.471","","0.471",""

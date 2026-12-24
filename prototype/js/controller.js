@@ -11,7 +11,7 @@ export function createController(format, human) {
   const duel = [new SparringBot(), new SparringBot()];
   let cornerTicks = 0;
   return (arena, input) => {
-    const ball = { ...arena.ball, r: physics.BALL_RADIUS * W };
+    const ball = { ...arena.ball, r: (arena.ballRadius ?? physics.BALL_RADIUS * physics.REFERENCE) * W / physics.REFERENCE };
     const players = arena.players.map(p => ({ ...p, vx: p.vx * W, vy: p.vy * W, r: physics.PLAYER_RADIUS * W }));
     const world = {
       format, players, ball, tick: arena.tick,
@@ -26,7 +26,7 @@ export function createController(format, human) {
     };
     const inCorner = Math.min(ball.x, W - ball.x) < 110 && Math.min(ball.y, FIELD.height - ball.y) < 110;
     cornerTicks = inCorner ? cornerTicks + 1 : 0;
-    const commands = format === '3v3' ? team.computeAllInputs(world, DT, human ? players[0].id : null) : {};
+    const commands = (format === '3v3' || format === '2v2') ? team.computeAllInputs(world, DT, human ? players[0].id : null) : {};
     return players.map((p, i) => {
       if (human && i === 0) return input;
       let cmd = commands[p.id];

@@ -6,7 +6,8 @@ const flight = t => -Math.expm1(-1.33*t)/1.33;
 const err = (x,y) => Math.hypot(x[0]-y[0],x[1]-y[1])*R;
 const plus = (x,v,t) => x.map((a,i)=>a+v[i]*t);
 const rows = [];
-for (const speed of [0,.108,.154]) for (let angle=0;angle<360;angle+=15) {
+const impulseFactor = (1 + P.CONTACT_RESTITUTION) / (1 + P.PLAYER_INVERSE_MASS);
+for (const speed of [0, P.PLAYER_MOVEMENT.runSpeed, P.PLAYER_MOVEMENT.sprintSpeed]) for (let angle=0;angle<360;angle+=15) {
   const n = [Math.cos(angle*Math.PI/180),Math.sin(angle*Math.PI/180)];
   const p = [.5,.31], b=plus(p,n,D);
   for(const slip of [-.22,-.1,0,.1,.22]) for(let ms=1;ms<=16;ms++) {
@@ -14,7 +15,7 @@ for (const speed of [0,.108,.154]) for (let angle=0;angle<360;angle+=15) {
     const vp=n.map(a=>a*speed);
     const vb=plus(n.map(a=>a*(speed-.32)),[-n[1],n[0]],slip);
     const vin=vb.map(x=>x*Math.exp(1.33*t));
-    const dp=plus(vp,n,-.32*1.3/3),db=plus(vb,n,.32*1.3*2/3);
+    const dp=plus(vp,n,-.32*impulseFactor*P.PLAYER_INVERSE_MASS),db=plus(vb,n,.32*impulseFactor);
     const result={speed,angle,slip,ms};
     for (const refine of [false,true]) {
       const s=P.makeState();

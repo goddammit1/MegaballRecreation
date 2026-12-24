@@ -1,21 +1,38 @@
 import * as solver from '../../lab/physics.js';
-import { FIELD, BALL_RADIUS, GOAL_TOP, GOAL_BOTTOM } from './config.js';
+import { FIELD, PLAYER_RADIUS, BALL_RADIUS, GOAL_TOP, GOAL_BOTTOM } from './config.js';
 import { stepPlayerMovement } from './player_movement.js';
-import { SPRINT_SECONDS, RECOVERY_SECONDS, QUICK_KICK } from './gameplay.js';
+import {
+  SPRINT_SECONDS,
+  RECOVERY_SECONDS,
+  QUICK_KICK,
+  END_WALL_BOUNCE,
+  DEDUP_KICK_NET_GAIN,
+  CONTACT_PRESETS,
+  DEFAULT_CONTACT_PRESET,
+} from './gameplay.js';
 
 export const physics = solver.default ?? globalThis.CourtPhysics;
 export const DT = physics.DT;
 const { width, height } = FIELD;
 export { SPRINT_SECONDS };
-export const goal = {
-  top: GOAL_TOP / width, bottom: GOAL_BOTTOM / width,
-  endInset: 19 / physics.REFERENCE,
-  offset: FIELD.postOffset / width,
-  postRadius: FIELD.postRadius / width,
-  clearance: (FIELD.postRadius + BALL_RADIUS) / width
-};
+export function createGoal(ballRadiusPx = CONTACT_PRESETS[DEFAULT_CONTACT_PRESET].ballRadiusPx) {
+  const clearance = (FIELD.postRadius + ballRadiusPx) / width;
+  return {
+    top: GOAL_TOP / width, bottom: GOAL_BOTTOM / width,
+    endInset: 19 / physics.REFERENCE,
+    endBounce: END_WALL_BOUNCE,
+    offset: FIELD.postOffset / width,
+    postRadius: FIELD.postRadius / width,
+    clearance,
+    netDepth: (FIELD.postOffset + FIELD.goalDepth - ballRadiusPx) / width,
+    sideInset: Math.sqrt(clearance ** 2 - (FIELD.postOffset / width) ** 2),
+    playerNetDepth: (FIELD.postOffset + FIELD.goalDepth - PLAYER_RADIUS) / width,
+    playerSideInset: (FIELD.postRadius + PLAYER_RADIUS) / width
+  };
+}
+export const goal = createGoal();
 
-function move(p, { x = 0, y = 0, shift, charging, action }, ball) {
+function move(p, { x = 0, y = 0, shift, charging, action, quick, release }, ball, carryRange, carryConfig, preventDoubleKick = false, arenaGoal = null) {
   if (!shift) p.sprintLocked = false;
   const sprint = shift && !p.sprintLocked && !charging && Boolean(x || y);
   if (sprint) {
@@ -26,35 +43,72 @@ function move(p, { x = 0, y = 0, shift, charging, action }, ball) {
     }
   } else p.stamina = Math.min(1, p.stamina + DT / RECOVERY_SECONDS);
 
-  const full = action === 'release' && p.charge >= 1;
-  p.charge = charging ? Math.min(1, p.charge + DT) : 0;
-  p.kickRing = charging ? (p.charge >= 1 ? 'super' : 'normal') : null;
-  const carrying = ball && Math.hypot(p.x - ball.x, p.y - ball.y) <= physics.RANGE * width / physics.REFERENCE
+  const carrying = ball && Math.hypot(p.x - ball.x, p.y - ball.y) <= carryRange
     && x * (ball.x - p.x) + y * (ball.y - p.y) > 0;
-  stepPlayerMovement(p, x, y, sprint, DT, 0, carrying, charging);
-  if (action === 'quick') return QUICK_KICK;
-  return action ? physics.KICK * (full ? 1.3 : 1) : 0;
+
+  // The keyboard sends edges, the controller sends an explicit kick type.
+  const wantQuick = quick || action === 'quick';
+  const wantRelease = release || action === 'release';
+  const heldQuick = preventDoubleKick && wantQuick && charging && !wantRelease;
+  const full = p.charge >= 1 && (wantRelease || heldQuick);
+
+  // A release can be followed by a fresh E press even within the same tick.
+  // Only a successful Space hit during an ongoing hold consumes that hold.
+  if (preventDoubleKick && (!charging || wantRelease)) p.chargeConsumed = false;
+  const activeCharge = charging && !(preventDoubleKick && p.chargeConsumed);
+  const priorCharge = wantRelease ? 0 : p.charge;
+  p.charge = activeCharge ? Math.min(1, priorCharge + DT) : 0;
+  p.kickRing = activeCharge ? (p.charge >= 1 ? 'super' : 'normal') : null;
+  stepPlayerMovement(p, x, y, sprint, DT, 0, carrying, activeCharge, carryConfig, arenaGoal);
+
+  if (!wantQuick && !wantRelease) return null;
+  return {
+    strength: full ? physics.KICK * 1.3 : wantQuick ? QUICK_KICK : physics.KICK,
+    kind: full ? 'super' : wantQuick ? 'quick' : 'release',
+    consumeHold: heldQuick
+  };
 }
 
-export function createArena(players) {
+export function createArena(players, options = {}) {
+  const contactPreset = typeof options.contact === 'string'
+    ? (CONTACT_PRESETS[options.contact] ?? CONTACT_PRESETS[DEFAULT_CONTACT_PRESET])
+    : (options.contact ?? CONTACT_PRESETS[DEFAULT_CONTACT_PRESET]);
+  const preventDoubleKick = Boolean(options.preventDoubleKick);
+  // Use the same inclusive boundary and tolerance as physics.kickBall.
+  const kickRangePx = (physics.RANGE + 1e-9) * width / physics.REFERENCE;
+  const arenaGoal = createGoal(contactPreset.ballRadiusPx);
+  const carryConfig = { run: contactPreset.carryRun, charge: contactPreset.carryCharge };
+  const carryRange = contactPreset.carryRangePx * width / physics.REFERENCE;
   const state = {
-    ball: { position: [0.5, height / (2 * width)], velocity: [0, 0], goal },
-    contact: { restitution: 0 },
+    ball: { position: [0.5, height / (2 * width)], velocity: [0, 0], goal: arenaGoal },
+    contact: {
+      restitution: contactPreset.restitution,
+      playerInverseMass: contactPreset.playerInverseMass,
+      separation: physics.PLAYER_RADIUS + contactPreset.ballRadiusPx / physics.REFERENCE,
+      dedupKickNetGain: options.dedupKickNetGain ?? DEDUP_KICK_NET_GAIN
+    },
+    ballContacts: preventDoubleKick ? new Set() : null,
     extents: [1, height / width], range: physics.RANGE, rebounds: 0
   };
   const ball = { x: width / 2, y: height / 2, r: BALL_RADIUS, vx: 0, vy: 0, speed: 0,
     lastKickTick: -Infinity, lastWallBounceTick: -Infinity };
   const bodies = players.map((p, i) => {
     Object.assign(p, { id: p.team + i, stamina: 1, charge: 0 });
+    if (preventDoubleKick) {
+      p.chargeConsumed = false;
+      p.kickLock = null;
+    }
     return { id: p.id, inset: 0, position: [0, 0], velocity: [0, 0] };
   });
   let tick = 0;
+  let lastStepEvents = null;
 
   function predictBallPath(dt, count, stride) {
-    const copy = { ball: { position: [...state.ball.position], velocity: [...state.ball.velocity], goal }, rebounds: 0 };
+    const copy = { ball: { position: [...state.ball.position], velocity: [...state.ball.velocity], goal: arenaGoal }, rebounds: 0 };
+    const allowGoalBox = Boolean(state.concedingTeam);
     const path = [];
     for (let i = 1; i <= count * stride; i++) {
-      physics.advanceBall(copy, dt, state.extents);
+      physics.advanceBall(copy, dt, state.extents, allowGoalBox);
       if (i % stride === 0 || copy.concedingTeam) {
         path.push({ x: copy.ball.position[0] * width, y: copy.ball.position[1] * width,
           time: i * dt, concedingTeam: copy.concedingTeam });
@@ -64,39 +118,19 @@ export function createArena(players) {
     return path;
   }
 
-  // The result is locked, but bodies coast during the goal banner.
-  function afterGoal() {
-    for (const p of players) {
-      move(p, {});
-      p.strikeFlash = null;
+  function updateKickLocks(rebounded) {
+    if (!preventDoubleKick) return;
+    const bx = state.ball.position[0] * width;
+    const by = state.ball.position[1] * width;
+    const contacts = state.ballContacts;
+    for (const [i, p] of players.entries()) {
+      if (!p.kickLock) continue;
+      const otherTouched = contacts.size > 1 || (contacts.size === 1 && !contacts.has(bodies[i]));
+      const outOfRange = Math.hypot(p.x - bx, p.y - by) > kickRangePx;
+      if (rebounded || state.rebounds !== p.kickLock.reboundsAtKick || otherTouched || outOfRange) {
+        p.kickLock = null;
+      }
     }
-    syncBodies();
-    physics.solveContacts(state, bodies, false);
-    syncPlayers();
-    rollIntoNet(DT);
-    syncBall();
-  }
-
-  // Both axes travel for the same fraction of the tick. The first net
-  // contact catches the whole ball, including a hit between two ticks.
-  function rollIntoNet(dt) {
-    const { position, velocity } = state.ball;
-    const [vx, vy] = velocity;
-    if (!vx && !vy) return;
-    const travel = -Math.expm1(-physics.DAMPING * dt) / physics.DAMPING;
-    const depth = (FIELD.postOffset + FIELD.goalDepth - BALL_RADIUS) / width;
-    const side = Math.sqrt(goal.clearance ** 2 - goal.offset ** 2);
-    const backX = vx > 0 ? 1 + depth : -depth;
-    const sideY = vy > 0 ? goal.bottom - side : goal.top + side;
-    const toBack = vx ? (backX - position[0]) / vx : Infinity;
-    const toSide = vy ? (sideY - position[1]) / vy : Infinity;
-    const contact = Math.max(0, Math.min(toBack, toSide));
-    const step = Math.min(travel, contact);
-    position[0] += vx * step;
-    position[1] += vy * step;
-    const decay = contact <= travel ? 0 : Math.exp(-physics.DAMPING * dt);
-    velocity[0] = vx * decay;
-    velocity[1] = vy * decay;
   }
 
   function syncBodies() {
@@ -115,34 +149,113 @@ export function createArena(players) {
     }
   }
 
-  function step(inputs) {
+  function applyKicks(requests, afterGoal) {
+    const kickEvents = [];
+    const actors = [];
+    for (const [i, p] of players.entries()) {
+      if (p.strikeFlash && (p.strikeFlash.progress += DT / 0.16) >= 1) p.strikeFlash = null;
+      if (requests[i] || state.lastContact === p.id) actors.push(i);
+    }
+
+    // Keep the original addition order and touch history even in a shuffled replay.
+    // Standalone arenas without a match roster use the resolved positions.
+    if (preventDoubleKick && actors.length > 1) {
+      actors.sort((i, j) => {
+        const a = players[i], b = players[j];
+        return (a.rosterIndex ?? -1) - (b.rosterIndex ?? -1) || a.x - b.x || a.y - b.y;
+      });
+    }
+    for (const i of actors) {
+      const p = players[i];
+      if (!afterGoal && state.lastContact === p.id) ball.lastTouchedBy = p.team;
+      const req = requests[i];
+      if (!req || (!afterGoal && state.concedingTeam) || (preventDoubleKick && p.kickLock)) continue;
+      const preVx = state.ball.velocity[0] * width;
+      const preVy = state.ball.velocity[1] * width;
+      physics.kickBall(state, bodies[i], req.strength);
+      if (!state.kick.hit) continue;
+
+      p.strikeFlash = { kind: req.kind === 'super' ? 'super' : 'normal', progress: 0 };
+      ball.lastKickTick = tick;
+      ball.lastKickPlayerId = p.id;
+      if (preventDoubleKick) {
+        p.kickLock = { tick, reboundsAtKick: state.rebounds };
+        if (req.consumeHold) {
+          p.charge = 0;
+          p.kickRing = null;
+          p.chargeConsumed = true;
+        }
+      }
+      if (!afterGoal) {
+        ball.lastTouchedBy = p.team;
+        kickEvents.push({
+          playerId: p.id,
+          team: p.team,
+          kind: req.kind,
+          preVx,
+          preVy,
+          postVx: state.ball.velocity[0] * width,
+          postVy: state.ball.velocity[1] * width,
+          playerX: p.x,
+          playerY: p.y,
+          ballX: state.ball.position[0] * width,
+          ballY: state.ball.position[1] * width
+        });
+      }
+    }
+
+    // A hit unlocks earlier kickers for the next tick. Simultaneous kickers
+    // all keep their own lock, regardless of iteration order.
+    if (preventDoubleKick && ball.lastKickTick === tick) {
+      for (const p of players) {
+        if (p.kickLock && p.kickLock.tick !== tick) p.kickLock = null;
+      }
+    }
+    return kickEvents;
+  }
+
+  function advance(inputs, afterGoal) {
     if (!Array.isArray(inputs)) inputs = [inputs];
+    const ballBefore = { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy };
     tick++;
-    const kicks = players.map((p, i) => move(p, inputs[i] ?? {}, ball));
+    const requests = players.map((p, i) => move(p, inputs[i] ?? {}, ball, carryRange, carryConfig, preventDoubleKick, arenaGoal));
     syncBodies();
     const before = state.rebounds;
-    physics.stepArena(state, bodies, 0);
+    if (afterGoal) {
+      // The score is locked, but the players and elastic net are still live.
+      physics.advanceBall(state, DT, state.extents, true);
+      physics.solveContacts(state, bodies, true);
+    } else {
+      physics.stepArena(state, bodies, 0);
+    }
     syncPlayers();
-    if (state.rebounds !== before) {
+    const rebounded = state.rebounds !== before;
+    if (rebounded) {
       ball.lastWallBounceTick = tick;
       ball.lastWallKickerId = ball.lastKickPlayerId;
     }
-    for (const [i, body] of bodies.entries()) {
-      const p = players[i];
-      if (state.lastContact === p.id) ball.lastTouchedBy = p.team;
-      if (p.strikeFlash && (p.strikeFlash.progress += DT / 0.16) >= 1) p.strikeFlash = null;
-      if (kicks[i] && !state.concedingTeam) {
-        physics.kickBall(state, body, kicks[i]);
-        if (state.kick.hit) {
-          p.strikeFlash = { kind: kicks[i] > QUICK_KICK ? 'super' : 'normal', progress: 0 };
-          ball.lastKickTick = tick;
-          ball.lastKickPlayerId = p.id;
-          ball.lastTouchedBy = p.team;
-        }
-      }
+    updateKickLocks(rebounded);
+    const kickEvents = applyKicks(requests, afterGoal);
+    if (afterGoal) {
+      syncBall();
+      return;
     }
-    if (state.goalRemainder > 0) rollIntoNet(state.goalRemainder);
+    if (state.goalRemainder > 0) {
+      physics.advanceBall(state, state.goalRemainder, state.extents, true);
+      state.goalRemainder = 0;
+      physics.solveContacts(state, bodies, true);
+      syncPlayers();
+    }
     syncBall();
+    lastStepEvents = {
+      tick,
+      ballBefore,
+      ballAfter: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy },
+      rebounded,
+      contactPlayerId: state.lastContact,
+      kicks: kickEvents,
+      concedingTeam: state.concedingTeam ?? null
+    };
     return state.concedingTeam;
   }
 
@@ -153,5 +266,16 @@ export function createArena(players) {
     ball.vy = state.ball.velocity[1] * width;
     ball.speed = Math.hypot(ball.vx, ball.vy);
   }
-  return { players, ball, step, afterGoal, predictBallPath, get tick() { return tick; } };
+  return {
+    players,
+    ball,
+    ballRadius: contactPreset.ballRadiusPx,
+    carryRange,
+    step: inputs => advance(inputs, false),
+    stepGoal: inputs => advance(inputs, true),
+    afterGoal: () => advance([], true),
+    predictBallPath,
+    get lastStepEvents() { return lastStepEvents; },
+    get tick() { return tick; }
+  };
 }

@@ -1,0 +1,114 @@
+{
+  "total_episodes": 219,
+  "dev_episodes": 149,
+  "holdout_episodes": 70,
+  "scenarios": {
+    "head_on_2p": {
+      "total": 86,
+      "dev": 52,
+      "holdout": 34,
+      "med_duration_ticks": 21.5,
+      "outcomes": {
+        "loose": 17,
+        "cleared_fast": 29,
+        "retained": 21,
+        "stolen": 19
+      }
+    },
+    "side_tackle": {
+      "total": 51,
+      "dev": 31,
+      "holdout": 20,
+      "med_duration_ticks": 13.0,
+      "outcomes": {
+        "cleared_fast": 12,
+        "retained": 21,
+        "loose": 6,
+        "stolen": 12
+      }
+    },
+    "rear_tackle": {
+      "total": 16,
+      "dev": 10,
+      "holdout": 6,
+      "med_duration_ticks": 23.0,
+      "outcomes": {
+        "retained": 7,
+        "stolen": 6,
+        "loose": 3
+      }
+    },
+    "kick_block": {
+      "total": 46,
+      "dev": 38,
+      "holdout": 8,
+      "med_duration_ticks": 20.5,
+      "outcomes": {
+        "retained": 14,
+        "loose": 11,
+        "stolen": 14,
+        "cleared_fast": 7
+      }
+    },
+    "ball_pinch": {
+      "total": 23,
+      "dev": 13,
+      "holdout": 10,
+      "med_duration_ticks": 31.0,
+      "outcomes": {
+        "loose": 8,
+        "retained": 7,
+        "stolen": 3,
+        "cleared_fast": 5
+      }
+    },
+    "crowd_3plus": {
+      "total": 24,
+      "dev": 14,
+      "holdout": 10,
+      "med_duration_ticks": 26.0,
+      "outcomes": {
+        "loose": 8,
+        "stolen": 3,
+        "cleared_fast": 8,
+        "retained": 5
+      }
+    },
+    "wall_pin": {
+      "total": 128,
+      "dev": 86,
+      "holdout": 42,
+      "med_duration_ticks": 21.0,
+      "outcomes": {
+        "stolen": 19,
+        "retained": 40,
+        "cleared_fast": 35,
+        "loose": 34
+      }
+    },
+    "corner_battle": {
+      "total": 32,
+      "dev": 21,
+      "holdout": 11,
+      "med_duration_ticks": 27.5,
+      "outcomes": {
+        "cleared_fast": 6,
+        "stolen": 9,
+        "loose": 10,
+        "retained": 7
+      }
+    },
+    "near_simultaneous_kicks": {
+      "total": 27,
+      "dev": 16,
+      "holdout": 11,
+      "med_duration_ticks": 22.0,
+      "outcomes": {
+        "retained": 9,
+        "stolen": 5,
+        "loose": 5,
+        "cleared_fast": 8
+      }
+    }
+  }
+}

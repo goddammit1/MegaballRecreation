@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import spec from '../data/megaball_physics_v1.json' with { type: 'json' };
 import { createArena, DT } from '../prototype/js/arena.js';
 import { FIELD, PLAYER_MOVEMENT } from '../prototype/js/config.js';
+import { QUICK_KICK } from '../prototype/js/gameplay.js';
 
 const center = FIELD.width / 2;
 const scale = FIELD.width / spec.reference_field_width_px;
@@ -14,7 +15,7 @@ const player = offset => ({
 });
 const damping = spec.ball_damping_s_inverse;
 const travel = velocity => FIELD.width * velocity * -Math.expm1(-damping * DT) / damping;
-const kick = 0.340844;
+const kick = QUICK_KICK;
 const chargeBase = spec.kick_velocity_increment_field_per_s;
 const range = spec.kick_range_center_distance_ref_px;
 near(DT, 1 / spec.step_hz);

@@ -386,6 +386,7 @@ export class TacticalTeamAI {
         }
         if (inOwnDefense && Math.abs(p.x - ownGoalX) < 160) cost -= 45;
         if (p.presetId === 'buffon' || p.presetId === 'dida') cost -= 20;
+        if (p.role === 'defender') cost -= 45;
       } else if (slot === 'support') {
         if (p.presetId === 'kerzhakov') cost -= 18;
       }
@@ -394,7 +395,23 @@ export class TacticalTeamAI {
 
     if (teamPlayers.length === 2) {
       const s0 = slotNames[0];
-      const s1 = slotNames[1];
+      const s1 = inOwnDefense ? 'nearPost' : (incomingThreat ? 'anchor' : 'support');
+      const human = humanControlledId ? teamPlayers.find((p) => p.id === humanControlledId) : null;
+      if (human) {
+        const bot = teamPlayers.find((p) => p.id !== human.id);
+        let d0 = Math.hypot(human.x - slotAnchors[s0].x, human.y - slotAnchors[s0].y);
+        let d1 = Math.hypot(human.x - slotAnchors[s1].x, human.y - slotAnchors[s1].y);
+        if (s0 === 'presser' && Math.hypot(human.x - b.x, human.y - b.y) < 165) d0 -= 90;
+        if ((s1 === 'nearPost' || s1 === 'anchor') && Math.abs(human.x - ownGoalX) < 180) d1 -= 95;
+        if (d0 <= d1) {
+          roles.set(human.id, s0);
+          roles.set(bot.id, s1);
+        } else {
+          roles.set(human.id, s1);
+          roles.set(bot.id, s0);
+        }
+        return roles;
+      }
       const c01 = slotCost(teamPlayers[0], s0) + slotCost(teamPlayers[1], s1);
       const c10 = slotCost(teamPlayers[0], s1) + slotCost(teamPlayers[1], s0);
       if (c01 <= c10) {
@@ -747,7 +764,7 @@ export class TacticalTeamAI {
 
     const b = world.ball;
     const nearGoalLine = b.x < 160 || b.x > FIELD.width - 160;
-    const path = world.format === '3v3' && b.speed > (nearGoalLine ? 2.5 : 22)
+    const path = (world.format === '3v3' || world.format === '2v2') && b.speed > (nearGoalLine ? 2.5 : 22)
       ? world.predictBallPath(dt, 18, Math.max(1, Math.round(0.1 / dt)))
       : null;
     for (const team of ['blue', 'red']) {

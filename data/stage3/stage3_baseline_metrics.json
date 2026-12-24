@@ -1,0 +1,73 @@
+{
+  "preset": "m8_e15_r120",
+  "decision": "Confirmed current contact physics without gameplay code changes",
+  "holdout_unbiased_passive": {
+    "N": 16,
+    "ball_px": 5.379,
+    "player_px": 4.342,
+    "comb_px": 4.861
+  },
+  "regression_clips_rmse_px": {
+    "9148": 5.655,
+    "11874": 4.605,
+    "11914_original": 53.384,
+    "11914_shifted_ingannamorte_m4_p4": 3.531,
+    "3288": 0.561
+  },
+  "invariants": {
+    "player_order_diff_px": 0.0,
+    "wall_squeeze_pass": 8,
+    "wall_squeeze_total": 8
+  },
+  "matches_100_summary": {
+    "id": "A_ctrl_m8_e15",
+    "label": "Контроль (M=8, e=0,15)",
+    "probe_pickup_drop_pct": -12.778,
+    "probe_pickup_50ms_pct": -5.741,
+    "sim_pickup_n": 28,
+    "sim_pickup_post_pct": -11.745,
+    "ci_pickup_post": [
+      -16.029,
+      -7.061
+    ],
+    "sim_passive_n": 306,
+    "sim_alpha_ball": 0.9851,
+    "ci_alpha_ball": [
+      0.9712,
+      0.9916
+    ],
+    "sim_alpha_player": 0.114,
+    "ci_alpha_player": [
+      0.1045,
+      0.133
+    ],
+    "sim_bop_n": 139,
+    "sim_bop_e_obs": 0.0657,
+    "ci_bop_e_obs": [
+      0.0573,
+      0.0817
+    ],
+    "sim_bop_rebound_pct": 47.48,
+    "ci_bop_rebound_pct": [
+      38.73,
+      56.43
+    ],
+    "sim_v_carry_free": 0.8947,
+    "ci_v_carry_free": [
+      0.8814,
+      0.9139
+    ],
+    "sim_d_med": 49.77,
+    "sim_dead_crowd_pct": 22.59,
+    "ci_dead_crowd_pct": [
+      21.09,
+      24.11
+    ],
+    "sim_wall_pin_pct": 2.19,
+    "rmse_9148": 5.655,
+    "rmse_11874": 4.605,
+    "rmse_11914": 53.384,
+    "rmse_3288": 0.561,
+    "elapsed_s": 10.43
+  }
+}
