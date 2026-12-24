@@ -41,12 +41,6 @@
           <button type="button" id="leaderboard-stub-btn" class="mb-btn mb-btn-slate mb-icon-btn" title="Таблица лидеров" aria-label="Таблица лидеров">
             <img class="art-cup" src="./assets/menu/leaderboard.svg" width="24" height="24" alt="" />
           </button>
-          <button type="button" id="toggle-dev-btn" class="mb-btn mb-btn-slate mb-icon-btn" title="Физика / Dev" aria-label="Физика / Dev">
-            <svg class="top-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M10 1h4l.6 3.1 1.3.6 2.7-1.8 2.6 2.7-1.9 2.5.6 1.4L23 10v4l-3.1.6-.6 1.3 1.9 2.6-2.7 2.7-2.6-1.9-1.3.6L14 23h-4l-.6-3.1-1.3-.6-2.6 1.9-2.7-2.7 1.9-2.6-.6-1.3L1 14v-4l3.1-.5.6-1.4-1.9-2.5 2.7-2.7 2.6 1.8 1.3-.6Z" fill="#fff8e0" stroke="#0b2b0a" stroke-width="1.6" stroke-linejoin="round"/>
-              <circle cx="12" cy="12" r="3.7" fill="#1c571f" stroke="#0b2b0a" stroke-width="1.6"/>
-            </svg>
-          </button>
           <button type="button" id="fullscreen-btn" class="mb-btn mb-btn-slate mb-icon-btn" title="Полный экран" aria-label="Полный экран">
             <svg class="top-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4.5 9V5a.5.5 0 0 1 .5-.5h4M15 4.5h4a.5.5 0 0 1 .5.5v4M19.5 15v4a.5.5 0 0 1-.5.5h-4M9 19.5H5a.5.5 0 0 1-.5-.5v-4" fill="none" stroke="#fff8e0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -414,36 +408,6 @@
       </div>
     </div>
 
-    <!-- COLLAPSIBLE DEV / PHYSICS DRAWER -->
-    <aside id="dev-drawer" class="dev-drawer hidden" aria-label="Настройки физики и тестирования">
-      <div class="dev-drawer-head">
-        <span>Физика (Dev)</span>
-        <button type="button" id="close-dev-btn" class="mb-btn mb-btn-slate" style="padding:3px 9px;font-size:0.78rem;">✕</button>
-      </div>
-      <label class="dev-field">
-        <span>Повороты</span>
-        <select id="movement-preset">
-          <option value="new" selected>Новый (8; 5,5)</option>
-          <option value="old">Старый (16; 16)</option>
-        </select>
-      </label>
-      <label class="dev-field">
-        <span>Контакты</span>
-        <select id="contact-preset">
-          <option value="m8_e15_r120" selected>Новый (M=8, e=0,15, R=12)</option>
-          <option value="m8_e25">Старый (M=8, e=0,25, R=9,8)</option>
-        </select>
-      </label>
-      <label class="check-pill" style="background:#213245;border-color:#3a526c;color:#f1f5f9;">
-        <input type="checkbox" id="prevent-double-kick" checked />
-        <span>Без двойного удара</span>
-      </label>
-      <div class="dev-actions">
-        <button id="blind-ab" type="button" class="mb-btn mb-btn-slate" aria-pressed="false">Слепой A/B</button>
-        <a href="./replay.html" class="mb-btn mb-btn-cream" style="padding:7px 11px;font-size:0.82rem;">Проверка контактов</a>
-      </div>
-    </aside>
-
     <!-- IN-MATCH FLOATING BAR -->
     <div id="match-bar" class="match-bar hidden">
       <button type="button" id="inmatch-restart-btn" class="mb-btn mb-btn-slate" title="Новый матч (R)">↻ R</button>
@@ -478,7 +442,6 @@
         <h2>ПАУЗА</h2>
         <button type="button" id="pause-resume-btn" class="mb-btn mb-btn-lime">Продолжить</button>
         <button type="button" id="pause-restart-btn" class="mb-btn mb-btn-cream">Заново</button>
-        <button type="button" id="pause-dev-btn" class="mb-btn mb-btn-slate">⚙ Физика</button>
         <button type="button" id="pause-menu-btn" class="mb-btn mb-btn-slate">В меню</button>
       </div>
     </div>

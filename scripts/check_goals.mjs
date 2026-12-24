@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { physics as P, DT, goal, createGoal, createArena } from '../prototype/js/arena.js';
+import { physics as P, DT, goal, createArena } from '../prototype/js/arena.js';
 import { FIELD, GOAL_TOP, GOAL_BOTTOM, PLAYER_RADIUS, PLAYER_MOVEMENT } from '../prototype/js/config.js';
 import { createMatch } from '../prototype/js/match.js';
 import { GameRenderer } from '../prototype/js/renderer.js';
@@ -63,7 +63,7 @@ for (const sign of [-1,1]) {
   }
   // Check the whole banner: real elastic net rebounds, live player motion, and smooth camera tracking.
   for (const dy of [0, 5, -5, 8.5, -8.5, 8.9, -8.9]) {
-    const m = createMatch('solo',true);
+    const m = createMatch('solo', true, 120, Math.random, { preventDoubleKick: false });
     while (m.phase!=='playing') m.step();
     const {ball,players:[p]} = m.arena;
     for (let i=0;i<3;i++) {
@@ -123,23 +123,6 @@ for (const sign of [-1,1]) {
     assert.ok(Math.sign(ball.vx) === sign && Math.abs(ball.vx) > 20,
       'Dribbled ball must keep inward velocity past goal line: vx=' + ball.vx);
   }
-  // Verify alternate contact preset (m8_e25) goal clearance and dribble entry also pass.
-  const oldGoal = createGoal(9.8);
-  assert.ok(oldGoal.clearance < goal.clearance);
-  const oldMatch = createMatch('solo', true, 120, Math.random, { contact: 'm8_e25' });
-  while (oldMatch.phase !== 'playing') oldMatch.step();
-  const op = oldMatch.arena.players[0];
-  for (let k = 0; k < 2; k++) {
-    op.x = oldMatch.arena.ball.x - sign * 52;
-    op.y = FIELD.height * 0.5;
-    oldMatch.step({ action: 'quick' });
-    for (let t = 0; t < 45; t++) oldMatch.step();
-  }
-  op.x = oldMatch.arena.ball.x - sign * (P.PLAYER_RADIUS * W + 9.8 * W / P.REFERENCE + 2);
-  op.y = FIELD.height * 0.5;
-  op.vx = sign * 0.108;
-  for (let i = 0; i < 120 && oldMatch.phase === 'playing'; i++) oldMatch.step({ x: sign, y: 0 });
-  assert.equal(oldMatch.phase, 'goal');
 
   // Verify players can run into the goal up to the back net, stay inside side nets, exit smoothly,
   // and remain blocked by the end wall outside the goal mouth.

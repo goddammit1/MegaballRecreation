@@ -82,19 +82,6 @@ body {
   outline-offset: -2px;
 }
 
-#blind-ab {
-  padding: 5px 10px;
-  color: inherit;
-  font: inherit;
-  background: #1d2f52;
-  border: 1px solid #364d73;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-#blind-ab:hover { background: #263d69; }
-#blind-ab[aria-pressed="true"] { background: #38588f; border-color: #7dd3fc; }
-
 #restart {
   background: #b7ee76;
   color: #172e26;

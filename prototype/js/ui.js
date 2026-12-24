@@ -1,4 +1,3 @@
-import { MOVEMENT_PRESETS, CONTACT_PRESETS } from './gameplay.js';
 import { renderPlayerShowcaseCanvas } from './renderer.js';
 import { DEMO_FRIENDS, DEMO_CLUB, INITIAL_CHAT_MESSAGES } from './social_data.js';
 import {
@@ -60,7 +59,6 @@ function statusDotClass(status) {
 
 export function createUI(callbacks) {
   const profile = loadProfile();
-  let blindMode = false;
   let roleTimer = null;
   let selectedRole = 'bot';
   let pendingRoleConfig = null;
@@ -86,7 +84,6 @@ export function createUI(callbacks) {
   const $ = id => document.getElementById(id);
 
   const menuLayer = $('menu-layer');
-  const devDrawer = $('dev-drawer');
   const matchBar = $('match-bar');
   const roleOverlay = $('role-overlay');
   const pauseOverlay = $('pause-overlay');
@@ -96,19 +93,6 @@ export function createUI(callbacks) {
   const skinStubOverlay = $('skin-stub-overlay');
   const chatDock = $('chat-dock');
   const uiToast = $('ui-toast');
-
-  const movementSelect = $('movement-preset');
-  const contactSelect = $('contact-preset');
-  const blindToggle = $('blind-ab');
-  const doubleKickChk = $('prevent-double-kick');
-
-  movementSelect.value = MOVEMENT_PRESETS[profile.settings.movementPreset]
-    ? profile.settings.movementPreset
-    : 'new';
-  contactSelect.value = CONTACT_PRESETS[profile.settings.contactPreset]
-    ? profile.settings.contactPreset
-    : 'm8_e15_r120';
-  doubleKickChk.checked = profile.settings.preventDoubleKick !== false;
 
   function showToast(message) {
     if (!uiToast) return;
@@ -670,10 +654,6 @@ export function createUI(callbacks) {
   }
 
   function handleEscape() {
-    if (!devDrawer.classList.contains('hidden')) {
-      toggleDevDrawer(false);
-      return true;
-    }
     if (!roomsOverlay.classList.contains('hidden') ||
         !profileOverlay.classList.contains('hidden') ||
         !skinStubOverlay.classList.contains('hidden')) {
@@ -702,41 +682,7 @@ export function createUI(callbacks) {
     return true;
   }
 
-  // ==================== DEV / MATCH / POST-MATCH ====================
-  function toggleDevDrawer(force) {
-    const show = force === undefined ? devDrawer.classList.contains('hidden') : Boolean(force);
-    devDrawer.classList.toggle('hidden', !show);
-  }
-
-  function setBlindMode(enabled) {
-    blindMode = enabled;
-    blindToggle.setAttribute('aria-pressed', String(enabled));
-    blindToggle.textContent = enabled ? 'Раскрыть A/B' : 'Слепой A/B';
-    const configs = [
-      [movementSelect, MOVEMENT_PRESETS],
-      [contactSelect, CONTACT_PRESETS]
-    ];
-    for (const [select, presets] of configs) {
-      const selected = select.value;
-      const options = [...select.options];
-      if (enabled) {
-        if (Math.random() < 0.5) options.reverse();
-        options.forEach((opt, i) => {
-          opt.textContent = `Вариант ${i ? 'B' : 'A'}`;
-          select.appendChild(opt);
-        });
-      } else {
-        const order = Object.keys(presets);
-        options.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value));
-        options.forEach((opt) => {
-          opt.textContent = presets[opt.value].label;
-          select.appendChild(opt);
-        });
-      }
-      select.value = selected;
-    }
-  }
-
+  // ==================== MATCH / POST-MATCH ====================
   function clearRoleTimer() {
     if (roleTimer !== null) {
       clearInterval(roleTimer);
@@ -776,10 +722,8 @@ export function createUI(callbacks) {
   }
 
   function launchMatchFromConfig(baseCfg) {
-    const physicsOpts = getPhysicsOptions();
     const cfg = {
       ...baseCfg,
-      ...physicsOpts,
       humanName: profile.name || 'Вы',
       humanPresetId: profile.presetId,
       humanClubTag: profile.clubTag
@@ -793,14 +737,6 @@ export function createUI(callbacks) {
         defenderRole: cfg.format === '3v3' && cfg.ranked ? 'auto' : null
       });
     }
-  }
-
-  function getPhysicsOptions() {
-    return {
-      movementPreset: movementSelect.value,
-      contact: contactSelect.value,
-      preventDoubleKick: doubleKickChk.checked
-    };
   }
 
   function setScreen(state) {
@@ -1211,21 +1147,6 @@ export function createUI(callbacks) {
     syncPlayDock();
   });
 
-  // Dev drawer bindings
-  $('toggle-dev-btn').addEventListener('click', () => toggleDevDrawer());
-  $('close-dev-btn').addEventListener('click', () => toggleDevDrawer(false));
-  blindToggle.addEventListener('click', () => setBlindMode(!blindMode));
-
-  for (const el of [movementSelect, contactSelect, doubleKickChk]) {
-    el.addEventListener('change', () => {
-      profile.settings.movementPreset = movementSelect.value;
-      profile.settings.contactPreset = contactSelect.value;
-      profile.settings.preventDoubleKick = doubleKickChk.checked;
-      saveProfile(profile);
-      callbacks.onPhysicsChange();
-    });
-  }
-
   // Fullscreen toggle
   $('fullscreen-btn').addEventListener('click', () => {
     if (!document.fullscreenElement) {
@@ -1252,7 +1173,6 @@ export function createUI(callbacks) {
 
   $('pause-resume-btn').addEventListener('click', () => callbacks.onResume());
   $('pause-restart-btn').addEventListener('click', () => callbacks.onRestart());
-  $('pause-dev-btn').addEventListener('click', () => toggleDevDrawer());
   $('pause-menu-btn').addEventListener('click', () => callbacks.onReturnMenu());
 
   // Post-match modal bindings
@@ -1267,11 +1187,8 @@ export function createUI(callbacks) {
 
   return {
     profile,
-    getPhysicsOptions,
     setScreen,
     showPostMatch,
-    toggleDevDrawer,
-    isDevDrawerOpen: () => !devDrawer.classList.contains('hidden'),
     handleEscape,
     openChatOnEnter
   };

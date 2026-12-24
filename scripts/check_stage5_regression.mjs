@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { physics as P, DT, createArena } from '../prototype/js/arena.js';
 import { FIELD, GOAL_TOP, GOAL_BOTTOM } from '../prototype/js/config.js';
 import {
-  CONTACT_PRESETS,
-  DEFAULT_CONTACT_PRESET,
+  MATCH_CONTACT,
   DEDUP_KICK_NET_GAIN,
 } from '../prototype/js/gameplay.js';
 import { replay as prodReplay } from '../prototype/js/reference.js';
@@ -26,7 +25,10 @@ const baseline = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'data/stage5/stage5_baseline_metrics.json'), 'utf8')
 );
 
-const preset = CONTACT_PRESETS[DEFAULT_CONTACT_PRESET];
+const preset = MATCH_CONTACT;
+assert.equal(preset.restitution, 0.15);
+assert.equal(preset.playerInverseMass, 0.125);
+assert.equal(preset.ballRadiusPx, 12.0);
 const sep = P.PLAYER_RADIUS + preset.ballRadiusPx / P.REFERENCE;
 const W = 1629.5;
 const H_Y = 810 * W / 1630;
@@ -90,7 +92,7 @@ assert.equal(DEDUP_KICK_NET_GAIN, false);
   assert.ok(Math.abs(pA.velocity[1] - 0.04) < 1e-10);
 
   const s3288 = samples.find((s) => s.start === 3288);
-  const r3288 = prodReplay(s3288, false, { restitution: preset.restitution, playerInverseMass: preset.playerInverseMass, ballRadiusPx: preset.ballRadiusPx });
+  const r3288 = prodReplay(s3288, false);
   const rms3288 = Math.sqrt(r3288.reduce((s, r) => s + r.error ** 2, 0) / r3288.length);
   assert.ok(rms3288 < 1.0);
 }

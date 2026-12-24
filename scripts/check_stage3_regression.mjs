@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { physics as P, DT } from '../prototype/js/arena.js';
 import { replay, names as REF_NAMES } from '../prototype/js/reference.js';
 import { FIELD, GOAL_TOP, GOAL_BOTTOM } from '../prototype/js/config.js';
-import { CONTACT_PRESETS, DEFAULT_CONTACT_PRESET } from '../prototype/js/gameplay.js';
+import { MATCH_CONTACT } from '../prototype/js/gameplay.js';
 import samples from '../prototype/reference.json' with { type: 'json' };
 import snapshot from '../data/contact_2860.json' with { type: 'json' };
 
@@ -19,8 +19,10 @@ const baseline = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'data/stage3/stage3_baseline_metrics.json'), 'utf8')
 );
 
-const preset = CONTACT_PRESETS[DEFAULT_CONTACT_PRESET];
-assert.equal(DEFAULT_CONTACT_PRESET, 'm8_e15_r120');
+const preset = MATCH_CONTACT;
+assert.equal(preset.restitution, 0.15);
+assert.equal(preset.playerInverseMass, 0.125);
+assert.equal(preset.ballRadiusPx, 12.0);
 
 // 1. Unbiased passive holdout evaluation (N = 16) matching Stage 3 eval_holdout.mjs
 const W_Y = 1629.5;
@@ -129,10 +131,9 @@ console.log(`Invariants: order_diff=0.000 px, wall_squeeze=${sqPass}/8`);
 assert.equal(sqPass, 8, `Wall squeeze failed: ${sqPass}/8`);
 
 // 3. Regression clips + shifted 11914 diagnostic + 7-segment 11914 diagnostic
-const regContact = { restitution: preset.restitution, playerInverseMass: preset.playerInverseMass, ballRadiusPx: preset.ballRadiusPx };
 const regLimits = { 9148: 6.5, 11874: 5.0, 11914: 55.0, 3288: 1.0 };
 for (const s of samples) {
-  const rows = replay(s, false, regContact);
+  const rows = replay(s, false);
   const test = s.pair ? rows : rows.slice(1);
   const rms = Math.sqrt(test.reduce((sum, r) => sum + r.error ** 2, 0) / test.length);
   console.log(`Clip ${s.start}: RMSE=${rms.toFixed(3)} px (limit < ${regLimits[s.start]})`);
@@ -146,7 +147,7 @@ for (const row of s11914Shifted.frames) {
   row[12] -= 4;
   row[13] += 4;
 }
-const shiftedRows = replay(s11914Shifted, false, regContact).slice(1);
+const shiftedRows = replay(s11914Shifted, false).slice(1);
 const shiftedRms = Math.sqrt(shiftedRows.reduce((sum, r) => sum + r.error ** 2, 0) / shiftedRows.length);
 console.log(`Diagnostic 11914 (ingannamorte shifted -4,+4 px): RMSE=${shiftedRms.toFixed(3)} px (baseline 3.531)`);
 assert.ok(shiftedRms < 4.5, `Shifted 11914 RMSE unexpected: ${shiftedRms.toFixed(3)}`);

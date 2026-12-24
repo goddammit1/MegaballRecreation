@@ -6,8 +6,7 @@ import { physics as P, DT, createArena } from '../prototype/js/arena.js';
 import { FIELD } from '../prototype/js/config.js';
 import {
   QUICK_KICK,
-  CONTACT_PRESETS,
-  DEFAULT_CONTACT_PRESET,
+  MATCH_CONTACT,
   createDisplayBall,
 } from '../prototype/js/gameplay.js';
 import { createMatch } from '../prototype/js/match.js';
@@ -29,9 +28,11 @@ const baseline = JSON.parse(
 assert.equal(P.KICK, 0.334);
 assert.equal(QUICK_KICK, 0.334);
 assert.equal(P.RANGE, 62);
-assert.equal(DEFAULT_CONTACT_PRESET, 'm8_e15_r120');
 
-const preset = CONTACT_PRESETS[DEFAULT_CONTACT_PRESET];
+const preset = MATCH_CONTACT;
+assert.equal(preset.restitution, 0.15);
+assert.equal(preset.playerInverseMass, 0.125);
+assert.equal(preset.ballRadiusPx, 12.0);
 const sep = P.PLAYER_RADIUS + preset.ballRadiusPx / P.REFERENCE;
 
 const rmse = (arr) => Math.sqrt(arr.reduce((s, x) => s + x * x, 0) / arr.length);

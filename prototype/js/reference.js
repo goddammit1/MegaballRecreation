@@ -39,23 +39,17 @@ function incoming(rows, start, axis) {
   return cross / (square * W);
 }
 
-export function replay(sample, reverse = false, contact = null) {
+export function replay(sample, reverse = false) {
   const rows = timeline(sample.frames);
   const tickOf = frame => sample.frames.find(r => r[0] === frame)[1];
   const start = tickOf(sample.start) - rows[0][1];
   const kicks = new Map(sample.kicks.map(([frame, id]) => [tickOf(frame) - 1, id]));
-  const ballRadius = contact?.ballRadiusPx != null ? contact.ballRadiusPx / W : physics.BALL_RADIUS;
   const state = {
     ball: {
       position: position(rows[start], 0),
       velocity: [0, 1].map(axis => incoming(rows, start, axis)),
-      goal: { top: GOAL_TOP / FIELD.width + ballRadius, bottom: GOAL_BOTTOM / FIELD.width - ballRadius }
+      goal: { top: GOAL_TOP / FIELD.width + physics.BALL_RADIUS, bottom: GOAL_BOTTOM / FIELD.width - physics.BALL_RADIUS }
     },
-    ...(contact ? { contact: {
-      restitution: contact.restitution,
-      playerInverseMass: contact.playerInverseMass,
-      separation: physics.PLAYER_RADIUS + ballRadius
-    } } : {}),
     extents: size, rebounds: 0, range: physics.RANGE
   };
   return rows.slice(start).map((row, i) => {

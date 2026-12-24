@@ -94,7 +94,7 @@ function applyDefenderFormation(players, human, defenderRole) {
 
 export function createMatch(format, human, seconds = 120, random = Math.random, options = {}) {
   let control, arena;
-  const preventDoubleKick = options.preventDoubleKick ?? (format !== 'solo');
+  const preventDoubleKick = options.preventDoubleKick ?? true;
   const ranked = Boolean(options.ranked);
   const goldenGoal = Boolean(options.goldenGoal ?? ranked);
   const defenderRole = options.defenderRole ?? null;

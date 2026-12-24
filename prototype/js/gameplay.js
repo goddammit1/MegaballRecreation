@@ -1,4 +1,4 @@
-// Match tuning approved in player-study/blind/Play.html and player-study/weight-study/Weight-Play.html.
+// Fixed match physics (M=8:1, e=0.15, R_ball=12.0 px, carry=48.5 px, turn=8, reverse=5.5).
 // Sources: pov_fit.json, accel_rates.json, accel_launch.json, RESEARCH.md,
 // player-study/weight-study/README.md and player-study/weight-study/DIRECTION_CHANGE.md.
 export const SPRINT_MULTIPLIER = 1.3;
@@ -7,45 +7,22 @@ export const RECOVERY_SECONDS = 1.99603043334436;
 export const START_RATE = 20;
 export const SHIFT_RATE = 25.5;
 export const QUICK_KICK = 0.334;
-export const MOVEMENT_PRESETS = {
-  new: { id: 'new', label: 'Новый (8; 5,5)', turnResponseRate: 8, reverseResponseRate: 5.5 },
-  old: { id: 'old', label: 'Старый (16; 16)', turnResponseRate: null, reverseResponseRate: null }
-};
-export const DEFAULT_MOVEMENT_PRESET = 'new';
-export const CONTACT_PRESETS = {
-  m8_e15_r120: {
-    id: 'm8_e15_r120',
-    label: 'Новый (M=8, e=0,15, R=12)',
-    restitution: 0.15,
-    playerInverseMass: 0.125,
-    ballRadiusPx: 12.0,
-    carryRangePx: 48.5,
-    carryRun: 0.108,
-    carryCharge: 0.09638
-  },
-  m8_e25: {
-    id: 'm8_e25',
-    label: 'Старый (M=8, e=0,25, R=9,8)',
-    restitution: 0.25,
-    playerInverseMass: 0.125,
-    ballRadiusPx: 9.8,
-    carryRangePx: 50,
-    carryRun: 0.108,
-    carryCharge: 0.09636
-  }
-};
-export const DEFAULT_CONTACT_PRESET = 'm8_e15_r120';
-export const CARRY_RANGE_PX = CONTACT_PRESETS[DEFAULT_CONTACT_PRESET].carryRangePx;
-export const CARRY = {
-  run: CONTACT_PRESETS[DEFAULT_CONTACT_PRESET].carryRun,
-  charge: CONTACT_PRESETS[DEFAULT_CONTACT_PRESET].carryCharge
-};
+export const BALL_CONTACT_RADIUS_PX = 12.0;
+export const CARRY_RANGE_PX = 48.5;
+export const CARRY = Object.freeze({
+  run: 0.108,
+  charge: 0.09638
+});
 export const END_WALL_BOUNCE = 0.76;
 export const DEDUP_KICK_NET_GAIN = false;
-export const MATCH_CONTACT = {
-  restitution: CONTACT_PRESETS[DEFAULT_CONTACT_PRESET].restitution,
-  playerInverseMass: CONTACT_PRESETS[DEFAULT_CONTACT_PRESET].playerInverseMass
-};
+export const MATCH_CONTACT = Object.freeze({
+  restitution: 0.15,
+  playerInverseMass: 0.125,
+  ballRadiusPx: BALL_CONTACT_RADIUS_PX,
+  carryRangePx: CARRY_RANGE_PX,
+  carryRun: CARRY.run,
+  carryCharge: CARRY.charge
+});
 
 // Predict forward steps only on aligned forward kicks, decaying smoothly and
 // clearing on direction reversals, wall bounces, and opposing passive bounces.

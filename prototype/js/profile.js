@@ -85,10 +85,7 @@ export function createDefaultProfile() {
       ranked: true,
       participation: 'human',
       duration: 300,
-      defenderSelect: true,
-      movementPreset: 'new',
-      contactPreset: 'm8_e15_r120',
-      preventDoubleKick: true
+      defenderSelect: true
     },
     customRooms: DEFAULT_ROOMS.map(r => ({ ...r, theme: MATCH_THEME }))
   };
@@ -103,6 +100,7 @@ function mergeProfile(raw) {
     ? raw.avatarDataUrl
     : null;
   const avatarMode = raw.avatarMode === 'custom' && avatarDataUrl ? 'custom' : 'skin';
+  const { movementPreset: _mp, contactPreset: _cp, preventDoubleKick: _dk, ...rawSettings } = raw.settings || {};
   const merged = {
     ...base,
     name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 18) : base.name,
@@ -124,15 +122,15 @@ function mergeProfile(raw) {
     },
     settings: {
       ...base.settings,
-      ...(raw.settings || {}),
-      playTab: ['ranked', 'unranked', 'bots', 'rooms'].includes(raw.settings?.playTab)
-        ? raw.settings.playTab
+      ...rawSettings,
+      playTab: ['ranked', 'unranked', 'bots', 'rooms'].includes(rawSettings.playTab)
+        ? rawSettings.playTab
         : base.settings.playTab,
-      unrankedFormat: ['3v3', '2v2', '1v1'].includes(raw.settings?.unrankedFormat)
-        ? raw.settings.unrankedFormat
+      unrankedFormat: ['3v3', '2v2', '1v1'].includes(rawSettings.unrankedFormat)
+        ? rawSettings.unrankedFormat
         : base.settings.unrankedFormat,
-      botsFormat: ['3v3', '2v2', '1v1', 'solo'].includes(raw.settings?.botsFormat)
-        ? raw.settings.botsFormat
+      botsFormat: ['3v3', '2v2', '1v1', 'solo'].includes(rawSettings.botsFormat)
+        ? rawSettings.botsFormat
         : base.settings.botsFormat
     },
     customRooms: Array.isArray(raw.customRooms) && raw.customRooms.length

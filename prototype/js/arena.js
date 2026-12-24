@@ -7,30 +7,29 @@ import {
   QUICK_KICK,
   END_WALL_BOUNCE,
   DEDUP_KICK_NET_GAIN,
-  CONTACT_PRESETS,
-  DEFAULT_CONTACT_PRESET,
+  BALL_CONTACT_RADIUS_PX,
+  CARRY_RANGE_PX,
+  CARRY,
+  MATCH_CONTACT,
 } from './gameplay.js';
 
 export const physics = solver.default ?? globalThis.CourtPhysics;
 export const DT = physics.DT;
 const { width, height } = FIELD;
 export { SPRINT_SECONDS };
-export function createGoal(ballRadiusPx = CONTACT_PRESETS[DEFAULT_CONTACT_PRESET].ballRadiusPx) {
-  const clearance = (FIELD.postRadius + ballRadiusPx) / width;
-  return {
-    top: GOAL_TOP / width, bottom: GOAL_BOTTOM / width,
-    endInset: 19 / physics.REFERENCE,
-    endBounce: END_WALL_BOUNCE,
-    offset: FIELD.postOffset / width,
-    postRadius: FIELD.postRadius / width,
-    clearance,
-    netDepth: (FIELD.postOffset + FIELD.goalDepth - ballRadiusPx) / width,
-    sideInset: Math.sqrt(clearance ** 2 - (FIELD.postOffset / width) ** 2),
-    playerNetDepth: (FIELD.postOffset + FIELD.goalDepth - PLAYER_RADIUS) / width,
-    playerSideInset: (FIELD.postRadius + PLAYER_RADIUS) / width
-  };
-}
-export const goal = createGoal();
+const goalClearance = (FIELD.postRadius + BALL_CONTACT_RADIUS_PX) / width;
+export const goal = Object.freeze({
+  top: GOAL_TOP / width, bottom: GOAL_BOTTOM / width,
+  endInset: 19 / physics.REFERENCE,
+  endBounce: END_WALL_BOUNCE,
+  offset: FIELD.postOffset / width,
+  postRadius: FIELD.postRadius / width,
+  clearance: goalClearance,
+  netDepth: (FIELD.postOffset + FIELD.goalDepth - BALL_CONTACT_RADIUS_PX) / width,
+  sideInset: Math.sqrt(goalClearance ** 2 - (FIELD.postOffset / width) ** 2),
+  playerNetDepth: (FIELD.postOffset + FIELD.goalDepth - PLAYER_RADIUS) / width,
+  playerSideInset: (FIELD.postRadius + PLAYER_RADIUS) / width
+});
 
 function move(p, { x = 0, y = 0, shift, charging, action, quick, release }, ball, carryRange, carryConfig, preventDoubleKick = false, arenaGoal = null) {
   if (!shift) p.sprintLocked = false;
@@ -70,21 +69,18 @@ function move(p, { x = 0, y = 0, shift, charging, action, quick, release }, ball
 }
 
 export function createArena(players, options = {}) {
-  const contactPreset = typeof options.contact === 'string'
-    ? (CONTACT_PRESETS[options.contact] ?? CONTACT_PRESETS[DEFAULT_CONTACT_PRESET])
-    : (options.contact ?? CONTACT_PRESETS[DEFAULT_CONTACT_PRESET]);
   const preventDoubleKick = Boolean(options.preventDoubleKick);
   // Use the same inclusive boundary and tolerance as physics.kickBall.
   const kickRangePx = (physics.RANGE + 1e-9) * width / physics.REFERENCE;
-  const arenaGoal = createGoal(contactPreset.ballRadiusPx);
-  const carryConfig = { run: contactPreset.carryRun, charge: contactPreset.carryCharge };
-  const carryRange = contactPreset.carryRangePx * width / physics.REFERENCE;
+  const arenaGoal = goal;
+  const carryConfig = CARRY;
+  const carryRange = CARRY_RANGE_PX * width / physics.REFERENCE;
   const state = {
     ball: { position: [0.5, height / (2 * width)], velocity: [0, 0], goal: arenaGoal },
     contact: {
-      restitution: contactPreset.restitution,
-      playerInverseMass: contactPreset.playerInverseMass,
-      separation: physics.PLAYER_RADIUS + contactPreset.ballRadiusPx / physics.REFERENCE,
+      restitution: MATCH_CONTACT.restitution,
+      playerInverseMass: MATCH_CONTACT.playerInverseMass,
+      separation: physics.PLAYER_RADIUS + BALL_CONTACT_RADIUS_PX / physics.REFERENCE,
       dedupKickNetGain: options.dedupKickNetGain ?? DEDUP_KICK_NET_GAIN
     },
     ballContacts: preventDoubleKick ? new Set() : null,
@@ -269,7 +265,7 @@ export function createArena(players, options = {}) {
   return {
     players,
     ball,
-    ballRadius: contactPreset.ballRadiusPx,
+    ballRadius: BALL_CONTACT_RADIUS_PX,
     carryRange,
     step: inputs => advance(inputs, false),
     stepGoal: inputs => advance(inputs, true),

@@ -1,8 +1,7 @@
 import { createMatch } from './match.js';
 import { DT, physics } from './arena.js';
-import { PLAYER_MOVEMENT } from './config.js';
 import { GameRenderer } from './renderer.js';
-import { displayBall, MOVEMENT_PRESETS } from './gameplay.js';
+import { displayBall } from './gameplay.js';
 import { recordMatchResult } from './profile.js';
 import { createUI } from './ui.js';
 
@@ -25,12 +24,6 @@ let pendingRelease = false;
 let lastFrameTime = performance.now();
 let elapsed = 0;
 let frame = null;
-
-function applyMovementPreset(presetKey) {
-  const preset = MOVEMENT_PRESETS[presetKey] ?? MOVEMENT_PRESETS.new;
-  PLAYER_MOVEMENT.turnResponseRate = preset.turnResponseRate;
-  PLAYER_MOVEMENT.reverseResponseRate = preset.reverseResponseRate;
-}
 
 function clearInput() {
   pressedKeys.clear();
@@ -56,10 +49,7 @@ function setAppState(nextState) {
 function startActiveMatch(cfg) {
   clearInput();
   activeMatchConfig = cfg;
-  applyMovementPreset(cfg.movementPreset);
   match = createMatch(cfg.format, cfg.human, cfg.seconds, Math.random, {
-    contact: cfg.contact,
-    preventDoubleKick: cfg.preventDoubleKick,
     ranked: cfg.ranked,
     goldenGoal: cfg.goldenGoal,
     defenderRole: cfg.defenderRole,
@@ -93,13 +83,6 @@ function handleMatchFinished() {
 ui = createUI({
   onSetScreen: (state) => setAppState(state),
   onStartMatch: (cfg) => startActiveMatch(cfg),
-  onPhysicsChange: () => {
-    const opts = ui.getPhysicsOptions();
-    applyMovementPreset(opts.movementPreset);
-    if (activeMatchConfig && (appState === 'playing' || appState === 'paused')) {
-      startActiveMatch({ ...activeMatchConfig, ...opts });
-    }
-  },
   onPause: () => {
     if (appState === 'playing') setAppState('paused');
   },
@@ -112,7 +95,7 @@ ui = createUI({
   },
   onRestart: () => {
     if (activeMatchConfig) {
-      startActiveMatch({ ...activeMatchConfig, ...ui.getPhysicsOptions() });
+      startActiveMatch(activeMatchConfig);
     }
   },
   onReturnMenu: () => returnToMenu()
@@ -207,10 +190,6 @@ window.addEventListener('keydown', (event) => {
       }
       return;
     }
-    if (ui.isDevDrawerOpen()) {
-      ui.toggleDevDrawer(false);
-      return;
-    }
     if (appState === 'playing') {
       event.preventDefault();
       setAppState('paused');
@@ -239,7 +218,7 @@ window.addEventListener('keydown', (event) => {
   event.preventDefault();
   if (event.repeat || pressedKeys.has(event.code)) return;
   if (event.code === 'KeyR') {
-    if (activeMatchConfig) startActiveMatch({ ...activeMatchConfig, ...ui.getPhysicsOptions() });
+    if (activeMatchConfig) startActiveMatch(activeMatchConfig);
     return;
   }
   pressedKeys.add(event.code);

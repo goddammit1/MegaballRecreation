@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createArena, DT, physics } from '../prototype/js/arena.js';
 import { FIELD, PLAYER_MOVEMENT } from '../prototype/js/config.js';
-import { CONTACT_PRESETS, QUICK_KICK } from '../prototype/js/gameplay.js';
+import { QUICK_KICK } from '../prototype/js/gameplay.js';
 import { createMatch } from '../prototype/js/match.js';
 
 const W = FIELD.width;
@@ -51,22 +51,20 @@ test('the controller can explicitly request a normal shot even at full charge', 
 });
 
 test('one E + Space impulse in either order, including the last tick before full charge', () => {
-  for (const contact of Object.keys(CONTACT_PRESETS)) {
-    for (const ticks of [0, 1, 30, 59, 60, 90]) {
-      for (const [first, second] of [[{ ...release, ...quick }, {}], [release, quick], [{ ...hold, ...quick }, release]]) {
-        const p = player('blue', -48);
-        const a = arenaFor([p], { contact });
-        for (let i = 0; i < ticks; i++) a.step(hold);
-        a.step(first);
-        const speed = ticks >= 60 ? fullSpeed : normalSpeed;
-        near(a.ball.vx, speed);
-        assert.equal(a.lastStepEvents.kicks.length, 1);
-        a.step(second);
-        assert.ok(distance(a, p) <= physics.RANGE, 'second input must be in range');
-        assert.equal(a.lastStepEvents.kicks.length, 0);
-        near(a.ball.vx, speed * Math.exp(-physics.DAMPING * DT));
-        near(a.ball.x, W / 2 - speed * Math.expm1(-physics.DAMPING * DT) / physics.DAMPING);
-      }
+  for (const ticks of [0, 1, 30, 59, 60, 90]) {
+    for (const [first, second] of [[{ ...release, ...quick }, {}], [release, quick], [{ ...hold, ...quick }, release]]) {
+      const p = player('blue', -48);
+      const a = arenaFor([p]);
+      for (let i = 0; i < ticks; i++) a.step(hold);
+      a.step(first);
+      const speed = ticks >= 60 ? fullSpeed : normalSpeed;
+      near(a.ball.vx, speed);
+      assert.equal(a.lastStepEvents.kicks.length, 1);
+      a.step(second);
+      assert.ok(distance(a, p) <= physics.RANGE, 'second input must be in range');
+      assert.equal(a.lastStepEvents.kicks.length, 0);
+      near(a.ball.vx, speed * Math.exp(-physics.DAMPING * DT));
+      near(a.ball.x, W / 2 - speed * Math.expm1(-physics.DAMPING * DT) / physics.DAMPING);
     }
   }
 });
@@ -187,22 +185,20 @@ test('staying exactly at the boundary and an opponent missing do not lift the lo
 });
 
 test('a single kick with a passive contact keeps movement, ball motion and AI touch data identical', () => {
-  for (const contact of Object.keys(CONTACT_PRESETS)) {
-    const arenas = [true, false].map(preventDoubleKick =>
-      arenaFor([player('blue', -52), player('red', 2, -44)], { contact, preventDoubleKick }));
-    for (let t = 0; t < 180; t++) {
-      const inputs = t === 0 ? [quick, {}] : [{ x: 1, shift: t < 90 }, { y: 1, charging: t < 60 }];
-      for (const a of arenas) a.step(inputs);
-      const [a, b] = arenas;
-      if (t === 0) {
-        assert.equal(a.lastStepEvents.kicks.length, 1);
-        assert.equal(a.lastStepEvents.contactPlayerId, a.players[1].id);
-      }
-      assert.deepEqual(a.ball, b.ball);
-      assert.deepEqual(a.lastStepEvents, b.lastStepEvents);
-      for (const [i, p] of a.players.entries()) {
-        for (const key of ['x', 'y', 'vx', 'vy', 'stamina', 'charge']) assert.equal(p[key], b.players[i][key]);
-      }
+  const arenas = [true, false].map(preventDoubleKick =>
+    arenaFor([player('blue', -52), player('red', 2, -44)], { preventDoubleKick }));
+  for (let t = 0; t < 180; t++) {
+    const inputs = t === 0 ? [quick, {}] : [{ x: 1, shift: t < 90 }, { y: 1, charging: t < 60 }];
+    for (const a of arenas) a.step(inputs);
+    const [a, b] = arenas;
+    if (t === 0) {
+      assert.equal(a.lastStepEvents.kicks.length, 1);
+      assert.equal(a.lastStepEvents.contactPlayerId, a.players[1].id);
+    }
+    assert.deepEqual(a.ball, b.ball);
+    assert.deepEqual(a.lastStepEvents, b.lastStepEvents);
+    for (const [i, p] of a.players.entries()) {
+      for (const key of ['x', 'y', 'vx', 'vy', 'stamina', 'charge']) assert.equal(p[key], b.players[i][key]);
     }
   }
 });

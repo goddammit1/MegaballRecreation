@@ -3,8 +3,10 @@ import { PLAYER_MOVEMENT as config } from '../prototype/js/config.js';
 import { stepPlayerMovement } from '../prototype/js/player_movement.js';
 import lab from '../lab/physics.js';
 assert.deepEqual(lab.PLAYER_MOVEMENT, config);
+assert.equal(config.turnResponseRate, 8);
+assert.equal(config.reverseResponseRate, 5.5);
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12, [x,y].join(' vs '));
-function check(custom, legacyNull = false) {
+function check(custom) {
   const s=lab.makeState();
   s.player.position=[.35,.35];
   s.ball.position=[.9,.45];
@@ -26,16 +28,14 @@ function check(custom, legacyNull = false) {
   tick(1,1,true,custom?21:16,!custom);
   tick(0,0,false,custom?7:10);
   tick(0,0,false,custom?7:10);
-  tick(0,1,false,custom?12:(legacyNull?16:(config.turnResponseRate??16)));
-  tick(1,0,false,custom?12:(legacyNull?16:(config.turnResponseRate??16)));
-  tick(1,0,false,custom?12:(legacyNull?16:(config.turnResponseRate??16)));
-  tick(-1,0,false,custom?14:(legacyNull?16:(config.reverseResponseRate??16)));
+  tick(0,1,false,custom?12:config.turnResponseRate);
+  tick(1,0,false,custom?12:config.turnResponseRate);
+  tick(1,0,false,custom?12:config.turnResponseRate);
+  tick(-1,0,false,custom?14:config.reverseResponseRate);
   tick(0,0,true,10);
 }
 check(false);
 const saved = { ...config };
-for (const c of [lab.PLAYER_MOVEMENT, config]) Object.assign(c, { turnResponseRate: null, reverseResponseRate: null });
-check(false, true);
 for(const c of [lab.PLAYER_MOVEMENT,config]) Object.assign(c,{
   sprintResponseRate:21,sprintCoastDampingRate:7,turnResponseRate:12,
   reverseResponseRate:14,normalizeSprintDiagonal:false
