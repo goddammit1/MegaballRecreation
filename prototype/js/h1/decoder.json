@@ -1,0 +1,9 @@
+{
+  "temperature": 0.4,
+  "modeTemperature": 1,
+  "thawTemperature": 0.45,
+  "thawUntouchedKickoff": true,
+  "quickThreshold": 0.475,
+  "sprintThreshold": 0.5,
+  "moveThreshold": null
+}

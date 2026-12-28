@@ -2,7 +2,10 @@ import { createMatch } from './match.js';
 import { DT, physics } from './arena.js';
 import { GameRenderer } from './renderer.js';
 import { displayBall } from './gameplay.js';
-import { recordMatchResult } from './profile.js';
+import { recordMatchResult, saveProfile } from './profile.js';
+import { BOT_LABELS, BOT_TIERS } from './bot_tiers.js';
+import { load3v3Assets, resolveBotTag, buildReplayPolicyMeta } from './bots_3v3.mjs';
+import { createReplayRecorder, downloadReplay } from './replay_record.js';
 import { createUI } from './ui.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -13,6 +16,95 @@ let activeMatchConfig = null;
 let match = null;
 let shownBall = null;
 let ui = null;
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const qa = query.get('automation') === '1';
+const qaSeed = qa ? Number(query.get('seed')) : 0;
+const archivedReplays = new WeakSet();
+let assets = null;
+let gameStats = [];
+let replayQueue = [];
+let exporting = false;
+
+try {
+  assets = await load3v3Assets();
+} catch (error) {
+  console.error('Bot models unavailable:', error);
+}
+
+function recorderStatus() {
+  const count = replayQueue.length;
+  $('h1-record-status').textContent = exporting ? 'Подготавливаем файл…'
+    : count ? 'Нескачанных записей в этой вкладке: ' + count : '';
+  for (const id of ['h1-export-menu', 'h1-export-post']) {
+    $(id).disabled = exporting || !count;
+    $(id).classList.toggle('hidden', !count);
+  }
+  $('h1-export-pause').disabled = exporting || !match?.recorder;
+  $('h1-export-pause').classList.toggle('hidden', !match?.recorder);
+  $('h1-record-hint').classList.toggle('hidden', !$('h1-record').checked && !count);
+}
+
+function archiveMatch(reason) {
+  if (!match?.recorder) return;
+  const replay = match.recorder.finish(match, reason);
+  if (!archivedReplays.has(replay)) {
+    archivedReplays.add(replay);
+    replayQueue.push(replay);
+  }
+  recorderStatus();
+}
+
+async function exportLocal(paused) {
+  if (exporting) return;
+  const item = paused ? match?.recorder?.snapshot(match) : replayQueue.at(-1);
+  if (!item) return;
+  exporting = true;
+  recorderStatus();
+  try {
+    await downloadReplay(item);
+    if (!paused) replayQueue = replayQueue.filter(replay => replay !== item);
+  } catch (error) {
+    alert('Не удалось скачать запись. Она остаётся в этой вкладке. ' + error);
+  } finally {
+    exporting = false;
+    recorderStatus();
+  }
+}
+
+function sessionPrefs() {
+  const settings = ui.profile.settings;
+  for (const [id, key] of [['h1-blue', 'h1Blue'], ['h1-red', 'h1Red']]) {
+    const select = $(id);
+    for (const tag of BOT_TIERS) {
+      const option = new Option(BOT_LABELS[tag], tag);
+      option.disabled = !assets?.available[tag];
+      select.add(option);
+    }
+    select.disabled = !assets;
+    select.value = assets ? resolveBotTag(settings[key], assets) : settings[key];
+    select.addEventListener('change', () => {
+      settings[key] = select.value;
+      saveProfile(ui.profile);
+    });
+  }
+  const missing = BOT_TIERS.filter(tag => !assets?.available[tag]);
+  const unavailable = missing.map(tag => '«' + BOT_LABELS[tag] + '»').join(', ');
+  const changed = missing.includes(settings.h1Blue) || missing.includes(settings.h1Red);
+  $('h1-status').textContent = !assets
+    ? 'Боты не загрузились. Проверьте файлы моделей и обновите страницу. Доступна тренировка.'
+    : missing.length ? 'Недоступно: ' + unavailable + '.' + (changed ? ' Временно выбран средний уровень.' : '') : '';
+  $('h1-record').checked = settings.recordReplayLocal;
+  $('h1-record').addEventListener('change', () => {
+    settings.recordReplayLocal = $('h1-record').checked;
+    saveProfile(ui.profile);
+    recorderStatus();
+  });
+  for (const id of ['h1-export-menu', 'h1-export-post', 'h1-export-pause']) {
+    $(id).addEventListener('click', () => exportLocal(id === 'h1-export-pause'));
+  }
+  recorderStatus();
+}
 
 const pressedKeys = new Set();
 const movementKeys = new Set([
@@ -34,6 +126,11 @@ function clearInput() {
 }
 
 function setAppState(nextState) {
+  if (match?.recorder && nextState !== appState) {
+    if (nextState === 'paused') match.recorder.mark('pause', match);
+    if (appState === 'paused' && nextState === 'playing') match.recorder.mark('resume', match);
+  }
+
   appState = nextState;
   ui.setScreen(nextState);
   if (nextState !== 'playing') {
@@ -47,16 +144,58 @@ function setAppState(nextState) {
 }
 
 function startActiveMatch(cfg) {
+  archiveMatch('restart');
   clearInput();
   activeMatchConfig = cfg;
+  const prefs = ui.profile.settings;
+  const tags = cfg.format === 'solo' ? [] : [prefs.h1Blue, prefs.h1Red].map(tag => resolveBotTag(tag, assets));
+  const seed = Number.isSafeInteger(qaSeed) && qaSeed > 0 && qaSeed <= 0xffffffff
+    ? qaSeed : crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+  gameStats = [];
+  const recorder = prefs.recordReplayLocal ? createReplayRecorder({
+    source: qa ? 'synthetic' : cfg.human ? 'manual' : 'spectator',
+    format: cfg.format,
+    human: cfg.human,
+    seconds: cfg.seconds,
+    ranked: !!cfg.ranked,
+    goldenGoal: cfg.goldenGoal,
+    defenderRole: cfg.defenderRole ?? null,
+    seed,
+    rng: { name: 'xorshift32', controllerKickoffSeed: 'seed + 101 * kickoffOrdinal (1-based)' },
+    botTags: tags,
+    preventDoubleKick: true,
+    versions: assets?.versions ?? null,
+    policy: buildReplayPolicyMeta(tags, assets),
+    physicsHz: 60
+  }) : null;
   match = createMatch(cfg.format, cfg.human, cfg.seconds, Math.random, {
     ranked: cfg.ranked,
     goldenGoal: cfg.goldenGoal,
     defenderRole: cfg.defenderRole,
     humanName: cfg.humanName,
     humanPresetId: cfg.humanPresetId,
-    humanClubTag: cfg.humanClubTag
+    humanClubTag: cfg.humanClubTag,
+    recorder,
+    botTags: tags,
+    botAssets: assets,
+    botStats: gameStats,
+    seed
   });
+
+  const labels = tags.map(tag => BOT_LABELS[tag]);
+  if (cfg.format === '1v1' && cfg.human) labels[0] = 'Вы';
+  const badge = $('h1-match-badge');
+  badge.textContent = labels.length ? '' : 'Соло';
+  for (const [i, label] of labels.entries()) {
+    const team = document.createElement('span');
+    team.title = (i ? 'Красные' : 'Синие') + ' — ' + label;
+    team.textContent = label;
+    badge.append(team);
+  }
+  if (recorder) badge.append('REC');
+  badge.classList.toggle('h1-recording', !!recorder);
+  recorderStatus();
+
   shownBall = match.arena.ball;
   renderer.updateCamera(match.arena);
   setAppState('playing');
@@ -65,6 +204,7 @@ function startActiveMatch(cfg) {
 }
 
 function returnToMenu() {
+  archiveMatch('menu');
   clearInput();
   activeMatchConfig = null;
   match = null;
@@ -73,6 +213,7 @@ function returnToMenu() {
 }
 
 function handleMatchFinished() {
+  archiveMatch('finish');
   setAppState('finished');
   const summary = match.getSummary();
   const ptsResult = recordMatchResult(ui.profile, match, summary, Boolean(activeMatchConfig?.isCustom));
@@ -81,6 +222,7 @@ function handleMatchFinished() {
 }
 
 ui = createUI({
+  botsAvailable: !!assets,
   onSetScreen: (state) => setAppState(state),
   onStartMatch: (cfg) => startActiveMatch(cfg),
   onPause: () => {
@@ -102,6 +244,7 @@ ui = createUI({
 });
 
 const renderer = new GameRenderer(canvas, ui.profile.theme, render);
+sessionPrefs();
 
 function wake() {
   if (frame !== null || appState !== 'playing') return;
@@ -234,8 +377,27 @@ window.addEventListener('keyup', (event) => {
   }
 });
 
-window.addEventListener('blur', clearInput);
-document.addEventListener('visibilitychange', clearInput);
+window.addEventListener('blur', () => {
+  match?.recorder?.mark('blur', match);
+  clearInput();
+});
+document.addEventListener('visibilitychange', () => {
+  match?.recorder?.mark('visibility', match, { hidden: document.hidden });
+  clearInput();
+});
+window.addEventListener('beforeunload', event => {
+  if (replayQueue.length || (match?.recorder && !match.recorder.record.final)) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+if (qa) {
+  window.megaballMainQA = () => ({
+    appState, activeMatchConfig, match, gameStats, replayCount: replayQueue.length,
+    recording: !!match?.recorder, assetsReady: !!assets, availableBots: assets?.available ?? null,
+    pressedKeys: [...pressedKeys]
+  });
+}
 
 // Opening chat moves the badge without resizing the game viewport.
 const layoutObserver = new ResizeObserver(render);

@@ -1,9 +1,12 @@
 import { FIELD, PLAYER_MOVEMENT, PLAYER_RADIUS } from './config.js';
 import { createArena, DT } from './arena.js';
 import { SPRINT_MULTIPLIER } from './gameplay.js';
-import { createController } from './controller.js';
+import { DEFAULT_TIER } from './bot_tiers.js';
+import { make3v3Factory } from './bots_3v3.mjs';
 import { createMatchStats } from './match_stats.js';
 
+// Node simulations can start a match without the menu's preloaded models.
+const localAssets = typeof window === 'undefined' ? (await import('./node_bots.mjs')).botAssets : null;
 const { width, height } = FIELD;
 
 function player(team, name, presetId, x, y, {
@@ -94,6 +97,13 @@ function applyDefenderFormation(players, human, defenderRole) {
 
 export function createMatch(format, human, seconds = 120, random = Math.random, options = {}) {
   let control, arena;
+  const recorder = options.recorder ?? null;
+  const tags = options.botTags ?? [DEFAULT_TIER, DEFAULT_TIER];
+  const factory = format === 'solo' ? null : options.controllerFactory ?? make3v3Factory(
+    tags, human, options.seed ?? Math.floor(random() * 2 ** 32), options.botAssets ?? localAssets, options.botStats
+  );
+  const getSources = () => arena.players.map((p, i) =>
+    format === 'solo' || (human && i === 0) ? 'human' : tags[p.team === 'blue' ? 0 : 1]);
   const preventDoubleKick = options.preventDoubleKick ?? true;
   const ranked = Boolean(options.ranked);
   const goldenGoal = Boolean(options.goldenGoal ?? ranked);
@@ -119,6 +129,8 @@ export function createMatch(format, human, seconds = 120, random = Math.random, 
       return this.overtime ? Math.floor(this.overtimeTicks * DT) : Math.ceil(this.remaining * DT);
     },
     get arena() { return arena; },
+    recorder,
+    botSources: getSources,
     getSummary() {
       return stats.getSummary(this.score, arena ? arena.players : []);
     },
@@ -138,25 +150,25 @@ export function createMatch(format, human, seconds = 120, random = Math.random, 
     if (format === '3v3' && defenderRole) {
       applyDefenderFormation(players, human, defenderRole);
     }
-    for (const [i, p] of players.entries()) {
-      p.rosterIndex = i;
-      // Vary the approach angle without changing ball placement or shot strength.
-      p.approach = (random() - 0.5) * 0.36;
-    }
+    for (const [i, p] of players.entries()) p.rosterIndex = i;
     arena = createArena(players, arenaOptions);
     stats.onKickoff(arena.players);
-    control = createController(format, human);
+    control = factory?.(format, human);
     match.phase = 'countdown';
     match.delay = ticks(3);
+    recorder?.kickoff(match, arena);
+  }
+
+  function advance(kind, input) {
+    const inputs = format === 'solo' ? [input] : control(arena, input);
+    if (!recorder) return arena[kind](inputs);
+    return recorder.boundary(kind, match, arena, inputs, input, getSources(), () => arena[kind](inputs));
   }
 
   function step(input = {}) {
     if (match.phase === 'finished') return;
     if (match.phase !== 'playing') {
-      if (match.phase === 'goal') {
-        const inputs = format === 'solo' ? [input] : control(arena, input);
-        arena.stepGoal(inputs);
-      }
+      if (match.phase === 'goal') advance('stepGoal', input);
       if (--match.delay > 0) return;
       if (match.phase === 'goal') {
         if (match.decidedInOvertime) {
@@ -169,13 +181,7 @@ export function createMatch(format, human, seconds = 120, random = Math.random, 
       }
       return;
     }
-    const inputs = format === 'solo' ? [input] : control(arena, input);
-    if (arena.tick < ticks(0.35)) {
-      inputs.forEach((cmd, i) => {
-        if ((!human || i) && cmd.x) cmd.y += arena.players[i].approach;
-      });
-    }
-    const conceded = arena.step(inputs);
+    const conceded = advance('step', input);
     stats.onStep(arena.lastStepEvents, arena);
     if (conceded) {
       const goalRecord = stats.onGoal(conceded, arena, {
@@ -189,6 +195,7 @@ export function createMatch(format, human, seconds = 120, random = Math.random, 
       match.score[match.scorer]++;
       match.phase = 'goal';
       match.delay = ticks(3);
+      recorder?.mark('goal', match, { scorer: match.scorer });
       if (match.overtime) {
         match.decidedInOvertime = true;
       }

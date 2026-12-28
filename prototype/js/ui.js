@@ -566,6 +566,11 @@ export function createUI(callbacks) {
 
     const format = activePlayTab === 'ranked' ? '3v3'
       : activePlayTab === 'unranked' ? profile.settings.unrankedFormat : botsFmt;
+    const training = activePlayTab === 'bots' && format === 'solo';
+    const humanDuel = activePlayTab !== 'rooms' && format === '1v1' &&
+      (activePlayTab !== 'bots' || profile.settings.participation === 'human');
+    $('bot-difficulty').classList.toggle('hidden', training);
+    $('h1-blue').parentElement.classList.toggle('hidden', humanDuel);
     const activeTabEl = document.querySelector('.play-tab.active');
     const mode = (activeTabEl.querySelector('.play-tab-label') || activeTabEl).textContent.trim();
     $('mode-summary-title').textContent = activePlayTab === 'rooms' ? mode
@@ -577,6 +582,10 @@ export function createUI(callbacks) {
       playBtn.textContent = 'СПИСОК ЛОББИ';
       playBtn.disabled = false;
       playBtn.title = 'Открыть список пользовательских комнат';
+    } else if (!training && !callbacks.botsAvailable) {
+      playBtn.textContent = 'БОТЫ НЕДОСТУПНЫ';
+      playBtn.disabled = true;
+      playBtn.title = 'Проверьте файлы моделей или выберите тренировку';
     } else if (activePlayTab === 'ranked' && count === 2) {
       playBtn.textContent = 'НУЖЕН 3-Й ИГРОК';
       playBtn.disabled = true;
@@ -722,6 +731,10 @@ export function createUI(callbacks) {
   }
 
   function launchMatchFromConfig(baseCfg) {
+    if (baseCfg.format !== 'solo' && !callbacks.botsAvailable) {
+      showToast('Не удалось загрузить ботов. Доступна тренировка без соперников.');
+      return;
+    }
     const cfg = {
       ...baseCfg,
       humanName: profile.name || 'Вы',

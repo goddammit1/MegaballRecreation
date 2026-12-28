@@ -1,2 +1,18 @@
 references/video/*.mp4 filter=lfs diff=lfs merge=lfs -text
 references/clips/*.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# These files are checked byte-for-byte against the H1 release manifest.
+lab/physics.js text eol=crlf
+prototype/js/arena.js text eol=crlf
+prototype/js/config.js text eol=crlf
+prototype/js/gameplay.js text eol=crlf
+prototype/js/player_movement.js text eol=crlf
+prototype/js/main.js text eol=crlf
+prototype/js/match.js text eol=crlf
+prototype/js/match_stats.js text eol=lf
+prototype/js/bot_tiers.js text eol=lf
+prototype/js/replay_record.js text eol=lf
+prototype/js/replay_verify.js text eol=lf
+prototype/js/h1_controller.js text eol=lf
+prototype/js/h1/decoder.json text eol=crlf
+prototype/js/**/*.mjs text eol=lf

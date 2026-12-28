@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Мегабол</title>
+  <link rel="icon" href="./assets/menu/brand-ball.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./menu.css" />
+  <link rel="stylesheet" href="./h1-ui.css" />
 </head>
 <body>
   <main class="stage">
@@ -254,9 +256,23 @@
               </div>
             </div>
 
+            <section class="h1-settings" aria-label="Боты и запись матча">
+              <div id="bot-difficulty">
+                <strong>Сложность ботов</strong>
+                <div class="h1-grid">
+                  <label>Синие<select id="h1-blue"></select></label>
+                  <label>Красные<select id="h1-red"></select></label>
+                </div>
+                <span class="h1-hint" id="h1-status" role="status">Загрузка моделей…</span>
+              </div>
+              <label class="h1-rec"><input type="checkbox" id="h1-record" /> Записывать матчи в этой вкладке</label>
+              <span class="h1-hint" id="h1-record-hint">Скачайте запись до закрытия вкладки. Данные не отправляются на сервер.</span>
+              <button type="button" class="mb-btn mb-btn-slate h1-export" id="h1-export-menu" disabled>Скачать запись</button>
+              <span id="h1-record-status" class="h1-hint" role="status"></span>
+            </section>
           </div>
         </div>
-        <button type="button" id="play-btn" class="play-cta-btn" aria-describedby="mode-toggle">ИГРАТЬ</button>
+        <button type="button" id="play-btn" class="play-cta-btn" aria-describedby="mode-toggle" disabled>Загрузка…</button>
       </section>
 
       <!-- NON-BLOCKING TOAST FOR STUB ACTIONS -->
@@ -410,6 +426,7 @@
 
     <!-- IN-MATCH FLOATING BAR -->
     <div id="match-bar" class="match-bar hidden">
+      <span class="h1-badge" id="h1-match-badge"></span>
       <button type="button" id="inmatch-restart-btn" class="mb-btn mb-btn-slate" title="Новый матч (R)">↻ R</button>
       <button type="button" id="inmatch-pause-btn" class="mb-btn mb-btn-cream" title="Пауза (Esc)">⏸ Меню</button>
     </div>
@@ -441,6 +458,7 @@
       <div class="pause-modal">
         <h2>ПАУЗА</h2>
         <button type="button" id="pause-resume-btn" class="mb-btn mb-btn-lime">Продолжить</button>
+        <button type="button" class="mb-btn mb-btn-cream h1-export" id="h1-export-pause" disabled>Скачать текущую запись</button>
         <button type="button" id="pause-restart-btn" class="mb-btn mb-btn-cream">Заново</button>
         <button type="button" id="pause-menu-btn" class="mb-btn mb-btn-slate">В меню</button>
       </div>
@@ -487,6 +505,7 @@
         <div class="pm-goals-timeline" id="pm-goals-timeline"></div>
 
         <div class="postmatch-actions">
+          <button type="button" class="mb-btn mb-btn-cream h1-export" id="h1-export-post" disabled>Скачать реплей</button>
           <button type="button" id="pm-menu-btn" class="mb-btn mb-btn-cream">В главное меню</button>
           <button type="button" id="pm-rematch-btn" class="mb-btn mb-btn-lime">Играть ещё</button>
         </div>

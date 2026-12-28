@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мегабол · Hard 3×3</title>
+<style>
+@font-face{font-family:Rubik;src:url(data:font/ttf;base64,FONT_DATA) format("truetype");font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;font:16px Rubik,Arial,sans-serif;color:#f8ffed;background:#285c38;--lime:#d4fc66;--muted:#bad3c1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+#pitch,#screen{position:fixed;inset:0}
+canvas{width:100%;height:100%;display:block;outline:none}
+#screen{display:grid;place-items:center;overflow:auto;padding:20px 14px;background:radial-gradient(ellipse at center,#15312735,#031a15a6);backdrop-filter:blur(3px)}
+section{width:min(496px,100%);margin:auto;text-align:center;border-radius:26px;padding:26px 30px;background:linear-gradient(153deg,#184e3a 0%,#0d382e 65%,#0c3227);border:1px solid #a4d39c80;box-shadow:0 6px 0 #09251b,0 27px 70px #02150e75,inset 0 2px #e9ffe71c}
+header{display:flex;justify-content:center;align-items:center;margin-bottom:22px}
+header img{width:77px;transform:rotate(-5deg);margin:0 10px 0 -12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,6.8vw,46px);font-weight:900;letter-spacing:-.045em;line-height:1;text-shadow:0 3px #082a22,0 5px #091f16;transform:skewX(-9deg)}
+header p{text-align:left;color:var(--lime);font-weight:750;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:6px 0 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label,legend{font-size:14px;color:#edffed;font-weight:600;text-align:left}
+label{display:block}
+.row label::before,.dot::before{content:'';display:inline-block;width:11px;height:11px;background:var(--team);box-shadow:inset 0 1px 2px #ffffff80,0 1px 1px #0005;border-radius:100%;margin-right:7px;vertical-align:-.5px}
+.blue{--team:#4aaaff}
+.red{--team:#ff6261}
+button,select{font:inherit;font-weight:650;color:inherit;cursor:pointer;background:#255541;border:1px solid #91c5a366;border-radius:12px;padding:12px 15px;transition:background .12s,filter .12s,box-shadow .12s}
+button:hover,select:hover{filter:brightness(1.13)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffe478;outline-offset:3px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.55;cursor:progress;filter:none}
+select{display:block;margin:7px 0 0;width:100%;background:#092c24;border-left:4px solid var(--team);border-radius:10px;font-size:16px;padding:11px 9px}
+fieldset{border:0;padding:0;min-width:0;margin:18px 0 0}
+legend{padding:0;margin-bottom:7px}
+.segments{display:flex;padding:4px;background:#07291fcc;border-radius:13px}
+.segments label{position:relative;cursor:pointer;flex:1}
+.segments input{position:absolute;opacity:0}
+.segments span{display:block;border-radius:9px;padding:11px 5px;text-align:center;color:#c5dbc8;font-size:15px}
+.segments input:checked+span{background:#366e50;box-shadow:inset 0 1px #93ce9944,0 2px 6px #0003;color:white}
+.segments input:focus-visible+span{outline:3px solid #ffe478;outline-offset:1px}
+.segments label:hover span{color:white;background-color:#366e5077}
+.check{display:flex;align-items:center;gap:9px;margin:17px 0;color:var(--muted);font-weight:450;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--lime);margin:0}
+.primary{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#ddff83,#b5ed3b);box-shadow:0 4px #63992a,inset 0 2px #f4ffc0;color:#163d1c;border:0;border-radius:14px;width:100%;font-size:20px;font-weight:800;padding:15px 13px}
+.primary::after{content:'';border:7px solid transparent;border-left:10px solid currentColor;border-right:0}
+.primary:active{box-shadow:0 2px #63992a}
+.help{margin:21px 0 0;font-size:13px;line-height:1.75;color:var(--muted)}
+.help b{color:#f4ffef;white-space:nowrap}
+#top{position:fixed;right:13px;top:11px;display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;background:#052818df;border-radius:12px;font-size:14px;font-weight:650;color:white}
+#top button{padding:7px 13px;font-size:14px;border-radius:9px}
+#progress{color:#ffe784;font-size:14px;line-height:1.45;margin:12px 0}
+.score{display:flex;gap:18px;align-items:center;justify-content:center;margin:15px 0 18px;font-size:16px}
+#result{font-size:36px;font-weight:850;font-variant-numeric:tabular-nums}
+#break .row{margin-top:16px}
+#summary{font-size:14px;color:var(--muted);margin:0 0 16px}
+#save{margin-top:12px;width:100%}
+@media(max-height:650px){section{padding:18px 24px}header{margin-bottom:13px}fieldset{margin-top:11px}.check{margin:12px 0}.help{margin-top:14px}#screen{padding-block:12px}}
+@media(max-width:500px){section{padding-inline:17px}.row{gap:9px}#top{font-size:11px;right:6px;top:6px;gap:6px;padding-left:9px}#top button{font-size:11px;padding:6px 8px}select{font-size:14px}}
+@media(max-width:900px){#top{font-size:12px;gap:7px;top:auto;bottom:9px;right:9px}#top button{font-size:12px}}
+@media(max-width:410px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}select{padding-inline:6px;max-width:100%}#top{padding-left:6px}#top .dot::before{margin-right:4px}header img{width:63px}.help{font-size:12px}}
+@media(prefers-reduced-motion:reduce){button,select{transition:none}}
+</style>
+</head>
+<body>
+<div id="pitch"><canvas id="canvas" tabindex="0" aria-label="Поле для матча 3 на 3"></canvas></div>
+<div id="top" hidden><span class="dot blue" id="blueTag"></span><span class="dot red" id="redTag"></span><button id="pause" title="Пауза (Esc)">Пауза</button></div>
+<div id="screen">
+<section>
+<header><img alt="" src="data:image/svg+xml;base64,BALL_DATA"><div><h1>МЕГАБОЛ</h1><p>Hard · Матч 3×3</p></div></header>
+<p id="progress" role="status">Загружаем команды…</p>
+<form id="settings">
+<div class="row">
+<label class="blue">Синие<select id="blue"></select></label>
+<label class="red">Красные<select id="red"></select></label>
+</div>
+<fieldset><legend>Участие</legend><div class="segments">
+<label><input type="radio" name="mode" value="play" checked><span>За синих</span></label>
+<label><input type="radio" name="mode" value="watch"><span>Наблюдать</span></label>
+</div></fieldset>
+<fieldset><legend>Время матча</legend><div class="segments">
+<label><input type="radio" name="duration" value="120" checked><span>2 минуты</span></label>
+<label><input type="radio" name="duration" value="300"><span>5 минут</span></label>
+</div></fieldset>
+<label class="check"><input type="checkbox" id="record">Записать матч для скачивания</label>
+<button id="start" type="submit" class="primary" disabled>Играть</button>
+</form>
+<div id="break" hidden>
+<h2 id="state"></h2>
+<div class="score"><span class="dot blue">Синие</span><strong id="result"></strong><span class="dot red">Красные</span></div>
+<p id="summary" hidden></p>
+<button class="primary" id="resume">Продолжить</button>
+<div class="row"><button id="restart">Заново</button><button id="setup">В меню</button></div>
+<button id="save" hidden>Скачать запись</button>
+</div>
+<p class="help"><b>WASD</b> или <b>← ↑ ↓ →</b> движение · <b>Shift</b> спринт<br><b>Пробел</b> удар · <b>E</b> заряд · <b>Esc</b> пауза · <b>R</b> заново</p>
+</section>
+</div>
+<!--PACK-->
+</body>
+</html>

@@ -1,3 +1,5 @@
+import { DEFAULT_TIER, normalizeBotTag } from './bot_tiers.js';
+
 const STORAGE_KEY = 'megaball_profile_v1';
 
 const emptyBucket = () => ({
@@ -85,7 +87,10 @@ export function createDefaultProfile() {
       ranked: true,
       participation: 'human',
       duration: 300,
-      defenderSelect: true
+      defenderSelect: true,
+      h1Blue: DEFAULT_TIER,
+      h1Red: DEFAULT_TIER,
+      recordReplayLocal: false
     },
     customRooms: DEFAULT_ROOMS.map(r => ({ ...r, theme: MATCH_THEME }))
   };
@@ -131,7 +136,10 @@ function mergeProfile(raw) {
         : base.settings.unrankedFormat,
       botsFormat: ['3v3', '2v2', '1v1', 'solo'].includes(rawSettings.botsFormat)
         ? rawSettings.botsFormat
-        : base.settings.botsFormat
+        : base.settings.botsFormat,
+      h1Blue: normalizeBotTag(rawSettings.h1Blue),
+      h1Red: normalizeBotTag(rawSettings.h1Red),
+      recordReplayLocal: rawSettings.recordReplayLocal === true
     },
     customRooms: Array.isArray(raw.customRooms) && raw.customRooms.length
       ? raw.customRooms.slice(0, 16).map(r => ({ ...r, theme: MATCH_THEME }))
@@ -144,7 +152,18 @@ export function loadProfile() {
   try {
     const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
     if (!raw) return createDefaultProfile();
-    return mergeProfile(JSON.parse(raw));
+    const stored = JSON.parse(raw);
+    const profile = mergeProfile(stored);
+    // Replace retired difficulty values once, keeping the other team's choice.
+    let migrated = false;
+    for (const key of ['h1Blue', 'h1Red']) {
+      if (stored?.settings?.[key] !== undefined && stored.settings[key] !== profile.settings[key]) {
+        stored.settings[key] = profile.settings[key];
+        migrated = true;
+      }
+    }
+    if (migrated) saveProfile(stored);
+    return profile;
   } catch {
     return createDefaultProfile();
   }
