@@ -414,7 +414,6 @@ html, body {
 
 .rail-tab:hover, .rail-footer-btn:hover, .chat-send-btn:hover { filter: brightness(1.07); }
 .rail-tab:active, .rail-footer-btn:active, .chat-send-btn:active { transform: translateY(1px); }
-.play-tab:hover { background-color: rgba(255, 255, 237, 0.25); }
 
 .rail-count {
   padding: 2px 6px;
@@ -995,6 +994,8 @@ html, body {
 }
 
 .chat-messages {
+  /* ui.js keeps the chat at the latest message while lines reflow. */
+  overflow-anchor: none;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -1188,7 +1189,7 @@ html, body {
   text-overflow: ellipsis;
 }
 
-.play-tab:hover { filter: brightness(1.04); }
+.play-tab:hover { background: #fff8df; filter: brightness(1.04); }
 .play-tab:active { transform: translateY(1px); }
 
 .play-tab.active {
@@ -1739,6 +1740,21 @@ html, body {
   gap: 14px;
 }
 
+.progress-track {
+  flex: none;
+  height: 10px;
+  overflow: hidden;
+  border: 2px solid var(--mb-ink-outline);
+  border-radius: 12px;
+  background: var(--mb-well-green);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mb-lime-top);
+}
+
 .role-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2053,4 +2069,54 @@ html, body {
   .room-row {
     grid-template-columns: 1fr auto;
   }
+}
+
+@media (max-width: 767px) {
+  /* Narrow PC windows have room for the squad and controls beside the roster. */
+  .menu-layer {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    grid-template-rows: var(--hud-h) minmax(174px, 1fr) auto auto;
+    grid-template-areas: "bar bar" "friends squad" "friends chat" "friends play";
+    gap: 12px;
+    padding: 10px 12px 16px;
+    overflow-y: auto;
+    pointer-events: auto;
+  }
+  .menu-topbar { grid-area: bar; position: relative; inset: auto; height: auto; }
+  .brand-crest { left: calc((100% + var(--rail-w) - 80px) / 2); }
+  .social-rail { grid-area: friends; position: static; width: auto; }
+  .center-stage { grid-area: squad; position: static; }
+  .chat-dock { grid-area: chat; position: static; }
+  .play-dock { grid-area: play; position: static; align-items: center; }
+  .mode-picker { max-height: none; }
+  .chat-dock, .play-dock { justify-self: center; width: 100%; max-width: 336px; }
+  .play-cta-btn { width: min(100%, 300px); }
+  .chat-ch-btn { padding-inline: 8px; }
+  .chat-bubbles-icon { width: 24px; height: auto; }
+  .chat-toggle-btn { width: 26px; height: 26px; }
+}
+
+@media (max-width: 559px) {
+  .menu-layer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto clamp(178px, 29dvh, 256px) auto auto 386px;
+    grid-template-areas: "bar" "squad" "play" "chat" "friends";
+  }
+  .menu-topbar { flex-wrap: wrap; gap: 4px; max-width: 336px; justify-self: center; width: 100%; }
+  .brand-crest { order: -1; position: static; transform: none; width: 100%; justify-content: center; }
+  .hud-plate { width: min(208px, calc(100% - 86px)); }
+  .social-rail { width: 100%; max-width: 336px; justify-self: center; }
+  .ui-toast { width: min(90vw, 320px); top: 10px; text-align: center; }
+}
+
+@media (max-width: 430px) {
+  .pc-close-btn { flex-shrink: 0; }
+  .pc-modal-parchment { padding: 10px; }
+  .profile-card-box { min-width: 0; padding: 8px; overflow-x: auto; }
+  .profile-avatar-row { padding: 6px; gap: 8px; }
+  #profile-avatar-mode-group { flex-wrap: wrap; }
+  .stats-table { font-size: clamp(10px, 2.9vw, 12px); }
+  .stats-table :is(th, td) { padding-inline: 2px; }
+  .room-join-btn { grid-column: 1 / -1; }
 }

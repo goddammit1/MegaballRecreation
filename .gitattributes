@@ -1,5 +1,6 @@
 references/video/*.mp4 filter=lfs diff=lfs merge=lfs -text
 references/clips/*.mp4 filter=lfs diff=lfs merge=lfs -text
+prototype/START_MEGABALL.cmd text eol=crlf
 
 # These files are checked byte-for-byte against the H1 release manifest.
 lab/physics.js text eol=crlf
