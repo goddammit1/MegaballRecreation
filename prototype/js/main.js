@@ -1,7 +1,7 @@
 import { createMatch } from './match.js';
 import { DT, physics } from './arena.js';
 import { GameRenderer } from './renderer.js';
-import { displayBall } from './gameplay.js';
+import { displayBall, frameBall } from './gameplay.js';
 import { recordMatchResult, saveProfile } from './profile.js';
 import { BOT_LABELS, BOT_TIERS } from './bot_tiers.js';
 import { load3v3Assets, resolveBotTag, buildReplayPolicyMeta } from './bots_3v3.mjs';
@@ -14,7 +14,6 @@ const showcase = document.getElementById('showcase-canvas');
 let appState = 'menu'; // 'menu' | 'role_select' | 'playing' | 'paused' | 'finished'
 let activeMatchConfig = null;
 let match = null;
-let shownBall = null;
 let ui = null;
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -122,7 +121,6 @@ function clearInput() {
   pendingQuick = false;
   pendingRelease = false;
   lastFrameTime = performance.now();
-  elapsed = 0;
 }
 
 function setAppState(nextState) {
@@ -146,6 +144,7 @@ function setAppState(nextState) {
 function startActiveMatch(cfg) {
   archiveMatch('restart');
   clearInput();
+  elapsed = 0;
   activeMatchConfig = cfg;
   const prefs = ui.profile.settings;
   const tags = cfg.format === 'solo' ? [] : [prefs.h1Blue, prefs.h1Red].map(tag => resolveBotTag(tag, assets));
@@ -196,7 +195,6 @@ function startActiveMatch(cfg) {
   badge.classList.toggle('h1-recording', !!recorder);
   recorderStatus();
 
-  shownBall = match.arena.ball;
   renderer.updateCamera(match.arena);
   setAppState('playing');
   canvas.focus();
@@ -208,7 +206,6 @@ function returnToMenu() {
   clearInput();
   activeMatchConfig = null;
   match = null;
-  shownBall = null;
   setAppState('menu');
 }
 
@@ -262,7 +259,8 @@ function render() {
   const players = match.arena.players.map(p => ({ ...p, kickRing: null, strikeFlash: null }));
   renderer.render({
     players,
-    ball: shownBall || match.arena.ball,
+    ball: frameBall(match, elapsed),
+    cameraDt: elapsed,
     match,
     time: match.arena.tick * DT,
     hideHud: appState === 'role_select',
@@ -307,7 +305,7 @@ function animate(now) {
         quick,
         release
       });
-      shownBall = displayBall(previous, match, DT, physics.DAMPING);
+      const shownBall = displayBall(previous, match, DT, physics.DAMPING);
       renderer.updateCamera({ players: match.arena.players, ball: shownBall }, DT, match.phase);
       elapsed -= DT;
       if (match.phase === 'finished') {

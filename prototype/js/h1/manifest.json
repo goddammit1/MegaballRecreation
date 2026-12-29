@@ -9,11 +9,11 @@
   "files": {
     "./js/arena.js": "59d1a8853d42875e58e316597952b6bb62c6222e054083f15db049ccf7024af2",
     "./js/config.js": "75a87fdf816db53289cd3549666eb4eb1edb1c0870bbe174735b6efcb170bf06",
-    "./js/gameplay.js": "297b61f6af25517d7258045b8fb9d85755773ed54f7f6859cdb98efa3566714f",
+    "./js/gameplay.js": "56e4b1c42a23878d2049fb154b387db747344a39bb87acb1437415fc1b631178",
     "./js/player_movement.js": "acae2235934b83fedaa31cc877dc3a52eb54722b999c315b802c81ea1d7dda6d",
     "./js/match_stats.js": "d3a2e778f66b90be2018d639d6fd5957512eb33b04807cc75c1a5deed60ce451",
     "./js/match.js": "1aa529054708b90d055fc2ee422a5adfd5d123b5ef0d0e0c0761d1c1492f4058",
-    "./js/main.js": "d40733f4525cc2303393976cc353e522295f3d8dcf2b0a0cb1a324cd9f1c5f1f",
+    "./js/main.js": "3904d745f7afa5c15a091aca7ca8f1c1a8b10ab3bb273a7d94136cf12f421364",
     "./js/h1_controller.js": "147ae4f908bc8598cae6e8ac7f56fe8e24ac814f54c588a54c5ba0e41c0c2153",
     "./js/replay_record.js": "aaf2a5d3fa4fb78ff9e0bd43a80211374e3e6cae56083631e25d403165d54a98",
     "./js/replay_verify.js": "4cf6c30e606031456f0172332237f704982ad10534a3311ca18019d14d448fff",

@@ -51,18 +51,23 @@ export class GameRenderer {
     this.cssH = h;
   }
 
-  updateCamera({ players, ball }, dt) {
+  cameraPosition(players, ball, dt) {
     // Smooth the midpoint before limiting travel at the sides of the pitch.
     const blend = dt === undefined ? 1 : -Math.expm1(-2.25 * dt);
     const x = follow(this.panX, (players[0].x + ball.x - FIELD.width) / 2, PAN_X, blend);
     const y = follow(this.panY, (players[0].y + ball.y - FIELD.height) / 2, PAN_Y, blend);
+    return { x, y };
+  }
+
+  updateCamera({ players, ball }, dt) {
+    const { x, y } = this.cameraPosition(players, ball, dt);
     const changed = x !== this.panX || y !== this.panY;
     this.panX = x;
     this.panY = y;
     return changed;
   }
 
-  render({ players, ball, time = 0, match, hideHud = false, hideFinishedBanner = false }) {
+  render({ players, ball, time = 0, match, cameraDt = 0, hideHud = false, hideFinishedBanner = false }) {
     this.resize();
 
     const ctx = this.ctx;
@@ -81,8 +86,11 @@ export class GameRenderer {
     const marginY = (ch / scale - FIELD.height) / 2;
     const maxY = Math.max(0, marginY - 16);
     const spectator = match && !match.human;
-    const offsetX = (cw - FIELD.width * scale) / 2 - (spectator ? 0 : this.panX) * scale;
-    const offsetY = (marginY - Math.max(-maxY, Math.min(maxY, spectator ? 0 : this.panY))) * scale;
+    // Sample follow motion on the same clock as the ball without advancing
+    // the camera twice when the screen refreshes faster than the simulation.
+    const pan = spectator ? { x: 0, y: 0 } : this.cameraPosition(players, ball, cameraDt);
+    const offsetX = (cw - FIELD.width * scale) / 2 - pan.x * scale;
+    const offsetY = (marginY - Math.max(-maxY, Math.min(maxY, pan.y))) * scale;
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
