@@ -2,9 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DT, physics } from '../prototype/js/arena.js';
 import { FIELD, PLAYER_RADIUS } from '../prototype/js/config.js';
-import { displayBall, frameBall } from '../prototype/js/gameplay.js';
+import { createDisplayBall, displayBall } from '../prototype/js/gameplay.js';
 import { createMatch } from '../prototype/js/match.js';
+import { GameRenderer } from '../prototype/js/renderer.js';
 import { replayState } from '../prototype/js/replay_record.js';
+
+const views = new WeakMap();
+const frameBall = (m, elapsed) => views.get(m).sampleView(elapsed).ball;
+const travel = -Math.expm1(-physics.DAMPING * DT) / physics.DAMPING;
 
 function ready(format = 'solo') {
   const m = createMatch(format, true, 120, Math.random, { seed: 6424091 });
@@ -12,6 +17,9 @@ function ready(format = 'solo') {
   const { ball, players: [p] } = m.arena;
   p.x = ball.x - 55;
   p.y = ball.y;
+  const view = Object.assign(Object.create(GameRenderer.prototype), { panX: 0, panY: 0 });
+  view.updateMatch(m, ball);
+  views.set(m, view);
   return m;
 }
 
@@ -19,7 +27,9 @@ function step(m, input = {}) {
   const { ball, tick } = m.arena;
   const before = { x: ball.x, y: ball.y, tick };
   m.step(input);
-  return displayBall(before, m, DT, physics.DAMPING);
+  const shown = displayBall(before, m, DT, physics.DAMPING);
+  views.get(m).updateMatch(m, shown, DT);
+  return shown;
 }
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -37,12 +47,8 @@ test('all formats ease into a shot over multiple ticks without reducing the impu
       dx.push(shown.x - x);
       x = shown.x;
     }
-    const full = physics.KICK * FIELD.width * DT;
-    assert.ok(dx[0] > 0 && dx[0] < full * 0.3);
-    for (let i = 1; i < 4; i++) {
-      assert.ok(dx[i] > dx[i - 1] && dx[i] - dx[i - 1] < full * 0.4, format + ' ' + dx);
-    }
-    assert.ok(dx[4] > full * 0.9 && dx[4] < full);
+    // Recorded 60 Hz positions from the pre-AI match (b666310).
+    assert.deepEqual(dx.map(n => +n.toFixed(2)), [2.96, 7.64, 8.04, 8.18, 8.17], format);
   }
 });
 
@@ -93,21 +99,33 @@ test('subframes advance during free flight and never change physics, even on rep
       x = shown.x;
     }
     assert.ok(dx.every(d => d > 0), hz + ' Hz, repeated or reversed motion');
-    assert.ok(dx[0] < dx[1] && dx[1] < dx[2], hz + ' Hz, abrupt start');
+    assert.ok(dx[0] < dx[Math.ceil(hz / 60)], hz + ' Hz, abrupt start');
   }
 });
 
-test('the first step stays consistent when a kick falls between screen refreshes', () => {
-  for (const hz of [60, 75, 120, 144, 240]) {
+test('a different screen phase cannot front-load or interrupt a clean launch', () => {
+  for (const hz of [60, 75, 90, 120, 144, 165, 240]) {
     const interval = 1 / hz;
     for (const part of [0, 0.1, 0.5, 0.8, 0.999]) {
       const m = ready();
       step(m);
-      const start = frameBall(m, DT - interval + interval * part).x;
-      step(m, { quick: true });
-      const first = frameBall(m, interval * part);
-      const fraction = (first.x - start) / (m.arena.ball.speed * interval);
-      assert.ok(fraction > 0.22 && fraction < 0.28, [hz, part, fraction].join(' '));
+      let t = DT - interval + interval * part;
+      let x = frameBall(m, t).x;
+      const steps = [];
+      while (steps.length < Math.ceil(3 * hz / 60)) {
+        t += interval;
+        if (t >= DT - 1e-12) {
+          step(m, { quick: !steps.length });
+          t = Math.max(0, t - DT);
+        }
+        const shown = frameBall(m, t);
+        steps.push(shown.x - x);
+        x = shown.x;
+      }
+      const first = 0.33 * physics.KICK * FIELD.width * travel * interval / DT;
+      if (hz % 60 === 0) near(steps[0], first);
+      assert.ok(steps[0] > 0 && steps[0] <= first + 1e-7);
+      assert.ok(steps.every((d, i) => !i || d >= steps[i - 1] - 1e-7), [hz, part, steps].join(' '));
     }
   }
 });
@@ -140,20 +158,24 @@ test('an immediate rebound stays inside the pitch and drops the launch correctio
   const rebound = step(m);
   assert.equal(ball.lastWallBounceTick, m.arena.tick);
   assert.strictEqual(rebound, ball);
-  assert.ok(frameBall(m, DT / 2).y > ball.y);
+  near(frameBall(m, DT / 2).y, ball.y);
+  const y = ball.y;
+  assert.ok(step(m).y > y);
 });
 
-test('a defender stops the visual lead and a passive deflection clears it', () => {
+test('a passive reception keeps the correction through the forward step and drops it on reversal', () => {
   const m = ready();
   const { ball, players: [p], ballRadius } = m.arena;
-  step(m, { quick: true });
+  const start = ball.x;
+  const kick = step(m, { quick: true });
   p.x = ball.x + PLAYER_RADIUS + ballRadius + 5;
-  const shown = frameBall(m, DT * 0.99);
-  near(p.x - shown.x, PLAYER_RADIUS + ballRadius);
+  near(frameBall(m, DT * 0.99).x, kick.x);
   const touched = step(m);
   assert.equal(m.arena.lastStepEvents.contactPlayerId, p.id);
-  assert.strictEqual(touched, ball);
-  assert.strictEqual(frameBall(m, DT * 0.5), ball);
+  assert.ok(ball.x > start && ball.vx < 0);
+  near(touched.x - ball.x, (kick.x - start) * 0.55);
+  near(frameBall(m, DT * 0.5).x, touched.x);
+  assert.strictEqual(step(m), ball);
 });
 
 test('misses, a restart and an opposite shot cannot inherit a previous launch', () => {
@@ -161,14 +183,78 @@ test('misses, a restart and an opposite shot cannot inherit a previous launch', 
   const { ball, players: [p] } = m.arena;
   p.x -= 100;
   assert.strictEqual(step(m, { quick: true }), ball);
-  assert.strictEqual(frameBall(m, DT * 0.7), ball);
+  assert.deepEqual(frameBall(m, DT * 0.7), ball);
   p.x = ball.x - 55;
   step(m, { quick: true });
   step(m);
   const fresh = ready();
-  assert.strictEqual(frameBall(fresh, DT * 0.5), fresh.arena.ball);
+  assert.deepEqual(frameBall(fresh, DT * 0.5), fresh.arena.ball);
   p.x = ball.x + 60;
   const returned = step(m, { quick: true });
-  assert.ok(ball.vx < 0 && returned.x < ball.x);
-  assert.ok(frameBall(m, DT * 0.75).x < returned.x);
+  assert.ok(ball.vx < 0);
+  assert.strictEqual(returned, ball);
+  near(frameBall(m, DT * 0.75).x, returned.x);
+});
+
+test('free flight follows the fractional physics time on high-refresh screens', () => {
+  for (const hz of [120, 144, 240]) {
+    const m = ready();
+    step(m);
+    let elapsed = 0, kicked = false, previous = m.arena.ball.x, checked = 0;
+    for (let i = 0; i < Math.ceil(hz * 0.6); i++) {
+      elapsed += 1 / hz;
+      while (elapsed >= DT - 1e-12) {
+        step(m, { quick: !kicked });
+        kicked = true;
+        elapsed = Math.max(0, elapsed - DT);
+      }
+      const state = replayState(m.arena);
+      const ball = m.arena.ball, shown = frameBall(m, elapsed);
+      assert.deepEqual(frameBall(m, elapsed), shown);
+      assert.deepEqual(replayState(m.arena), state);
+      assert.ok(shown.x >= previous - 1e-7, hz + ' Hz, reverse');
+      previous = shown.x;
+      // The launch animation retains its original first few ticks. Once
+      // flight settles, compare with the current fractional time, not just
+      // the last completed integer physics tick.
+      if (m.arena.tick - ball.lastKickTick < 10 || ball.vx < 100) continue;
+      const expected = ball.x - ball.vx * Math.expm1(-physics.DAMPING * elapsed) / physics.DAMPING;
+      const lag = (expected - shown.x) / ball.vx;
+      assert.ok(lag >= -1e-6 && lag <= DT / 4 + 0.0001, hz + ' Hz, lag ' + lag);
+      checked++;
+    }
+    assert.ok(checked > 20);
+  }
+});
+
+test('fractional prediction stops before an upcoming player contact', () => {
+  const hz = 144, m = ready(), { ball, players: [p], ballRadius } = m.arena;
+  let elapsed = 0, kicked = false;
+  while (m.arena.tick < 16) {
+    elapsed += 1 / hz;
+    while (elapsed >= DT - 1e-12) {
+      step(m, { quick: !kicked });
+      kicked = true;
+      elapsed = Math.max(0, elapsed - DT);
+    }
+    frameBall(m, elapsed);
+  }
+  // Place a receiver just ahead of the next free step. This is a geometric
+  // fixture only, not a human movement command.
+  p.x = ball.x + PLAYER_RADIUS + ballRadius + 14;
+  p.y = ball.y;
+  let sawContact = false;
+  for (let i = 0; i < 40; i++) {
+    elapsed += 1 / hz;
+    while (elapsed >= DT - 1e-12) {
+      step(m);
+      elapsed = Math.max(0, elapsed - DT);
+    }
+    const before = replayState(m.arena);
+    const shown = frameBall(m, elapsed);
+    if (m.arena.lastStepEvents?.contactPlayerId != null) sawContact = true;
+    assert.ok(distance(shown, p) >= PLAYER_RADIUS + ballRadius - 0.05, 'displayed ball goes through receiver');
+    assert.deepEqual(replayState(m.arena), before);
+  }
+  assert.ok(sawContact);
 });

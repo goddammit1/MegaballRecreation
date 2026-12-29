@@ -1,4 +1,4 @@
-import { DT } from './arena.js';
+import { DT, physics } from './arena.js';
 import { FIELD, GOAL_TOP, GOAL_BOTTOM } from './config.js';
 import { THEMES, createAssetStore } from './theme.js';
 
@@ -17,6 +17,55 @@ function follow(current, target, limit, blend) {
   const next = current + (target - current) * blend;
   const settled = Math.abs(target - next) < 0.05 ? target : next;
   return Math.max(-limit, Math.min(limit, settled));
+}
+
+// Intermediate frames must not bridge a collision or pass through a player.
+// Test the whole segment once so later draws in the same tick cannot go back.
+function clearFlight(arena, from, to) {
+  const { tick, lastStepEvents: event, players, ballRadius } = arena;
+  if (to.lastWallBounceTick === tick ||
+      (event?.tick === tick && (event.contactPlayerId != null || event.concedingTeam))) return false;
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const d2 = dx * dx + dy * dy;
+  if (!d2 || dx * to.vx + dy * to.vy < 0) return false;
+  for (const p of players) {
+    const px = p.x - from.x, py = p.y - from.y;
+    const t = Math.max(0, Math.min(1, (px * dx + py * dy) / d2));
+    if ((px - dx * t) ** 2 + (py - dy * t) ** 2 < (p.r + ballRadius) ** 2) return false;
+  }
+  return true;
+}
+
+// Display-only free-flight plan. Never extrapolate through an uncertain contact,
+// across a board or into the goal opening. Player reach is expanded by its
+// maximum motion over one tick; no future controls or unprocessed kicks.
+function freeFlightPlan(arena, shown) {
+  const b = arena.ball;
+  const speed = Math.hypot(b.vx, b.vy);
+  if (!(speed > 1e-6) || !arena.predictBallPath) return null;
+  const travel = -Math.expm1(-physics.DAMPING * DT) / physics.DAMPING;
+  const dx = b.vx * travel, dy = b.vy * travel;
+  const ox = shown.x - b.x, oy = shown.y - b.y;
+  const end = { x: b.x + dx, y: b.y + dy };
+  const predicted = arena.predictBallPath(DT, 1, 1)[0];
+  if (!predicted || predicted.concedingTeam ||
+      Math.hypot(predicted.x - end.x, predicted.y - end.y) > 1e-5) return null;
+  const insetX = physics.END_INSET * FIELD.width + Math.abs(ox);
+  const insetY = physics.INSET * FIELD.width + Math.abs(oy);
+  if (Math.min(b.x,end.x) < insetX || Math.max(b.x,end.x) > FIELD.width-insetX ||
+      Math.min(b.y,end.y) < insetY || Math.max(b.y,end.y) > FIELD.height-insetY) return null;
+  // Bound possible next-frame contacts for the whole swept segment, allowing
+  // any direction of the next human/bot movement and small solver corrections.
+  const length2 = dx*dx + dy*dy;
+  const visual = Math.hypot(ox,oy);
+  for (const p of arena.players) {
+    const px = p.x-b.x, py = p.y-b.y;
+    const t = Math.max(0, Math.min(1, (px*dx+py*dy)/length2));
+    const maxMove = Math.max(p.sprintSpeed || 0.1404, Math.hypot(p.vx || 0,p.vy || 0)) * FIELD.width * DT;
+    const radius = p.r + arena.ballRadius + 2*maxMove + visual + 0.1;
+    if ((px-dx*t)**2 + (py-dy*t)**2 <= radius**2) return null;
+  }
+  return { x:b.x, y:b.y, vx:b.vx, vy:b.vy, ox, oy };
 }
 
 export class GameRenderer {
@@ -51,23 +100,92 @@ export class GameRenderer {
     this.cssH = h;
   }
 
-  cameraPosition(players, ball, dt) {
+  updateCamera({ players, ball }, dt) {
     // Smooth the midpoint before limiting travel at the sides of the pitch.
     const blend = dt === undefined ? 1 : -Math.expm1(-2.25 * dt);
     const x = follow(this.panX, (players[0].x + ball.x - FIELD.width) / 2, PAN_X, blend);
     const y = follow(this.panY, (players[0].y + ball.y - FIELD.height) / 2, PAN_Y, blend);
-    return { x, y };
-  }
-
-  updateCamera({ players, ball }, dt) {
-    const { x, y } = this.cameraPosition(players, ball, dt);
     const changed = x !== this.panX || y !== this.panY;
     this.panX = x;
     this.panY = y;
     return changed;
   }
 
-  render({ players, ball, time = 0, match, cameraDt = 0, hideHud = false, hideFinishedBanner = false }) {
+  updateMatch(match, ball, dt) {
+    const { arena, phase } = match;
+    this.updateCamera({ players: arena.players, ball }, dt);
+    // The arena mutates its ball in place. Keep only the two actual displayed
+    // poses, after the fixed-tick kick, deflection and crowd rules have run.
+    const continuous = dt && this.view?.arena === arena && this.view.tick + 1 === arena.tick &&
+      (phase === 'playing' || phase === 'goal');
+    this.previousView = continuous && clearFlight(arena, this.view.ball, ball) ? this.view : null;
+    if (!continuous || !this.previousView || ball.lastKickTick === arena.tick ||
+        arena.lastStepEvents?.contactPlayerId != null) this.ballMotionStart = arena.tick;
+    const age = arena.tick - (this.ballMotionStart ?? arena.tick);
+    // Keep the accepted first three ticks of each launch. In a long clean
+    // flight, gradually reduce the visual delay over the next six ticks.
+    const blend = Math.max(0, Math.min(1, (age-3)/6));
+    const advance = blend*blend*(3-2*blend);
+    const forecast = this.previousView && phase === 'playing' && age >= 3
+      ? freeFlightPlan(arena,ball) : null;
+    this.view = { arena, tick: arena.tick, ball: { ...ball }, x: this.panX, y: this.panY, age, advance, forecast };
+    if (!continuous) {
+      this.drawPhase = this.lastElapsed = 0;
+      this.fastBallRefresh = false;
+    }
+  }
+
+  sampleView(elapsed) {
+    const now = this.view, prev = this.previousView;
+    // At 60 Hz a frame lands on the same fraction of each tick. Use the
+    // complete pose there. Extra refreshes divide the distance between poses
+    // without extrapolating past a player, a post or the boards.
+    if (this.drawn !== now) {
+      const interval = DT + elapsed - this.lastElapsed;
+      this.fastBallRefresh = interval > 0.002 && interval < DT - 0.0005 &&
+        this.drawn?.arena === now.arena && now.tick === this.drawn.tick + 1;
+      if (interval >= DT - 0.0005) {
+        this.drawPhase = elapsed;
+      } else {
+        // A 144 Hz screen takes 12 refreshes to line up with 60 Hz again.
+        // Estimate the latest refresh phase in that cycle so frames are
+        // evenly spaced even if a kick begins on the first refresh.
+        for (let i = 1; i <= 12; i++) {
+          const phase = (elapsed + i * interval + 1e-8) % DT - 1e-8;
+          this.drawPhase = Math.max(this.drawPhase, phase);
+        }
+      }
+    }
+    this.drawPhase = Math.max(this.drawPhase, elapsed);
+    this.lastElapsed = elapsed;
+    this.drawn = now;
+    if (!prev) return now;
+    const { ball } = now;
+    const t = 1 - (this.drawPhase - elapsed) / DT;
+    const mix = (a, b) => a + (b - a) * t;
+    const x = mix(prev.x, now.x), y = mix(prev.y, now.y);
+    const blend = Math.max(0, Math.min(1, (now.age + elapsed/DT - 3)/6));
+    const advance = blend*blend*(3-2*blend);
+    if (!this.fastBallRefresh || !advance) {
+      if (elapsed === this.drawPhase) return now;
+      return { ball: { ...ball, x: mix(prev.ball.x, ball.x), y: mix(prev.ball.y, ball.y) }, x, y };
+    }
+    const lag = this.drawPhase + (Math.min(this.drawPhase, DT/4) - this.drawPhase) * advance;
+    const u = Math.max(-DT, Math.min(DT, elapsed-lag));
+    if (u <= 0) {
+      const q = 1 + u/DT;
+      return { ball: {...ball, x:prev.ball.x+(ball.x-prev.ball.x)*q, y:prev.ball.y+(ball.y-prev.ball.y)*q}, x,y };
+    }
+    const f = now.forecast;
+    // Uncertain next contact: use the already processed pose, never invent a
+    // kick or a reflection. The previously safe part remains interpolated.
+    if (!f) return {ball,x,y};
+    const travel = -Math.expm1(-physics.DAMPING*u)/physics.DAMPING;
+    const fade = 0.55**(u/DT);
+    return { ball:{...ball,x:f.x+f.vx*travel+f.ox*fade,y:f.y+f.vy*travel+f.oy*fade}, x,y };
+  }
+
+  render({ players, ball, time = 0, match, elapsed, hideHud = false, hideFinishedBanner = false }) {
     this.resize();
 
     const ctx = this.ctx;
@@ -86,9 +204,8 @@ export class GameRenderer {
     const marginY = (ch / scale - FIELD.height) / 2;
     const maxY = Math.max(0, marginY - 16);
     const spectator = match && !match.human;
-    // Sample follow motion on the same clock as the ball without advancing
-    // the camera twice when the screen refreshes faster than the simulation.
-    const pan = spectator ? { x: 0, y: 0 } : this.cameraPosition(players, ball, cameraDt);
+    const view = elapsed === undefined ? { ball, x: this.panX, y: this.panY } : this.sampleView(elapsed);
+    const pan = spectator ? { x: 0, y: 0 } : view;
     const offsetX = (cw - FIELD.width * scale) / 2 - pan.x * scale;
     const offsetY = (marginY - Math.max(-maxY, Math.min(maxY, pan.y))) * scale;
     ctx.translate(offsetX, offsetY);
@@ -102,7 +219,7 @@ export class GameRenderer {
     for (const player of players) {
       this._drawPlayer(ctx, player, time, !match || (match.human && player === players[0]));
     }
-    this._drawBall(ctx, ball);
+    this._drawBall(ctx, view.ball);
     this._drawGoals(ctx, true);
 
     const overlayImg = this.assets.get(this.theme.assets.pitchOverlay);

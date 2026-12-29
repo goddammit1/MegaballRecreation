@@ -1,7 +1,7 @@
 import { createMatch } from './match.js';
 import { DT, physics } from './arena.js';
 import { GameRenderer } from './renderer.js';
-import { displayBall, frameBall } from './gameplay.js';
+import { displayBall } from './gameplay.js';
 import { recordMatchResult, saveProfile } from './profile.js';
 import { BOT_LABELS, BOT_TIERS } from './bot_tiers.js';
 import { load3v3Assets, resolveBotTag, buildReplayPolicyMeta } from './bots_3v3.mjs';
@@ -195,7 +195,7 @@ function startActiveMatch(cfg) {
   badge.classList.toggle('h1-recording', !!recorder);
   recorderStatus();
 
-  renderer.updateCamera(match.arena);
+  renderer.updateMatch(match, match.arena.ball);
   setAppState('playing');
   canvas.focus();
   wake();
@@ -259,8 +259,7 @@ function render() {
   const players = match.arena.players.map(p => ({ ...p, kickRing: null, strikeFlash: null }));
   renderer.render({
     players,
-    ball: frameBall(match, elapsed),
-    cameraDt: elapsed,
+    elapsed,
     match,
     time: match.arena.tick * DT,
     hideHud: appState === 'role_select',
@@ -306,7 +305,7 @@ function animate(now) {
         release
       });
       const shownBall = displayBall(previous, match, DT, physics.DAMPING);
-      renderer.updateCamera({ players: match.arena.players, ball: shownBall }, DT, match.phase);
+      renderer.updateMatch(match, shownBall, DT);
       elapsed -= DT;
       if (match.phase === 'finished') {
         frame = null;

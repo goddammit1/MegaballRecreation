@@ -2,7 +2,7 @@
 // format. All modules and assets are embedded by pack.py, including H1.
 import { createMatch } from '../../../prototype/js/match.js';
 import { GameRenderer } from '../../../prototype/js/renderer.js';
-import { displayBall, frameBall } from '../../../prototype/js/gameplay.js';
+import { displayBall } from '../../../prototype/js/gameplay.js';
 import { DT, physics } from '../../../prototype/js/arena.js';
 import { seeded } from '../../../prototype/js/h1_controller.js';
 import { make3v3Factory } from '../../../prototype/js/bots_3v3.mjs';
@@ -68,7 +68,7 @@ function show(){
 }
 function render(){
   if(!match)return;
-  renderer.render({players:match.arena.players,ball:frameBall(match,elapsed),match,cameraDt:elapsed,
+  renderer.render({players:match.arena.players,match,elapsed,
     time:match.arena.tick*DT,hideHud:state!=='playing'});
 }
 function canLeave(){
@@ -90,7 +90,7 @@ function start(){
   elapsed=0;
   $('blueTag').textContent=(human?'Вы + ':'')+BOT_LABELS[tags[0]];
   $('redTag').textContent=BOT_LABELS[tags[1]]+(recorder?' · REC':'');
-  renderer.updateCamera(match.arena);
+  renderer.updateMatch(match,match.arena.ball);
   state='playing';show();render();frame=requestAnimationFrame(loop);
 }
 function toggle(){
@@ -115,7 +115,7 @@ function loop(now){
       charging:keys.has('KeyE'),quick,release});
     quick=release=false;
     const shown=displayBall(prev,match,DT,physics.DAMPING);
-    renderer.updateCamera({players:match.arena.players,ball:shown},DT);
+    renderer.updateMatch(match,shown,DT);
     elapsed-=DT;
     if(match.phase==='finished'){
       match.recorder?.finish(match);
