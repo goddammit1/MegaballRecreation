@@ -158,7 +158,9 @@ test('an immediate rebound stays inside the pitch and drops the launch correctio
   const rebound = step(m);
   assert.equal(ball.lastWallBounceTick, m.arena.tick);
   assert.strictEqual(rebound, ball);
-  near(frameBall(m, DT / 2).y, ball.y);
+  const halfTravel = -Math.expm1(-physics.DAMPING * DT / 2) / physics.DAMPING;
+  near(frameBall(m, DT / 2).y, ball.y + ball.vy * halfTravel);
+  assert.ok(frameBall(m, DT / 2).y > ball.y);
   const y = ball.y;
   assert.ok(step(m).y > y);
 });
@@ -220,7 +222,7 @@ test('free flight follows the fractional physics time on high-refresh screens', 
       if (m.arena.tick - ball.lastKickTick < 10 || ball.vx < 100) continue;
       const expected = ball.x - ball.vx * Math.expm1(-physics.DAMPING * elapsed) / physics.DAMPING;
       const lag = (expected - shown.x) / ball.vx;
-      assert.ok(lag >= -1e-6 && lag <= DT / 4 + 0.0001, hz + ' Hz, lag ' + lag);
+      assert.ok(lag >= -1e-6 && lag <= 0.001, hz + ' Hz, lag ' + lag);
       checked++;
     }
     assert.ok(checked > 20);
@@ -257,4 +259,83 @@ test('fractional prediction stops before an upcoming player contact', () => {
     assert.deepEqual(replayState(m.arena), before);
   }
   assert.ok(sawContact);
+});
+
+test('kicking 1 px from the sideline keeps displayBall inside the pitch', () => {
+  const m = ready();
+  const { ball, players: [p] } = m.arena;
+  const wall = physics.INSET * FIELD.width;
+  p.x = ball.x;
+  p.y = ball.y + 55;
+  step(m, { quick: true });
+  for (let i = 0; i < 200 && ball.y > wall + 2; i++) step(m);
+  assert.ok(ball.y <= wall + 2);
+  p.y = ball.y + 55;
+  const shown = step(m, { quick: true });
+  assert.equal(ball.lastKickTick, m.arena.tick);
+  assert.ok(shown.y >= wall - 1e-8, `shown.y=${shown.y} < wall=${wall}`);
+});
+
+test('60 Hz browser rAF jitter stays smooth without lagging or rubber-banding', () => {
+  const m = ready();
+  step(m);
+  let elapsed = 0, kicked = false, prevX = m.arena.ball.x;
+  const jitters = [-0.6, 0.7, -0.7, 0.6, -0.4, 0.5, -0.8, 0.8, -0.5, 0.4];
+  for (let f = 0; f < 40; f++) {
+    elapsed += DT + jitters[f % jitters.length] / 1000;
+    while (elapsed >= DT) {
+      step(m, !kicked && f >= 3 ? { quick: true } : {});
+      if (!kicked && f >= 3) kicked = true;
+      elapsed -= DT;
+    }
+    const v = frameBall(m, elapsed);
+    const b = m.arena.ball;
+    if (kicked && f > 4) {
+      const dx = v.x - prevX;
+      assert.ok(dx > 4.0 && dx < 11.0, `60 Hz jitter step out of range at f=${f}: ${dx}`);
+      const expected = b.x - b.vx * Math.expm1(-physics.DAMPING * elapsed) / physics.DAMPING;
+      assert.ok(Math.abs(expected - v.x) < 1.0, `60 Hz jitter lag at f=${f}: ${expected - v.x}`);
+    }
+    prevX = v.x;
+  }
+});
+
+test('144 Hz wall rebound and frame-drop recovery stay smooth without freezing', () => {
+  const m = ready();
+  const { ball, players: [p] } = m.arena;
+  let elapsed = 0;
+  const interval = 1 / 144;
+  for (let w = 0; w < 10; w++) {
+    elapsed += interval;
+    while (elapsed >= DT - 1e-12) {
+      step(m);
+      elapsed = Math.max(0, elapsed - DT);
+    }
+    frameBall(m, elapsed);
+  }
+  for (let k = 0; k < 2; k++) {
+    p.x = ball.x;
+    p.y = ball.y + 55;
+    step(m, { quick: true });
+    for (let s = 0; s < 30 && ball.y > 90; s++) step(m);
+  }
+  p.y = 700;
+  elapsed = 0;
+  let prevY = ball.y, sawBounce = false;
+  for (let f = 0; f < 40; f++) {
+    const dt = f === 28 ? 0.035 : interval;
+    elapsed += dt;
+    while (elapsed >= DT - 1e-12) {
+      step(m);
+      elapsed = Math.max(0, elapsed - DT);
+    }
+    const v = frameBall(m, elapsed);
+    if (ball.lastWallBounceTick === m.arena.tick) sawBounce = true;
+    if (f > 0) {
+      assert.ok(Math.abs(v.y - prevY) > 0.5, `freeze at f=${f}, dy=${v.y - prevY}`);
+    }
+    assert.ok(v.y >= physics.INSET * FIELD.width - 1e-7);
+    prevY = v.y;
+  }
+  assert.ok(sawBounce);
 });

@@ -13,59 +13,143 @@ const POV_SCALE = 1669.5 / FIELD.width;
 const PAN_X = 60 / POV_SCALE;
 const PAN_Y = 108 / POV_SCALE;
 
+// Ball boundary limits used to prevent visual launch offsets from leaving the pitch.
+const WALL_Y_MIN = physics.INSET * FIELD.width;
+const WALL_Y_MAX = FIELD.height - WALL_Y_MIN;
+const WALL_X_MIN = physics.END_INSET * FIELD.width;
+const WALL_X_MAX = FIELD.width - WALL_X_MIN;
+const BALL_CONTACT_R = physics.BALL_RADIUS * FIELD.width;
+const POST_CLEAR = FIELD.postRadius + BALL_CONTACT_R;
+const NET_DEPTH = FIELD.postOffset + FIELD.goalDepth - BALL_CONTACT_R;
+const NET_SIDE = Math.sqrt(POST_CLEAR ** 2 - FIELD.postOffset ** 2);
+
+// Critically damped high-refresh launch easing parameters. Preserves smooth
+// monotonic acceleration over the first 3 ticks while converging to zero lag.
+const LAUNCH_LAM = 0.60;
+const LAUNCH_SLOPE = 0.45;
+
 function follow(current, target, limit, blend) {
   const next = current + (target - current) * blend;
   const settled = Math.abs(target - next) < 0.05 ? target : next;
   return Math.max(-limit, Math.min(limit, settled));
 }
 
-// Intermediate frames must not bridge a collision or pass through a player.
-// Test the whole segment once so later draws in the same tick cannot go back.
-function clearFlight(arena, from, to) {
-  const { tick, lastStepEvents: event, players, ballRadius } = arena;
-  if (to.lastWallBounceTick === tick ||
-      (event?.tick === tick && (event.contactPlayerId != null || event.concedingTeam))) return false;
-  const dx = to.x - from.x, dy = to.y - from.y;
-  const d2 = dx * dx + dy * dy;
-  if (!d2 || dx * to.vx + dy * to.vy < 0) return false;
-  for (const p of players) {
-    const px = p.x - from.x, py = p.y - from.y;
-    const t = Math.max(0, Math.min(1, (px * dx + py * dy) / d2));
-    if ((px - dx * t) ** 2 + (py - dy * t) ** 2 < (p.r + ballRadius) ** 2) return false;
+function insideBallBounds(x, y) {
+  if (x < 0 || x > FIELD.width) {
+    return x >= -NET_DEPTH && x <= FIELD.width + NET_DEPTH &&
+      y >= GOAL_TOP + NET_SIDE && y <= GOAL_BOTTOM - NET_SIDE;
+  }
+  if (y < WALL_Y_MIN || y > WALL_Y_MAX) return false;
+  if ((y <= GOAL_TOP || y >= GOAL_BOTTOM) && (x < WALL_X_MIN || x > WALL_X_MAX)) return false;
+  if (x < POST_CLEAR || x > FIELD.width - POST_CLEAR) {
+    const px = x < FIELD.width / 2 ? -FIELD.postOffset : FIELD.width + FIELD.postOffset;
+    const py = y < FIELD.height / 2 ? GOAL_TOP : GOAL_BOTTOM;
+    if (Math.hypot(x - px, y - py) < POST_CLEAR) return false;
   }
   return true;
 }
 
-// Display-only free-flight plan. Never extrapolate through an uncertain contact,
-// across a board or into the goal opening. Player reach is expanded by its
-// maximum motion over one tick; no future controls or unprocessed kicks.
-function freeFlightPlan(arena, shown) {
+// Maximum displacement a player can achieve over one physics tick (doubled when
+// another player is close enough to push them in the contact solver).
+function playerReach(p, players) {
+  const maxMove = Math.max(p.sprintSpeed || 0.1404, Math.hypot(p.vx || 0, p.vy || 0)) * FIELD.width * DT;
+  for (const q of players) {
+    if (q === p) continue;
+    const crowd = p.r + q.r + 2 * maxMove;
+    if ((p.x - q.x) ** 2 + (p.y - q.y) ** 2 <= crowd * crowd) return 2 * maxMove;
+  }
+  return maxMove;
+}
+
+// Display-only deterministic free-flight plan over [0, DT].
+// Tracks straight motion AND deterministic wall/post/net rebounds, while
+// computing the exact safe time horizon uSafe before any player can interfere.
+function buildFlightPlan(arena, shown, phase) {
   const b = arena.ball;
   const speed = Math.hypot(b.vx, b.vy);
-  if (!(speed > 1e-6) || !arena.predictBallPath) return null;
+  if ((phase !== 'playing' && phase !== 'goal') || !(speed > 1e-6) || !arena.predictBallPath) return null;
   const travel = -Math.expm1(-physics.DAMPING * DT) / physics.DAMPING;
   const dx = b.vx * travel, dy = b.vy * travel;
-  const ox = shown.x - b.x, oy = shown.y - b.y;
-  const end = { x: b.x + dx, y: b.y + dy };
-  const predicted = arena.predictBallPath(DT, 1, 1)[0];
-  if (!predicted || predicted.concedingTeam ||
-      Math.hypot(predicted.x - end.x, predicted.y - end.y) > 1e-5) return null;
-  const insetX = physics.END_INSET * FIELD.width + Math.abs(ox);
-  const insetY = physics.INSET * FIELD.width + Math.abs(oy);
-  if (Math.min(b.x,end.x) < insetX || Math.max(b.x,end.x) > FIELD.width-insetX ||
-      Math.min(b.y,end.y) < insetY || Math.max(b.y,end.y) > FIELD.height-insetY) return null;
-  // Bound possible next-frame contacts for the whole swept segment, allowing
-  // any direction of the next human/bot movement and small solver corrections.
-  const length2 = dx*dx + dy*dy;
-  const visual = Math.hypot(ox,oy);
-  for (const p of arena.players) {
-    const px = p.x-b.x, py = p.y-b.y;
-    const t = Math.max(0, Math.min(1, (px*dx+py*dy)/length2));
-    const maxMove = Math.max(p.sprintSpeed || 0.1404, Math.hypot(p.vx || 0,p.vy || 0)) * FIELD.width * DT;
-    const radius = p.r + arena.ballRadius + 2*maxMove + visual + 0.1;
-    if ((px-dx*t)**2 + (py-dy*t)**2 <= radius**2) return null;
+  const end = arena.predictBallPath(DT, 1, 1)[0];
+  if (!end) return null;
+  const straight = !end.concedingTeam && Math.hypot(end.x - (b.x + dx), end.y - (b.y + dy)) <= 1e-5;
+  const players = arena.players;
+  const ballR = arena.ballRadius;
+  let uSafe = DT;
+
+  if (straight) {
+    const ux = b.vx / speed, uy = b.vy / speed;
+    const segLen = speed * travel;
+    for (const p of players) {
+      const reach = playerReach(p, players);
+      const sep = p.r + ballR;
+      const forbid = sep + reach + 0.1;
+      const rx = b.x - p.x, ry = b.y - p.y;
+      const d0 = Math.hypot(rx, ry);
+      const dEnd = Math.hypot(b.x + dx - p.x, b.y + dy - p.y);
+      // If ball starts clear (or at contact separation) and escapes faster than
+      // the player can chase, no contact is possible during this tick.
+      if (d0 >= sep - 0.05 && rx * ux + ry * uy >= 0 && dEnd >= forbid) continue;
+      if (d0 <= forbid) {
+        uSafe = 0;
+        break;
+      }
+      const proj = -(rx * ux + ry * uy);
+      if (proj <= 0) continue;
+      const perp2 = d0 * d0 - proj * proj;
+      const r2 = forbid * forbid;
+      if (perp2 >= r2) continue;
+      const sHit = proj - Math.sqrt(r2 - perp2);
+      if (sHit < segLen) {
+        const frac = Math.max(0, sHit) * physics.DAMPING / speed;
+        const uHit = frac >= 1 ? DT : -Math.log1p(-frac) / physics.DAMPING;
+        if (uHit < uSafe) uSafe = uHit;
+      }
+    }
+  } else {
+    const safeAt = (pt) => {
+      for (const p of players) {
+        const reach = playerReach(p, players);
+        const forbid = p.r + ballR + reach + 0.1;
+        if ((pt.x - p.x) ** 2 + (pt.y - p.y) ** 2 <= forbid * forbid) return false;
+      }
+      return true;
+    };
+    if (!safeAt(b)) {
+      uSafe = 0;
+    } else {
+      for (let k = 1; k <= 4; k++) {
+        const pt = k === 4 ? end : arena.predictBallPath(DT * k / 4, 1, 1)[0];
+        if (!pt || !safeAt(pt)) {
+          let lo = DT * (k - 1) / 4, hi = DT * k / 4;
+          for (let j = 0; j < 6; j++) {
+            const mid = (lo + hi) / 2;
+            const mpt = arena.predictBallPath(mid, 1, 1)[0];
+            if (mpt && safeAt(mpt)) lo = mid;
+            else hi = mid;
+          }
+          uSafe = lo;
+          break;
+        }
+      }
+    }
   }
-  return { x:b.x, y:b.y, vx:b.vx, vy:b.vy, ox, oy };
+  const ox = shown.x - b.x, oy = shown.y - b.y;
+  return { x: b.x, y: b.y, vx: b.vx, vy: b.vy, speed, straight, uSafe, ox, oy };
+}
+
+function evalFlightPlan(arena, plan, u) {
+  if (!(u > 0) || !plan) return { x: arena.ball.x, y: arena.ball.y, bounced: false };
+  const clamped = Math.min(u, plan.uSafe);
+  if (!(clamped > 0)) return { x: plan.x, y: plan.y, bounced: false };
+  const travel = -Math.expm1(-physics.DAMPING * clamped) / physics.DAMPING;
+  const lineX = plan.x + plan.vx * travel;
+  const lineY = plan.y + plan.vy * travel;
+  if (plan.straight) return { x: lineX, y: lineY, bounced: false };
+  const pt = arena.predictBallPath(clamped, 1, 1)[0];
+  if (!pt) return { x: plan.x, y: plan.y, bounced: false };
+  const bounced = Boolean(pt.concedingTeam) || Math.hypot(pt.x - lineX, pt.y - lineY) > 1e-4;
+  return { x: pt.x, y: pt.y, bounced };
 }
 
 export class GameRenderer {
@@ -100,11 +184,16 @@ export class GameRenderer {
     this.cssH = h;
   }
 
-  updateCamera({ players, ball }, dt) {
+  cameraPosition(players, ball, dt) {
     // Smooth the midpoint before limiting travel at the sides of the pitch.
     const blend = dt === undefined ? 1 : -Math.expm1(-2.25 * dt);
     const x = follow(this.panX, (players[0].x + ball.x - FIELD.width) / 2, PAN_X, blend);
     const y = follow(this.panY, (players[0].y + ball.y - FIELD.height) / 2, PAN_Y, blend);
+    return { x, y };
+  }
+
+  updateCamera({ players, ball }, dt) {
+    const { x, y } = this.cameraPosition(players, ball, dt);
     const changed = x !== this.panX || y !== this.panY;
     this.panX = x;
     this.panY = y;
@@ -113,76 +202,186 @@ export class GameRenderer {
 
   updateMatch(match, ball, dt) {
     const { arena, phase } = match;
+    const prevView = this.view;
+    const prevPhys = prevView?.arena === arena ? prevView.phys : null;
     this.updateCamera({ players: arena.players, ball }, dt);
-    // The arena mutates its ball in place. Keep only the two actual displayed
-    // poses, after the fixed-tick kick, deflection and crowd rules have run.
-    const continuous = dt && this.view?.arena === arena && this.view.tick + 1 === arena.tick &&
-      (phase === 'playing' || phase === 'goal');
-    this.previousView = continuous && clearFlight(arena, this.view.ball, ball) ? this.view : null;
-    if (!continuous || !this.previousView || ball.lastKickTick === arena.tick ||
-        arena.lastStepEvents?.contactPlayerId != null) this.ballMotionStart = arena.tick;
-    const age = arena.tick - (this.ballMotionStart ?? arena.tick);
-    // Keep the accepted first three ticks of each launch. In a long clean
-    // flight, gradually reduce the visual delay over the next six ticks.
-    const blend = Math.max(0, Math.min(1, (age-3)/6));
-    const advance = blend*blend*(3-2*blend);
-    const forecast = this.previousView && phase === 'playing' && age >= 3
-      ? freeFlightPlan(arena,ball) : null;
-    this.view = { arena, tick: arena.tick, ball: { ...ball }, x: this.panX, y: this.panY, age, advance, forecast };
+    const continuous = Boolean(dt && prevView?.arena === arena && prevView.tick + 1 === arena.tick &&
+      (phase === 'playing' || phase === 'goal'));
+    const phys = { x: arena.ball.x, y: arena.ball.y, vx: arena.ball.vx, vy: arena.ball.vy };
+    const ox = ball.x - phys.x, oy = ball.y - phys.y;
+    const plan = buildFlightPlan(arena, ball, phase);
+    const event = arena.lastStepEvents?.tick === arena.tick ? arena.lastStepEvents : null;
+
+    if (!continuous || arena.ball.lastWallBounceTick === arena.tick || event?.concedingTeam) {
+      this.launch = null;
+    } else if (arena.ball.lastKickTick === arena.tick) {
+      const oLen = Math.hypot(ox, oy);
+      const speed = Math.hypot(phys.vx, phys.vy);
+      if (oLen > 1e-6 && speed > 1e-6) {
+        const nx = phys.vx / speed, ny = phys.vy / speed;
+        const stepX = prevPhys ? phys.x - prevPhys.x : 0;
+        const stepY = prevPhys ? phys.y - prevPhys.y : 0;
+        const travel = -Math.expm1(-physics.DAMPING * DT) / physics.DAMPING;
+        // Preserve only forward momentum already moving along the shot; opposite
+        // or sideways incoming motion must not inflate the launch easing lag.
+        const carried = Math.max(0, stepX * nx + stepY * ny);
+        const gain = Math.max(0, speed * travel - carried);
+        const kickSpeed = gain / travel;
+        this.launch = {
+          kickTick: arena.tick,
+          ox, oy,
+          gainX: nx * gain, gainY: ny * gain,
+          kickVx: nx * kickSpeed, kickVy: ny * kickSpeed,
+          initialized: false,
+          startClock: 0,
+          ax: 0, ay: 0, bx: 0, by: 0
+        };
+      } else {
+        this.launch = null;
+      }
+    } else if (this.launch && (event?.contactPlayerId != null || arena.tick - this.launch.kickTick > 18)) {
+      this.launch = null;
+    }
+
+    this.view = {
+      arena, phase, tick: arena.tick,
+      ball: { ...ball }, phys, ox, oy,
+      x: this.panX, y: this.panY,
+      plan
+    };
     if (!continuous) {
-      this.drawPhase = this.lastElapsed = 0;
-      this.fastBallRefresh = false;
+      this.lastClock = null;
+      this.lastArena = null;
+      this.lastSampled = null;
+      this.phase60 = null;
+      this.dtHistory = [];
+      this.frameInterval = DT;
+      this.drawnTick = -1;
     }
   }
 
   sampleView(elapsed) {
-    const now = this.view, prev = this.previousView;
-    // At 60 Hz a frame lands on the same fraction of each tick. Use the
-    // complete pose there. Extra refreshes divide the distance between poses
-    // without extrapolating past a player, a post or the boards.
-    if (this.drawn !== now) {
-      const interval = DT + elapsed - this.lastElapsed;
-      this.fastBallRefresh = interval > 0.002 && interval < DT - 0.0005 &&
-        this.drawn?.arena === now.arena && now.tick === this.drawn.tick + 1;
-      if (interval >= DT - 0.0005) {
-        this.drawPhase = elapsed;
-      } else {
-        // A 144 Hz screen takes 12 refreshes to line up with 60 Hz again.
-        // Estimate the latest refresh phase in that cycle so frames are
-        // evenly spaced even if a kick begins on the first refresh.
-        for (let i = 1; i <= 12; i++) {
-          const phase = (elapsed + i * interval + 1e-8) % DT - 1e-8;
-          this.drawPhase = Math.max(this.drawPhase, phase);
-        }
+    const now = this.view;
+    if (!now) return null;
+    const clock = now.tick * DT + elapsed;
+    const sameDraw = this.lastArena === now.arena && this.lastClock !== null &&
+      Math.abs(clock - this.lastClock) < 1e-12;
+    if (sameDraw && this.lastSampled) return this.lastSampled;
+
+    const prevDrawnTick = this.drawnTick ?? -1;
+    const sameTick = this.lastArena === now.arena && prevDrawnTick === now.tick;
+    const tickJump = this.lastArena === now.arena && prevDrawnTick >= 0 && now.tick > prevDrawnTick + 2;
+    if (this.lastArena === now.arena && this.lastClock !== null) {
+      const frameDt = clock - this.lastClock;
+      if (frameDt > 0.0005 && frameDt < 0.05) {
+        if (!this.dtHistory) this.dtHistory = [];
+        this.dtHistory.push(frameDt);
+        if (this.dtHistory.length > 7) this.dtHistory.shift();
+        const sorted = [...this.dtHistory].sort((a, b) => a - b);
+        this.frameInterval = sorted[Math.floor(sorted.length / 2)];
       }
     }
-    this.drawPhase = Math.max(this.drawPhase, elapsed);
-    this.lastElapsed = elapsed;
-    this.drawn = now;
-    if (!prev) return now;
-    const { ball } = now;
-    const t = 1 - (this.drawPhase - elapsed) / DT;
-    const mix = (a, b) => a + (b - a) * t;
-    const x = mix(prev.x, now.x), y = mix(prev.y, now.y);
-    const blend = Math.max(0, Math.min(1, (now.age + elapsed/DT - 3)/6));
-    const advance = blend*blend*(3-2*blend);
-    if (!this.fastBallRefresh || !advance) {
-      if (elapsed === this.drawPhase) return now;
-      return { ball: { ...ball, x: mix(prev.ball.x, ball.x), y: mix(prev.ball.y, ball.y) }, x, y };
+    this.lastArena = now.arena;
+    this.lastClock = clock;
+    this.drawnTick = now.tick;
+
+    const interval = this.frameInterval ?? DT;
+    const isHighRefresh = interval < DT * 0.92;
+    const plan = now.plan;
+    const b = now.ball;
+
+    // 60 Hz path: steady 60 Hz draws the exact fixed-tick pose (preserving the
+    // calibrated launch sequence); if browser rAF jitter skips a tick, advance
+    // smoothly along free flight so the ball never stalls or double-jumps.
+    if (!isHighRefresh) {
+      if (!sameTick) {
+        this.phase60 = this.phase60 === null || tickJump ? elapsed : Math.min(this.phase60, elapsed);
+      }
+      const uRaw = Math.max(0, elapsed - (this.phase60 ?? elapsed));
+      if (uRaw > 1e-6 && plan && plan.uSafe > 0) {
+        const u = Math.min(uRaw, plan.uSafe);
+        const pos = evalFlightPlan(now.arena, plan, u);
+        const fade = pos.bounced ? 0 : (plan.straight ? 0.55 ** (u / DT) : Math.max(0, 1 - u / DT) * 0.55 ** (u / DT));
+        const ballOut = { ...b, x: pos.x + plan.ox * fade, y: pos.y + plan.oy * fade };
+        const cam = this.cameraPosition(now.arena.players, ballOut, u);
+        this.lastSampled = { ball: ballOut, x: cam.x, y: cam.y };
+        return this.lastSampled;
+      }
+      this.lastSampled = now;
+      return now;
     }
-    const lag = this.drawPhase + (Math.min(this.drawPhase, DT/4) - this.drawPhase) * advance;
-    const u = Math.max(-DT, Math.min(DT, elapsed-lag));
-    if (u <= 0) {
-      const q = 1 + u/DT;
-      return { ball: {...ball, x:prev.ball.x+(ball.x-prev.ball.x)*q, y:prev.ball.y+(ball.y-prev.ball.y)*q}, x,y };
+
+    // High-refresh (>60 Hz) path: track continuous physical flight with zero
+    // steady-state lag up to the player-safe horizon uSafe.
+    const uUsed = plan && plan.uSafe > 0 && elapsed > 0 ? Math.min(elapsed, plan.uSafe) : 0;
+    const pos = uUsed > 0 ? evalFlightPlan(now.arena, plan, uUsed) : { x: now.phys.x, y: now.phys.y, bounced: false };
+    let outX = pos.x, outY = pos.y;
+
+    const L = this.launch;
+    if (L) {
+      if (pos.bounced || (now.tick > L.kickTick && (!plan || plan.uSafe <= 1e-6))) {
+        this.launch = null;
+      } else {
+        if (!L.initialized) {
+          const r = Math.min(1, interval / DT);
+          L.initialized = true;
+          L.startClock = now.tick * DT + uUsed;
+          const kickTravel0 = -Math.expm1(-physics.DAMPING * uUsed) / physics.DAMPING;
+          L.ax = r * L.ox - L.kickVx * kickTravel0;
+          L.ay = r * L.oy - L.kickVy * kickTravel0;
+          const damp0 = Math.exp(-physics.DAMPING * uUsed);
+          L.bx = LAUNCH_SLOPE * L.gainX - L.kickVx * damp0 * DT + LAUNCH_LAM * L.ax;
+          L.by = LAUNCH_SLOPE * L.gainY - L.kickVy * damp0 * DT + LAUNCH_LAM * L.ay;
+        }
+        const effClock = now.tick * DT + uUsed;
+        const s = Math.max(0, (effClock - L.startClock) / DT);
+        const decay = Math.exp(-LAUNCH_LAM * s);
+        const bounceFade = plan && !plan.straight ? Math.max(0, 1 - uUsed / DT) : 1;
+        const dx = (L.ax + L.bx * s) * decay * bounceFade;
+        const dy = (L.ay + L.by * s) * decay * bounceFade;
+        if (Math.hypot(dx, dy) < 0.01 && s > 1) {
+          this.launch = null;
+        } else {
+          let candX = outX + dx, candY = outY + dy;
+          if (!insideBallBounds(candX, candY)) {
+            let sc = 1;
+            for (let i = 0; i < 8; i++) {
+              sc *= 0.6;
+              if (insideBallBounds(outX + dx * sc, outY + dy * sc)) break;
+            }
+            if (insideBallBounds(outX + dx * sc, outY + dy * sc)) {
+              candX = outX + dx * sc;
+              candY = outY + dy * sc;
+            } else {
+              candX = outX;
+              candY = outY;
+            }
+          }
+          // Never allow positive forward launch lead to enter a player's contact circle.
+          if (dx * now.phys.vx + dy * now.phys.vy > 0) {
+            const ballR = now.arena.ballRadius;
+            for (const p of now.arena.players) {
+              if (Math.hypot(candX - p.x, candY - p.y) < p.r + ballR - 0.01) {
+                candX = outX;
+                candY = outY;
+                break;
+              }
+            }
+          }
+          outX = candX;
+          outY = candY;
+        }
+      }
+    } else if ((now.ox || now.oy) && !pos.bounced) {
+      const fade = (plan && !plan.straight ? Math.max(0, 1 - uUsed / DT) : 1) * (0.55 ** (uUsed / DT));
+      outX += now.ox * fade;
+      outY += now.oy * fade;
     }
-    const f = now.forecast;
-    // Uncertain next contact: use the already processed pose, never invent a
-    // kick or a reflection. The previously safe part remains interpolated.
-    if (!f) return {ball,x,y};
-    const travel = -Math.expm1(-physics.DAMPING*u)/physics.DAMPING;
-    const fade = 0.55**(u/DT);
-    return { ball:{...ball,x:f.x+f.vx*travel+f.ox*fade,y:f.y+f.vy*travel+f.oy*fade}, x,y };
+
+    const ballOut = { ...b, x: outX, y: outY };
+    const cam = this.cameraPosition(now.arena.players, ballOut, elapsed);
+    this.lastSampled = { ball: ballOut, x: cam.x, y: cam.y };
+    return this.lastSampled;
   }
 
   render({ players, ball, time = 0, match, elapsed, hideHud = false, hideFinishedBanner = false }) {
@@ -1441,20 +1640,20 @@ function drawTopScoreboard(ctx, seconds, score, scorer, goalElapsed, overtime = 
   ctx.fill();
   ctx.restore();
 
-  // Left red score cap
-  const redGrad = ctx.createLinearGradient(0, y, 0, y + h);
-  redGrad.addColorStop(0, '#f0161e');
-  redGrad.addColorStop(1, '#cf0008');
-  ctx.fillStyle = redGrad;
-  ctx.beginPath();
-  ctx.roundRect(x, y, capW, h, [r, 0, 0, r]);
-  ctx.fill();
-
-  // Right blue score cap
+  // Left blue score cap (matches blue team on the left side of the pitch)
   const blueGrad = ctx.createLinearGradient(0, y, 0, y + h);
   blueGrad.addColorStop(0, '#1fc0ff');
   blueGrad.addColorStop(1, '#0296e0');
   ctx.fillStyle = blueGrad;
+  ctx.beginPath();
+  ctx.roundRect(x, y, capW, h, [r, 0, 0, r]);
+  ctx.fill();
+
+  // Right red score cap (matches red team on the right side of the pitch)
+  const redGrad = ctx.createLinearGradient(0, y, 0, y + h);
+  redGrad.addColorStop(0, '#f0161e');
+  redGrad.addColorStop(1, '#cf0008');
+  ctx.fillStyle = redGrad;
   ctx.beginPath();
   ctx.roundRect(x + w - capW, y, capW, h, [0, r, r, 0]);
   ctx.fill();
@@ -1495,8 +1694,8 @@ function drawTopScoreboard(ctx, seconds, score, scorer, goalElapsed, overtime = 
     ctx.restore();
   };
 
-  drawScoreNum(score.red, x + capW * 0.5, scorer === 'red');
-  drawScoreNum(score.blue, x + w - capW * 0.5, scorer === 'blue');
+  drawScoreNum(score.blue, x + capW * 0.5, scorer === 'blue');
+  drawScoreNum(score.red, x + w - capW * 0.5, scorer === 'red');
 
   // Center translucent timer text
   const clock = (overtime ? '+' : '') + pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
@@ -2111,11 +2310,11 @@ function drawFinishedBanner(ctx, cx, cy, score, human) {
   ctx.strokeStyle = '#1d2b3a';
   ctx.stroke();
 
-  ctx.fillStyle = '#e60008';
+  ctx.fillStyle = '#0fb2f5';
   ctx.beginPath();
   ctx.roundRect(-86, pillY - 22, 56, 44, [10, 0, 0, 10]);
   ctx.fill();
-  ctx.fillStyle = '#0fb2f5';
+  ctx.fillStyle = '#e60008';
   ctx.beginPath();
   ctx.roundRect(30, pillY - 22, 56, 44, [0, 10, 10, 0]);
   ctx.fill();
@@ -2124,8 +2323,8 @@ function drawFinishedBanner(ctx, cx, cy, score, human) {
   ctx.textBaseline = 'middle';
   ctx.font = '900 24px "Trebuchet MS", Arial, sans-serif';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(score.red, -58, pillY + 1);
+  ctx.fillText(score.blue, -58, pillY + 1);
   ctx.fillText(':', 0, pillY);
-  ctx.fillText(score.blue, 58, pillY + 1);
+  ctx.fillText(score.red, 58, pillY + 1);
   ctx.restore();
 }
