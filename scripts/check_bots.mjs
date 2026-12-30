@@ -5,6 +5,7 @@ import { BOT_TIERS, buildReplayPolicyMeta, load3v3Assets, make3v3Factory, resolv
 import { makeH1Controller } from '../prototype/js/h1_controller.js';
 import { botAssets, readBotFile } from '../prototype/js/node_bots.mjs';
 import { createMatch } from '../prototype/js/match.js';
+import { CARRY } from '../prototype/js/gameplay.js';
 import { createDefaultProfile, loadProfile } from '../prototype/js/profile.js';
 import { createReplayRecorder, sealReplay } from '../prototype/js/replay_record.js';
 import { verifyReplay } from '../prototype/js/replay_verify.js';
@@ -44,17 +45,21 @@ test('migrating a retired level leaves the other team and profile intact', t => 
 
 test('missing or altered weights cannot activate another controller', async t => {
   t.mock.method(console, 'warn', () => {});
-  for (const tier of ['easy', 'hard']) {
-    const path = './js/' + tier + '/weights.json';
+  const cases = [
+    ['easy', './js/easy/weights.json', 'missing', 'H1'],
+    ['H1', './js/freestyle/weights_medium.json', 'altered', 'easy'],
+    ['hard', './js/freestyle/weights.json', 'altered', 'H1']
+  ];
+  for (const [tier, path, mode, fallback] of cases) {
     const assets = await load3v3Assets(async file => {
       if (file !== path) return readBotFile(file);
-      if (tier === 'easy') throw Error('missing');
+      if (mode === 'missing') throw Error('missing');
       return Buffer.concat([await readBotFile(file), Buffer.from(' ')]);
     });
     assert.equal(assets.available[tier], false);
-    assert.equal(assets.available[tier === 'easy' ? 'hard' : 'easy'], true);
-    assert.equal(resolveBotTag(tier, assets), 'H1');
-    assert.throws(() => make3v3Factory([tier, 'H1'], true, seed, assets), /not loaded/);
+    for (const other of BOT_TIERS) if (other !== tier) assert.equal(assets.available[other], true);
+    assert.equal(resolveBotTag(tier, assets), fallback);
+    assert.throws(() => make3v3Factory([tier, fallback], true, seed, assets), /not loaded/);
   }
   await assert.rejects(load3v3Assets(file =>
     file.endsWith('H1.json') ? new Uint8Array() : readBotFile(file)), /mismatch/);
@@ -104,13 +109,21 @@ for (const size of [1, 2, 3]) {
 }
 
 test('3v3 preserves the original 180-tick command sequence for each trained policy', () => {
-  // Recorded before removing the legacy controller, with both sides using
-  // the same trained policy, the standard formation and seed 1234567.
+  // The commands depend on the ball carrier's speed. Each snapshot uses
+  // a clean stock checkout, standard formation, seed 1234567 and no F1.
   const expected = {
-    easy: '6e1e87e306baeeec9618d4110f86aacd282fd728cddbc63de10298c7bb0aeba9',
-    H1: '164a9bfc0a9840e1b999ab6388c8bf51ab81e7aad591f1ba6d65a8026036e2b5',
-    hard: 'f0c99560ea71ec64b6635afef8b30c2c75c1a43602f30c59a7a11daaf4b61a08'
-  };
+    0.108: { // 766920a
+      easy: '6e1e87e306baeeec9618d4110f86aacd282fd728cddbc63de10298c7bb0aeba9',
+      H1: '164a9bfc0a9840e1b999ab6388c8bf51ab81e7aad591f1ba6d65a8026036e2b5',
+      hard: 'f0c99560ea71ec64b6635afef8b30c2c75c1a43602f30c59a7a11daaf4b61a08'
+    },
+    0.10214: { // easy V3 + F1 Medium (v7_plus) + F1 Max (gen_54)
+      easy: '18cb1f5747ac57da6242647b3ef243b2d97f46a431506bb90685bc57fd7156f2',
+      H1: '8fc8239b771bc3e2e08a4f05056a7a6f2a1deb4ee97b455d3796a625b10febd8',
+      hard: 'bcc57c20bd4caf995df15aa7658e6078985bba008277bfea411268e5e74904b0'
+    }
+  }[CARRY.run];
+  assert.ok(expected, 'Missing command snapshot for carry speed ' + CARRY.run);
   for (const tier of BOT_TIERS) {
     const match = createMatch('3v3', false, 3, Math.random, { seed, botTags: [tier, tier] });
     const hash = createHash('sha256');
