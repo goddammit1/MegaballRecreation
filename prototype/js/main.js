@@ -6,6 +6,7 @@ import { recordMatchResult, saveProfile } from './profile.js';
 import { BOT_LABELS, BOT_TIERS } from './bot_tiers.js';
 import { load3v3Assets, resolveBotTag, buildReplayPolicyMeta } from './bots_3v3.mjs';
 import { createReplayRecorder, downloadReplay } from './replay_record.js';
+import { initRatingValueProvider } from './rating/index.js';
 import { createUI } from './ui.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -25,11 +26,14 @@ let gameStats = [];
 let replayQueue = [];
 let exporting = false;
 
-try {
-  assets = await load3v3Assets();
-} catch (error) {
-  console.error('Bot models unavailable:', error);
-}
+const [loadedAssets] = await Promise.all([
+  load3v3Assets().catch(error => {
+    console.error('Bot models unavailable:', error);
+    return null;
+  }),
+  initRatingValueProvider()
+]);
+assets = loadedAssets;
 
 function recorderStatus() {
   const count = replayQueue.length;

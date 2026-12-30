@@ -1,4 +1,5 @@
 import { FIELD, GOAL_TOP, GOAL_BOTTOM } from './config.js';
+import { createRatingEngine } from './rating/index.js';
 
 const W = FIELD.width;
 const CONTROL_WINDOW_TICKS = 18;
@@ -37,9 +38,10 @@ function noOppWithin(players, team, x, y, radius) {
   return true;
 }
 
-export function createMatchStats(initialPlayers = []) {
+export function createMatchStats(initialPlayers = [], options = {}) {
   const playerStats = new Map();
   const goalsLog = [];
+  const ratingEngine = createRatingEngine(options);
   let activeEpisode = null;
   let ownGoalCandidate = null;
   let recentByTeam = { blue: [], red: [] };
@@ -92,6 +94,7 @@ export function createMatchStats(initialPlayers = []) {
   function onKickoff(players) {
     for (const p of players) ensurePlayer(p);
     resetEpisodeState();
+    ratingEngine.onKickoff(players);
   }
 
   function trimRecent(team, tick) {
@@ -229,6 +232,8 @@ export function createMatchStats(initialPlayers = []) {
     // Saves & Interceptions on players who touched or kicked the ball this tick
     const actors = new Set([...kickedIds]);
     if (events.contactPlayerId) actors.add(events.contactPlayerId);
+    const saveIds = new Set();
+    const interceptionIds = new Set();
     for (const actorId of actors) {
       const actor = byId.get(actorId);
       if (!actor) continue;
@@ -245,6 +250,7 @@ export function createMatchStats(initialPlayers = []) {
       ) {
         st.saves++;
         saveCd.set(actorId, events.tick);
+        saveIds.add(actorId);
       } else if (
         prevBallTeam &&
         prevBallTeam !== actor.team &&
@@ -256,9 +262,12 @@ export function createMatchStats(initialPlayers = []) {
         if (events.ballAfter.vx * clearDir > -40 || slowed) {
           st.interceptions++;
           interceptCd.set(actorId, events.tick);
+          interceptionIds.add(actorId);
         }
       }
     }
+
+    ratingEngine.onStep(events, arena, { saveIds, interceptionIds });
 
     // Clear active episode if defending team gains confirmed control or clears ball safely away from own goal
     if (activeEpisode) {
@@ -341,6 +350,7 @@ export function createMatchStats(initialPlayers = []) {
       overtime: Boolean(matchInfo.overtime)
     };
     goalsLog.push(record);
+    ratingEngine.onGoal(concedingTeam, arena, record);
     return record;
   }
 
@@ -348,32 +358,29 @@ export function createMatchStats(initialPlayers = []) {
     return Array.from(playerStats.values(), s => ({ ...s }));
   }
 
-  function getSummary(score, players = []) {
+  function getSummary(score, players = [], meta = {}) {
     for (const p of players) ensurePlayer(p);
-    const winner = score.blue > score.red ? 'blue' : score.red > score.blue ? 'red' : null;
-    const rows = Array.from(playerStats.values(), s => {
-      const teamWon = winner === s.team;
-      const rating = s.goals * 4 + s.assists * 2.5 + s.preAssists * 1 +
-        s.saves * 2 + s.interceptions * 1 - s.ownGoals * 3 + (teamWon ? 1.5 : 0);
-      return { ...s, rating: Math.round(rating * 10) / 10 };
+    const evaluated = ratingEngine.evaluate({
+      playerEntries: Array.from(playerStats.values()),
+      score,
+      meta
     });
 
-    let mvpId = null;
-    let bestRating = -Infinity;
-    for (const r of rows) {
-      if (r.rating > bestRating) {
-        bestRating = r.rating;
-        mvpId = r.id;
-      }
-    }
-
     return {
-      blue: rows.filter(r => r.team === 'blue'),
-      red: rows.filter(r => r.team === 'red'),
-      mvpId,
+      blue: evaluated.rows.filter(r => r.team === 'blue'),
+      red: evaluated.rows.filter(r => r.team === 'red'),
+      mvpId: evaluated.mvpId,
+      ratingSource: evaluated.ratingSource,
       goalsLog: goalsLog.map(g => ({ ...g }))
     };
   }
 
-  return { onKickoff, onStep, onGoal, getSummary, getPlayerStats };
+  return {
+    onKickoff,
+    onStep,
+    onGoal,
+    getSummary,
+    getPlayerStats,
+    getActionLog: () => ratingEngine.actionLog
+  };
 }

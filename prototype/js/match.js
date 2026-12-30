@@ -109,7 +109,8 @@ export function createMatch(format, human, seconds = 120, random = Math.random, 
   const goldenGoal = Boolean(options.goldenGoal ?? ranked);
   const defenderRole = options.defenderRole ?? null;
   const arenaOptions = { ...options, preventDoubleKick };
-  const stats = createMatchStats();
+  const stats = createMatchStats([], options.rating);
+  let liveTicks = 0;
 
   const match = {
     format,
@@ -132,7 +133,11 @@ export function createMatch(format, human, seconds = 120, random = Math.random, 
     recorder,
     botSources: getSources,
     getSummary() {
-      return stats.getSummary(this.score, arena ? arena.players : []);
+      return stats.getSummary(this.score, arena ? arena.players : [], {
+        playedSeconds: liveTicks * DT,
+        durationSeconds: seconds,
+        format
+      });
     },
     step
   };
@@ -182,6 +187,7 @@ export function createMatch(format, human, seconds = 120, random = Math.random, 
       return;
     }
     const conceded = advance('step', input);
+    liveTicks++;
     stats.onStep(arena.lastStepEvents, arena);
     if (conceded) {
       const goalRecord = stats.onGoal(conceded, arena, {

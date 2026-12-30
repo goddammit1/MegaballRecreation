@@ -1926,6 +1926,40 @@ html, body {
   border-radius: 0 7px 7px 0;
 }
 
+.pm-rating-pill {
+  display: inline-block;
+  min-width: 42px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+.pm-rating-elite {
+  background: rgba(250, 204, 21, 0.22);
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  color: #fde047;
+}
+
+.pm-rating-good {
+  background: rgba(132, 204, 22, 0.2);
+  border: 1px solid rgba(163, 230, 53, 0.55);
+  color: #bef264;
+}
+
+.pm-rating-mid {
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #e2e8f0;
+}
+
+.pm-rating-low {
+  background: rgba(248, 113, 113, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+
 .pm-goals-timeline {
   display: flex;
   flex-wrap: wrap;

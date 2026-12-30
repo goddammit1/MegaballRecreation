@@ -805,11 +805,25 @@ export function createUI(callbacks) {
       $('pm-rank-bar').style.width = `${Math.round(rank.progress * 100)}%`;
     }
 
+    const formatBreakdownTip = (b) => {
+      if (!b) return '';
+      const fmt = (v) => (v >= 0 ? `+${v.toFixed(2)}` : v.toFixed(2));
+      return `Продвижение: ${fmt(b.progression)} · Моменты: ${fmt(b.chances)} · Защита: ${fmt(b.defense)} · Ошибки: ${fmt(b.mistakes)}`;
+    };
+    const ratingTierClass = (rating) => {
+      if (rating >= 8.5) return 'pm-rating-elite';
+      if (rating >= 7.0) return 'pm-rating-good';
+      if (rating >= 5.0) return 'pm-rating-mid';
+      return 'pm-rating-low';
+    };
     const allRows = [...(summary?.blue || []), ...(summary?.red || [])];
     $('pm-table-body').innerHTML = allRows.map(r => {
       const rowCls = r.team === 'blue' ? 'pm-row-blue' : 'pm-row-red';
       const defBadge = r.role === 'defender' ? ' <span title="Защитник">🛡</span>' : '';
       const mvpBadge = summary?.mvpId === r.id ? ' <span class="mini-badge" style="background:#eab308;color:#141d24;">★ MVP</span>' : '';
+      const tip = formatBreakdownTip(r.breakdown);
+      const tipAttr = tip ? ` title="${escapeHtml(tip)}"` : '';
+      const tierCls = ratingTierClass(r.rating);
       return `
         <tr class="${rowCls}">
           <td>${escapeHtml(r.name)}${defBadge}${mvpBadge}</td>
@@ -818,7 +832,7 @@ export function createUI(callbacks) {
           <td>${r.saves}</td>
           <td>${r.interceptions}</td>
           <td>${r.ownGoals}</td>
-          <td>${r.rating.toFixed(1)}</td>
+          <td><span class="pm-rating-pill ${tierCls}"${tipAttr}>${r.rating.toFixed(1)}</span></td>
         </tr>
       `;
     }).join('');
