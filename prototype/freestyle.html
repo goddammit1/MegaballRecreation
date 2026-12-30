@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мегабол · Фристайл F1</title>
+<link rel="icon" href="./assets/menu/brand-ball.svg">
+<link rel="stylesheet" href="./js/freestyle/play.css">
+</head>
+<body>
+<div id="pitch" hidden><canvas id="canvas" tabindex="0" aria-label="Поле для матча 3 на 3"></canvas></div>
+<div id="gamebar" hidden>
+  <span id="blueTag" class="blue"></span><span id="redTag" class="red"></span>
+  <span id="rec" hidden>● REC</span>
+  <button id="pause" aria-label="Пауза" title="Пауза (Esc)">Ⅱ</button>
+</div>
+<main id="menu">
+  <article id="lobby">
+    <header>
+      <img alt="" src="./assets/menu/brand-ball.svg">
+      <div><p>Мегабол</p><h1>Фристайл <em>F1</em></h1></div>
+    </header>
+    <section class="panel" aria-label="Настройки матча">
+      <div class="heading"><h2>Матч 3×3</h2><small>Тест модели</small></div>
+      <form id="settings">
+        <fieldset><legend class="sr">Участие</legend>
+          <div class="tabs">
+            <label><input type="radio" name="mode" value="play" checked><span>За синих</span></label>
+            <label><input type="radio" name="mode" value="watch"><span>Наблюдать</span></label>
+          </div>
+        </fieldset>
+        <div class="teams">
+          <label class="blue"><span>Синие</span><select id="blue" aria-label="Боты синих"></select></label>
+          <label class="red"><span>Красные</span><select id="red" aria-label="Боты красных"></select></label>
+        </div>
+        <fieldset><legend>Время матча</legend>
+          <div class="tabs">
+            <label><input type="radio" name="duration" value="120" checked><span>2 минуты</span></label>
+            <label><input type="radio" name="duration" value="300"><span>5 минут</span></label>
+          </div>
+        </fieldset>
+        <label class="record"><input type="checkbox" id="record"><i></i>Записать матч</label>
+        <button id="start" type="submit" class="main" disabled>Начать матч</button>
+      </form>
+      <p class="status" id="status" role="status">Загружаем команды…</p>
+    </section>
+    <section id="reel" aria-label="Примеры розыгрышей">
+      <div class="film">
+        <canvas id="clip" aria-label="Розыгрыш по траекториям игроков и мяча"></canvas>
+        <span id="source"></span>
+        <label id="counter">
+          <span id="count"></span>
+          <select id="clips" aria-label="Выбрать эпизод" title="Выбрать эпизод"></select>
+        </label>
+      </div>
+      <div class="controls">
+        <button id="prev" title="Предыдущий эпизод" aria-label="Предыдущий эпизод">‹</button>
+        <button id="play" aria-label="Пауза в эпизоде">Ⅱ</button>
+        <button id="next" title="Следующий эпизод" aria-label="Следующий эпизод">›</button>
+        <input id="seek" aria-label="Позиция в эпизоде" type="range" min="0" max="1000" value="0">
+        <button id="speed" title="Скорость повтора" aria-label="Скорость повтора">½×</button>
+        <button id="zoom" title="Изменить масштаб" aria-label="Изменить масштаб">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <circle cx="10" cy="10" r="7"/><path d="M15 15L21 21M7 10H13"/><path id="plus" d="M10 7V13"/>
+          </svg>
+        </button>
+      </div>
+      <div class="caption">
+        <div class="take"><h3 id="caption"></h3><button hidden id="switch" type="button"></button></div>
+        <p id="note"></p>
+      </div>
+    </section>
+    <footer>
+      <span><b>WASD</b> или <b>← ↑ ↓ →</b> движение</span>
+      <span><b>Shift</b> спринт</span>
+      <span><b>Пробел</b> удар</span>
+      <span><b>E</b> заряд</span>
+      <span><b>Esc</b> пауза</span>
+      <span><b>R</b> заново</span>
+    </footer>
+  </article>
+  <section id="break" class="panel" hidden>
+    <h2 id="state"></h2>
+    <div class="score"><span class="blue" id="left"></span><strong id="result"></strong><span class="red" id="right"></span></div>
+    <p id="details"></p>
+    <button id="resume" class="main">Продолжить</button>
+    <div class="pair"><button id="restart">Заново</button><button id="setup">В меню</button></div>
+    <button id="save" hidden>Скачать запись</button>
+    <p id="progress" class="status" role="status"></p>
+  </section>
+</main>
+<script type="module" src="./js/freestyle/play.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,1023 @@
+{
+  "firstSeed": 8475001,
+  "count": 48,
+  "matches": 384,
+  "pairs": [
+    "H1-H1",
+    "F1-H1",
+    "H1-F1",
+    "F1-F1",
+    "H1-hard",
+    "hard-H1",
+    "F1-hard",
+    "hard-F1"
+  ],
+  "seconds": 120,
+  "weights": "edb6a656ce334f2af2c3dae2ccd6bdc91d4470ce30a43b8b7372a788947bf1b6",
+  "base": "98a4795922321b15d04f2f837e4352f51e6003fa4e0a83200a066e05212d3e11",
+  "gameplay": "6b24777189a92215e93881270d152cf544548f8ddd33fa96f95e85c925bc181a",
+  "fingerprint": "767e961ab536b7d7fefb693bb1ed171655db29e2d489e563872aa37f5dbe6dab",
+  "groups": {
+    "H1": {
+      "kicks": {
+        "H1": 145.042,
+        "F1": 120.667,
+        "difference": -24.375,
+        "lo": -30.917,
+        "hi": -17.708
+      },
+      "single": {
+        "H1": 111.948,
+        "F1": 102.552,
+        "difference": -9.396,
+        "lo": -12.844,
+        "hi": -5.968
+      },
+      "simultaneous": {
+        "H1": 33.094,
+        "F1": 18.115,
+        "difference": -14.979,
+        "lo": -19.062,
+        "hi": -10.937
+      },
+      "solo": {
+        "H1": 21.635,
+        "F1": 24.167,
+        "difference": 2.531,
+        "lo": 0.927,
+        "hi": 4.104
+      },
+      "quickFree": {
+        "H1": 16.708,
+        "F1": 6.177,
+        "difference": -10.531,
+        "lo": -11.531,
+        "hi": -9.573
+      },
+      "pressure": {
+        "H1": 71.365,
+        "F1": 57.01,
+        "difference": -14.354,
+        "lo": -17.812,
+        "hi": -10.844
+      },
+      "backward": {
+        "H1": 9.479,
+        "F1": 4.427,
+        "difference": -5.052,
+        "lo": -5.719,
+        "hi": -4.375
+      },
+      "regress": {
+        "H1": 8.031,
+        "F1": 4.958,
+        "difference": -3.073,
+        "lo": -3.708,
+        "hi": -2.448
+      },
+      "deflect": {
+        "H1": 2.521,
+        "F1": 4.792,
+        "difference": 2.271,
+        "lo": 1.667,
+        "hi": 2.865
+      },
+      "weak": {
+        "H1": 5.74,
+        "F1": 1.75,
+        "difference": -3.99,
+        "lo": -4.562,
+        "hi": -3.417
+      },
+      "blocked": {
+        "H1": 43.885,
+        "F1": 35.521,
+        "difference": -8.365,
+        "lo": -11.344,
+        "hi": -5.302
+      },
+      "back": {
+        "H1": 3.062,
+        "F1": 1.188,
+        "difference": -1.875,
+        "lo": -2.407,
+        "hi": -1.344
+      },
+      "progress": {
+        "H1": 18.552,
+        "F1": 23.365,
+        "difference": 4.812,
+        "lo": 3.708,
+        "hi": 5.906
+      },
+      "space": {
+        "H1": 10.396,
+        "F1": 15.406,
+        "difference": 5.01,
+        "lo": 4.219,
+        "hi": 5.781
+      },
+      "cleanSpace": {
+        "H1": 6.74,
+        "F1": 9.042,
+        "difference": 2.302,
+        "lo": 1.604,
+        "hi": 2.99
+      },
+      "lead": {
+        "H1": 1.021,
+        "F1": 1.812,
+        "difference": 0.792,
+        "lo": 0.448,
+        "hi": 1.156
+      },
+      "cleanLead": {
+        "H1": 0.781,
+        "F1": 1.427,
+        "difference": 0.646,
+        "lo": 0.344,
+        "hi": 0.958
+      },
+      "prepared": {
+        "H1": 3.792,
+        "F1": 8.469,
+        "difference": 4.677,
+        "lo": 3.938,
+        "hi": 5.427
+      },
+      "adjust": {
+        "H1": 2.615,
+        "F1": 5.781,
+        "difference": 3.167,
+        "lo": 2.542,
+        "hi": 3.792
+      },
+      "preparedSpace": {
+        "H1": 1.719,
+        "F1": 5.031,
+        "difference": 3.312,
+        "lo": 2.823,
+        "hi": 3.792
+      },
+      "lift": {
+        "H1": 1.25,
+        "F1": 3.25,
+        "difference": 2.0,
+        "lo": 1.562,
+        "hi": 2.438
+      },
+      "gather": {
+        "H1": 0.125,
+        "F1": 2.49,
+        "difference": 2.365,
+        "lo": 2.021,
+        "hi": 2.719
+      },
+      "highReturn": {
+        "H1": 0.042,
+        "F1": 0.771,
+        "difference": 0.729,
+        "lo": 0.552,
+        "hi": 0.917
+      },
+      "wallFollow": {
+        "H1": 0.177,
+        "F1": 3.135,
+        "difference": 2.958,
+        "lo": 2.573,
+        "hi": 3.375
+      },
+      "mean_flight": {
+        "H1": 48.639,
+        "F1": 68.642,
+        "difference": 20.003,
+        "lo": 16.845,
+        "hi": 23.122
+      },
+      "mean_dx35": {
+        "H1": 43.256,
+        "F1": 53.765,
+        "difference": 10.509,
+        "lo": 8.301,
+        "hi": 12.749
+      },
+      "carry": {
+        "H1": 1.719,
+        "F1": 3.698,
+        "difference": 1.979,
+        "lo": 1.479,
+        "hi": 2.479
+      },
+      "waitDuel": {
+        "H1": 3.448,
+        "F1": 2.625,
+        "difference": -0.823,
+        "lo": -1.312,
+        "hi": -0.375
+      },
+      "contestSec": {
+        "H1": 29.209,
+        "F1": 25.995,
+        "difference": -3.214,
+        "lo": -4.634,
+        "hi": -1.765
+      },
+      "cornerSec": {
+        "H1": 4.974,
+        "F1": 7.733,
+        "difference": 2.759,
+        "lo": 2.029,
+        "hi": 3.476
+      },
+      "pinSec": {
+        "H1": 3.782,
+        "F1": 4.812,
+        "difference": 1.031,
+        "lo": 0.413,
+        "hi": 1.636
+      },
+      "jamSec": {
+        "H1": 1.618,
+        "F1": 2.102,
+        "difference": 0.484,
+        "lo": 0.126,
+        "hi": 0.832
+      },
+      "hesitationSec": {
+        "H1": 0.385,
+        "F1": 0.605,
+        "difference": 0.219,
+        "lo": 0.076,
+        "hi": 0.356
+      },
+      "longestPin": {
+        "H1": 2.122,
+        "F1": 2.285,
+        "difference": 0.162,
+        "lo": 0.007,
+        "hi": 0.316
+      },
+      "quickRepeat": {
+        "H1": 48.583,
+        "F1": 0.0,
+        "difference": -48.583,
+        "lo": -53.24,
+        "hi": -44.031
+      },
+      "width": {
+        "H1": 212.074,
+        "F1": 212.006,
+        "difference": -0.068,
+        "lo": -4.605,
+        "hi": 4.333
+      },
+      "depth": {
+        "H1": 249.024,
+        "F1": 251.997,
+        "difference": 2.973,
+        "lo": -1.794,
+        "hi": 7.77
+      },
+      "clusteredSec": {
+        "H1": 28.911,
+        "F1": 25.611,
+        "difference": -3.3,
+        "lo": -4.963,
+        "hi": -1.545
+      },
+      "cover": {
+        "H1": 0.725,
+        "F1": 0.66,
+        "difference": -0.065,
+        "lo": -0.12,
+        "hi": -0.012
+      },
+      "shotHome": {
+        "H1": 0.177,
+        "F1": 0.021,
+        "difference": -0.156,
+        "lo": -0.26,
+        "hi": -0.062
+      },
+      "goals": {
+        "H1": 0.542,
+        "F1": 1.125,
+        "difference": 0.583,
+        "lo": 0.385,
+        "hi": 0.771
+      },
+      "against": {
+        "H1": 0.542,
+        "F1": 0.448,
+        "difference": -0.094,
+        "lo": -0.271,
+        "hi": 0.073
+      }
+    },
+    "hard": {
+      "kicks": {
+        "H1": 159.562,
+        "F1": 119.135,
+        "difference": -40.427,
+        "lo": -45.25,
+        "hi": -35.542
+      },
+      "single": {
+        "H1": 134.365,
+        "F1": 104.677,
+        "difference": -29.688,
+        "lo": -33.51,
+        "hi": -25.792
+      },
+      "simultaneous": {
+        "H1": 25.198,
+        "F1": 14.458,
+        "difference": -10.74,
+        "lo": -12.792,
+        "hi": -8.76
+      },
+      "solo": {
+        "H1": 20.448,
+        "F1": 20.75,
+        "difference": 0.302,
+        "lo": -0.969,
+        "hi": 1.573
+      },
+      "quickFree": {
+        "H1": 16.833,
+        "F1": 6.062,
+        "difference": -10.771,
+        "lo": -11.688,
+        "hi": -9.896
+      },
+      "pressure": {
+        "H1": 94.646,
+        "F1": 64.646,
+        "difference": -30.0,
+        "lo": -33.615,
+        "hi": -26.323
+      },
+      "backward": {
+        "H1": 12.906,
+        "F1": 7.656,
+        "difference": -5.25,
+        "lo": -6.146,
+        "hi": -4.354
+      },
+      "regress": {
+        "H1": 9.083,
+        "F1": 4.625,
+        "difference": -4.458,
+        "lo": -5.229,
+        "hi": -3.656
+      },
+      "deflect": {
+        "H1": 1.542,
+        "F1": 3.312,
+        "difference": 1.771,
+        "lo": 1.25,
+        "hi": 2.292
+      },
+      "weak": {
+        "H1": 5.802,
+        "F1": 1.542,
+        "difference": -4.26,
+        "lo": -4.948,
+        "hi": -3.615
+      },
+      "blocked": {
+        "H1": 67.99,
+        "F1": 42.073,
+        "difference": -25.917,
+        "lo": -29.761,
+        "hi": -22.125
+      },
+      "back": {
+        "H1": 2.615,
+        "F1": 1.24,
+        "difference": -1.375,
+        "lo": -2.073,
+        "hi": -0.719
+      },
+      "progress": {
+        "H1": 14.531,
+        "F1": 20.74,
+        "difference": 6.208,
+        "lo": 5.26,
+        "hi": 7.104
+      },
+      "space": {
+        "H1": 7.812,
+        "F1": 12.99,
+        "difference": 5.177,
+        "lo": 4.479,
+        "hi": 5.854
+      },
+      "cleanSpace": {
+        "H1": 5.771,
+        "F1": 8.792,
+        "difference": 3.021,
+        "lo": 2.385,
+        "hi": 3.667
+      },
+      "lead": {
+        "H1": 0.729,
+        "F1": 1.604,
+        "difference": 0.875,
+        "lo": 0.531,
+        "hi": 1.208
+      },
+      "cleanLead": {
+        "H1": 0.625,
+        "F1": 1.198,
+        "difference": 0.573,
+        "lo": 0.281,
+        "hi": 0.865
+      },
+      "prepared": {
+        "H1": 2.49,
+        "F1": 7.281,
+        "difference": 4.792,
+        "lo": 4.052,
+        "hi": 5.542
+      },
+      "adjust": {
+        "H1": 1.427,
+        "F1": 5.375,
+        "difference": 3.948,
+        "lo": 3.375,
+        "hi": 4.5
+      },
+      "preparedSpace": {
+        "H1": 1.0,
+        "F1": 3.927,
+        "difference": 2.927,
+        "lo": 2.479,
+        "hi": 3.365
+      },
+      "lift": {
+        "H1": 0.729,
+        "F1": 1.844,
+        "difference": 1.115,
+        "lo": 0.771,
+        "hi": 1.438
+      },
+      "gather": {
+        "H1": 0.156,
+        "F1": 2.531,
+        "difference": 2.375,
+        "lo": 2.094,
+        "hi": 2.646
+      },
+      "highReturn": {
+        "H1": 0.021,
+        "F1": 0.708,
+        "difference": 0.688,
+        "lo": 0.542,
+        "hi": 0.833
+      },
+      "wallFollow": {
+        "H1": 0.219,
+        "F1": 3.0,
+        "difference": 2.781,
+        "lo": 2.5,
+        "hi": 3.062
+      },
+      "mean_flight": {
+        "H1": 33.244,
+        "F1": 60.952,
+        "difference": 27.708,
+        "lo": 25.556,
+        "hi": 29.87
+      },
+      "mean_dx35": {
+        "H1": 31.289,
+        "F1": 48.214,
+        "difference": 16.926,
+        "lo": 15.458,
+        "hi": 18.409
+      },
+      "carry": {
+        "H1": 1.073,
+        "F1": 2.688,
+        "difference": 1.615,
+        "lo": 1.302,
+        "hi": 1.938
+      },
+      "waitDuel": {
+        "H1": 3.073,
+        "F1": 1.729,
+        "difference": -1.344,
+        "lo": -1.833,
+        "hi": -0.854
+      },
+      "contestSec": {
+        "H1": 28.529,
+        "F1": 24.456,
+        "difference": -4.073,
+        "lo": -5.057,
+        "hi": -3.105
+      },
+      "cornerSec": {
+        "H1": 8.45,
+        "F1": 7.303,
+        "difference": -1.147,
+        "lo": -1.788,
+        "hi": -0.468
+      },
+      "pinSec": {
+        "H1": 3.377,
+        "F1": 3.15,
+        "difference": -0.227,
+        "lo": -0.607,
+        "hi": 0.156
+      },
+      "jamSec": {
+        "H1": 1.345,
+        "F1": 1.18,
+        "difference": -0.165,
+        "lo": -0.382,
+        "hi": 0.034
+      },
+      "hesitationSec": {
+        "H1": 0.254,
+        "F1": 0.209,
+        "difference": -0.045,
+        "lo": -0.121,
+        "hi": 0.035
+      },
+      "longestPin": {
+        "H1": 2.081,
+        "F1": 2.071,
+        "difference": -0.01,
+        "lo": -0.137,
+        "hi": 0.113
+      },
+      "quickRepeat": {
+        "H1": 57.427,
+        "F1": 0.0,
+        "difference": -57.427,
+        "lo": -60.563,
+        "hi": -54.198
+      },
+      "width": {
+        "H1": 211.629,
+        "F1": 210.5,
+        "difference": -1.129,
+        "lo": -5.752,
+        "hi": 3.616
+      },
+      "depth": {
+        "H1": 214.069,
+        "F1": 221.905,
+        "difference": 7.836,
+        "lo": 1.965,
+        "hi": 13.355
+      },
+      "clusteredSec": {
+        "H1": 26.633,
+        "F1": 26.533,
+        "difference": -0.1,
+        "lo": -1.658,
+        "hi": 1.467
+      },
+      "cover": {
+        "H1": 0.858,
+        "F1": 0.826,
+        "difference": -0.032,
+        "lo": -0.053,
+        "hi": -0.012
+      },
+      "shotHome": {
+        "H1": 0.719,
+        "F1": 0.156,
+        "difference": -0.562,
+        "lo": -0.812,
+        "hi": -0.323
+      },
+      "goals": {
+        "H1": 0.135,
+        "F1": 0.406,
+        "difference": 0.271,
+        "lo": 0.125,
+        "hi": 0.427
+      },
+      "against": {
+        "H1": 1.708,
+        "F1": 1.302,
+        "difference": -0.406,
+        "lo": -0.677,
+        "hi": -0.125
+      }
+    },
+    "mirror": {
+      "kicks": {
+        "H1": 145.042,
+        "F1": 104.823,
+        "difference": -40.219,
+        "lo": -47.938,
+        "hi": -32.375
+      },
+      "single": {
+        "H1": 111.948,
+        "F1": 89.406,
+        "difference": -22.542,
+        "lo": -27.146,
+        "hi": -17.76
+      },
+      "simultaneous": {
+        "H1": 33.094,
+        "F1": 15.417,
+        "difference": -17.677,
+        "lo": -22.219,
+        "hi": -13.146
+      },
+      "solo": {
+        "H1": 21.635,
+        "F1": 21.969,
+        "difference": 0.333,
+        "lo": -1.24,
+        "hi": 1.865
+      },
+      "quickFree": {
+        "H1": 16.708,
+        "F1": 5.385,
+        "difference": -11.323,
+        "lo": -12.375,
+        "hi": -10.343
+      },
+      "pressure": {
+        "H1": 71.365,
+        "F1": 51.042,
+        "difference": -20.323,
+        "lo": -24.917,
+        "hi": -15.573
+      },
+      "backward": {
+        "H1": 9.479,
+        "F1": 5.552,
+        "difference": -3.927,
+        "lo": -4.708,
+        "hi": -3.146
+      },
+      "regress": {
+        "H1": 8.031,
+        "F1": 4.021,
+        "difference": -4.01,
+        "lo": -4.74,
+        "hi": -3.302
+      },
+      "deflect": {
+        "H1": 2.521,
+        "F1": 3.406,
+        "difference": 0.885,
+        "lo": 0.292,
+        "hi": 1.479
+      },
+      "weak": {
+        "H1": 5.74,
+        "F1": 1.635,
+        "difference": -4.104,
+        "lo": -4.646,
+        "hi": -3.562
+      },
+      "blocked": {
+        "H1": 43.885,
+        "F1": 31.083,
+        "difference": -12.802,
+        "lo": -17.135,
+        "hi": -8.354
+      },
+      "back": {
+        "H1": 3.062,
+        "F1": 1.25,
+        "difference": -1.812,
+        "lo": -2.406,
+        "hi": -1.177
+      },
+      "progress": {
+        "H1": 18.552,
+        "F1": 22.396,
+        "difference": 3.844,
+        "lo": 2.542,
+        "hi": 5.167
+      },
+      "space": {
+        "H1": 10.396,
+        "F1": 14.26,
+        "difference": 3.865,
+        "lo": 2.854,
+        "hi": 4.854
+      },
+      "cleanSpace": {
+        "H1": 6.74,
+        "F1": 8.312,
+        "difference": 1.573,
+        "lo": 0.875,
+        "hi": 2.25
+      },
+      "lead": {
+        "H1": 1.021,
+        "F1": 1.844,
+        "difference": 0.823,
+        "lo": 0.49,
+        "hi": 1.177
+      },
+      "cleanLead": {
+        "H1": 0.781,
+        "F1": 1.354,
+        "difference": 0.573,
+        "lo": 0.271,
+        "hi": 0.885
+      },
+      "prepared": {
+        "H1": 3.792,
+        "F1": 8.208,
+        "difference": 4.417,
+        "lo": 3.792,
+        "hi": 5.042
+      },
+      "adjust": {
+        "H1": 2.615,
+        "F1": 5.906,
+        "difference": 3.292,
+        "lo": 2.74,
+        "hi": 3.854
+      },
+      "preparedSpace": {
+        "H1": 1.719,
+        "F1": 4.646,
+        "difference": 2.927,
+        "lo": 2.458,
+        "hi": 3.396
+      },
+      "lift": {
+        "H1": 1.25,
+        "F1": 3.135,
+        "difference": 1.885,
+        "lo": 1.542,
+        "hi": 2.24
+      },
+      "gather": {
+        "H1": 0.125,
+        "F1": 2.521,
+        "difference": 2.396,
+        "lo": 2.104,
+        "hi": 2.698
+      },
+      "highReturn": {
+        "H1": 0.042,
+        "F1": 0.771,
+        "difference": 0.729,
+        "lo": 0.552,
+        "hi": 0.917
+      },
+      "wallFollow": {
+        "H1": 0.177,
+        "F1": 2.844,
+        "difference": 2.667,
+        "lo": 2.312,
+        "hi": 3.021
+      },
+      "mean_flight": {
+        "H1": 48.639,
+        "F1": 74.735,
+        "difference": 26.096,
+        "lo": 21.273,
+        "hi": 30.73
+      },
+      "mean_dx35": {
+        "H1": 43.256,
+        "F1": 60.363,
+        "difference": 17.107,
+        "lo": 13.738,
+        "hi": 20.338
+      },
+      "carry": {
+        "H1": 1.719,
+        "F1": 3.229,
+        "difference": 1.51,
+        "lo": 1.052,
+        "hi": 1.969
+      },
+      "waitDuel": {
+        "H1": 3.448,
+        "F1": 2.302,
+        "difference": -1.146,
+        "lo": -1.625,
+        "hi": -0.698
+      },
+      "contestSec": {
+        "H1": 29.209,
+        "F1": 23.039,
+        "difference": -6.17,
+        "lo": -7.867,
+        "hi": -4.459
+      },
+      "cornerSec": {
+        "H1": 4.974,
+        "F1": 7.706,
+        "difference": 2.733,
+        "lo": 1.627,
+        "hi": 3.901
+      },
+      "pinSec": {
+        "H1": 3.782,
+        "F1": 4.818,
+        "difference": 1.037,
+        "lo": 0.182,
+        "hi": 1.907
+      },
+      "jamSec": {
+        "H1": 1.618,
+        "F1": 2.101,
+        "difference": 0.483,
+        "lo": -0.042,
+        "hi": 1.031
+      },
+      "hesitationSec": {
+        "H1": 0.385,
+        "F1": 0.522,
+        "difference": 0.137,
+        "lo": -0.003,
+        "hi": 0.276
+      },
+      "longestPin": {
+        "H1": 2.122,
+        "F1": 2.465,
+        "difference": 0.342,
+        "lo": 0.116,
+        "hi": 0.579
+      },
+      "quickRepeat": {
+        "H1": 48.583,
+        "F1": 0.0,
+        "difference": -48.583,
+        "lo": -53.24,
+        "hi": -44.031
+      },
+      "width": {
+        "H1": 212.074,
+        "F1": 210.446,
+        "difference": -1.628,
+        "lo": -5.707,
+        "hi": 2.287
+      },
+      "depth": {
+        "H1": 249.024,
+        "F1": 236.736,
+        "difference": -12.287,
+        "lo": -17.842,
+        "hi": -6.7
+      },
+      "clusteredSec": {
+        "H1": 28.911,
+        "F1": 24.69,
+        "difference": -4.22,
+        "lo": -5.839,
+        "hi": -2.549
+      },
+      "cover": {
+        "H1": 0.725,
+        "F1": 0.751,
+        "difference": 0.026,
+        "lo": -0.008,
+        "hi": 0.06
+      },
+      "shotHome": {
+        "H1": 0.177,
+        "F1": 0.083,
+        "difference": -0.094,
+        "lo": -0.208,
+        "hi": 0.01
+      },
+      "goals": {
+        "H1": 0.542,
+        "F1": 0.865,
+        "difference": 0.323,
+        "lo": 0.073,
+        "hi": 0.583
+      },
+      "against": {
+        "H1": 0.542,
+        "F1": 0.865,
+        "difference": 0.323,
+        "lo": 0.073,
+        "hi": 0.583
+      }
+    }
+  },
+  "replayTests": [
+    {
+      "source": "megaball-manual-2026-12-28T21-50-03-468Z.json",
+      "legacy": true,
+      "teams": [
+        "hard",
+        "hard"
+      ],
+      "sha": "a9c6eaa8f76ddc8204ebf9133040ed46a3e0e8fd0c569452efcd88372ce0875d",
+      "hits": 195,
+      "decisions": {
+        "single": {
+          "original": 178,
+          "withheld": 60,
+          "laterKick": 47
+        },
+        "quickFree": {
+          "original": 16,
+          "withheld": 8,
+          "laterKick": 7
+        },
+        "back": {
+          "original": 4,
+          "withheld": 3,
+          "laterKick": 2
+        },
+        "regress": {
+          "original": 17,
+          "withheld": 11,
+          "laterKick": 1
+        },
+        "weak": {
+          "original": 0,
+          "withheld": 0,
+          "laterKick": 0
+        }
+      }
+    },
+    {
+      "source": "megaball-manual-2026-12-29T14-52-24-315Z.json",
+      "legacy": false,
+      "teams": [
+        "hard",
+        "hard"
+      ],
+      "sha": "d9eb839576f4bad3a3f5942f8ac8fc86cfd9347070a3fce4dc09baec042a7f0e",
+      "hits": 174,
+      "decisions": {
+        "single": {
+          "original": 153,
+          "withheld": 46,
+          "laterKick": 32
+        },
+        "quickFree": {
+          "original": 13,
+          "withheld": 9,
+          "laterKick": 8
+        },
+        "back": {
+          "original": 4,
+          "withheld": 3,
+          "laterKick": 2
+        },
+        "regress": {
+          "original": 16,
+          "withheld": 11,
+          "laterKick": 0
+        },
+        "weak": {
+          "original": 4,
+          "withheld": 3,
+          "laterKick": 3
+        }
+      }
+    },
+    {
+      "source": "megaball-manual-2026-12-29T14-56-53-183Z.json",
+      "legacy": false,
+      "teams": [
+        "H1",
+        "H1"
+      ],
+      "sha": "76aaebcd3d6018cf136cde252ec0849d98804c8da166cfaa6a4535ebe9eff2dc",
+      "hits": 205,
+      "decisions": {
+        "single": {
+          "original": 173,
+          "withheld": 57,
+          "laterKick": 50
+        },
+        "quickFree": {
+          "original": 22,
+          "withheld": 17,
+          "laterKick": 15
+        },
+        "back": {
+          "original": 3,
+          "withheld": 2,
+          "laterKick": 2
+        },
+        "regress": {
+          "original": 14,
+          "withheld": 7,
+          "laterKick": 1
+        },
+        "weak": {
+          "original": 12,
+          "withheld": 8,
+          "laterKick": 8
+        }
+      }
+    }
+  ]
+}

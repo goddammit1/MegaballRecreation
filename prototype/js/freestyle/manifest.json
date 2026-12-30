@@ -1,0 +1,12 @@
+{
+  "base": "98a4795922321b15d04f2f837e4352f51e6003fa4e0a83200a066e05212d3e11",
+  "weights": "2dcd41daca3cbeb66e930bf5e2f462e6a277236dc5decde2ee533efd2deee28f",
+  "gallery": "41175aef41fcc19c53529d603d29d4fc68747028835bdebcb2b92b6d70a6ae83",
+  "sources": {
+    "./js/freestyle/factory.mjs": "a5a4667a735e54bb23fb2326a778203444ddf7e76da20eed208d827ba60f06d6",
+    "./js/freestyle/policy.mjs": "ac5ef0e158dd02ca76ea4b1ef6cf8d7dad1d41977d6ac63750d7008a1151fa14",
+    "./js/freestyle/style.mjs": "24f2a1a788817adb39fab4ed145029263085a5ebfce0045d3670b93ef53a7f13",
+    "./js/freestyle/options.mjs": "a00cdd9f58f022c91cf72e2c87114da38951a502f179767a3d7c676cd26702cc"
+  },
+  "mediumWeights": "30357b8bf5f80b68ed8eb6d6cf3f41942c724ecdbf8c3023647ee548160c2a54"
+}

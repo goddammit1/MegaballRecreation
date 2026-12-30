@@ -1,0 +1,440 @@
+{
+  "referenceMatches": [
+    "Anj6vIjSbNg",
+    "QDHeBoD9TJc",
+    "hkaTcddBk10"
+  ],
+  "weights": "edb6a656ce334f2af2c3dae2ccd6bdc91d4470ce30a43b8b7372a788947bf1b6",
+  "hz": 20,
+  "description": "Setup in ms within 80 px before a detected isolated impulse. Cap 600 ms.",
+  "groups": {
+    "reference": {
+      "all": {
+        "n": 112,
+        "timeWithin80pxMs": {
+          "mean": 341.52,
+          "q25": 100.0,
+          "median": 300.0,
+          "q75": 600.0
+        },
+        "angleDeg": {
+          "mean": 34.48,
+          "q25": 12.75,
+          "median": 27.5,
+          "q75": 49.25
+        },
+        "rivalPx": {
+          "mean": 138.51,
+          "q25": 104.75,
+          "median": 119.5,
+          "q75": 159.5
+        }
+      },
+      "pressure": {
+        "n": 56,
+        "timeWithin80pxMs": {
+          "mean": 247.32,
+          "q25": 50.0,
+          "median": 150.0,
+          "q75": 362.5
+        },
+        "angleDeg": {
+          "mean": 26.71,
+          "q25": 12.0,
+          "median": 23.5,
+          "q75": 37.25
+        },
+        "rivalPx": {
+          "mean": 102.52,
+          "q25": 93.75,
+          "median": 104.5,
+          "q75": 111.0
+        }
+      },
+      "open": {
+        "n": 56,
+        "timeWithin80pxMs": {
+          "mean": 435.71,
+          "q25": 275.0,
+          "median": 575.0,
+          "q75": 600.0
+        },
+        "angleDeg": {
+          "mean": 42.25,
+          "q25": 13.0,
+          "median": 32.5,
+          "q75": 61.75
+        },
+        "rivalPx": {
+          "mean": 174.5,
+          "q25": 137.25,
+          "median": 160.0,
+          "q75": 202.0
+        }
+      },
+      "open120to200": {
+        "n": 41,
+        "timeWithin80pxMs": {
+          "mean": 410.98,
+          "q25": 200.0,
+          "median": 550.0,
+          "q75": 600.0
+        },
+        "angleDeg": {
+          "mean": 38.51,
+          "q25": 11.0,
+          "median": 31.0,
+          "q75": 58.0
+        },
+        "rivalPx": {
+          "mean": 149.68,
+          "q25": 129.0,
+          "median": 147.0,
+          "q75": 166.0
+        }
+      },
+      "open200plus": {
+        "n": 15,
+        "timeWithin80pxMs": {
+          "mean": 503.33,
+          "q25": 425.0,
+          "median": 600.0,
+          "q75": 600.0
+        },
+        "angleDeg": {
+          "mean": 52.47,
+          "q25": 15.0,
+          "median": 40.0,
+          "q75": 97.0
+        },
+        "rivalPx": {
+          "mean": 242.33,
+          "q25": 207.0,
+          "median": 237.0,
+          "q75": 269.5
+        }
+      }
+    },
+    "H1": {
+      "all": {
+        "n": 2453,
+        "timeWithin80pxMs": {
+          "mean": 163.37,
+          "q25": 50.0,
+          "median": 100.0,
+          "q75": 200.0
+        },
+        "angleDeg": {
+          "mean": 18.28,
+          "q25": 5.0,
+          "median": 13.0,
+          "q75": 25.0
+        },
+        "rivalPx": {
+          "mean": 144.86,
+          "q25": 110.0,
+          "median": 131.0,
+          "q75": 168.0
+        }
+      },
+      "pressure": {
+        "n": 899,
+        "timeWithin80pxMs": {
+          "mean": 130.09,
+          "q25": 50.0,
+          "median": 50.0,
+          "q75": 150.0
+        },
+        "angleDeg": {
+          "mean": 15.72,
+          "q25": 4.0,
+          "median": 11.0,
+          "q75": 21.0
+        },
+        "rivalPx": {
+          "mean": 103.97,
+          "q25": 97.0,
+          "median": 105.0,
+          "q75": 112.0
+        }
+      },
+      "open": {
+        "n": 1554,
+        "timeWithin80pxMs": {
+          "mean": 182.63,
+          "q25": 50.0,
+          "median": 100.0,
+          "q75": 200.0
+        },
+        "angleDeg": {
+          "mean": 19.75,
+          "q25": 6.0,
+          "median": 14.0,
+          "q75": 27.75
+        },
+        "rivalPx": {
+          "mean": 168.51,
+          "q25": 134.0,
+          "median": 155.0,
+          "q75": 192.0
+        }
+      },
+      "open120to200": {
+        "n": 1236,
+        "timeWithin80pxMs": {
+          "mean": 173.3,
+          "q25": 50.0,
+          "median": 100.0,
+          "q75": 200.0
+        },
+        "angleDeg": {
+          "mean": 19.68,
+          "q25": 6.0,
+          "median": 14.0,
+          "q75": 26.0
+        },
+        "rivalPx": {
+          "mean": 149.84,
+          "q25": 130.0,
+          "median": 145.0,
+          "q75": 167.0
+        }
+      },
+      "open200plus": {
+        "n": 318,
+        "timeWithin80pxMs": {
+          "mean": 218.87,
+          "q25": 100.0,
+          "median": 150.0,
+          "q75": 300.0
+        },
+        "angleDeg": {
+          "mean": 20.06,
+          "q25": 7.0,
+          "median": 15.0,
+          "q75": 30.0
+        },
+        "rivalPx": {
+          "mean": 241.1,
+          "q25": 213.0,
+          "median": 228.0,
+          "q75": 259.75
+        }
+      }
+    },
+    "F1": {
+      "all": {
+        "n": 2896,
+        "timeWithin80pxMs": {
+          "mean": 207.32,
+          "q25": 50.0,
+          "median": 150.0,
+          "q75": 300.0
+        },
+        "angleDeg": {
+          "mean": 24.77,
+          "q25": 8.0,
+          "median": 18.0,
+          "q75": 35.0
+        },
+        "rivalPx": {
+          "mean": 142.28,
+          "q25": 107.0,
+          "median": 128.0,
+          "q75": 162.0
+        }
+      },
+      "pressure": {
+        "n": 1177,
+        "timeWithin80pxMs": {
+          "mean": 179.91,
+          "q25": 50.0,
+          "median": 100.0,
+          "q75": 250.0
+        },
+        "angleDeg": {
+          "mean": 23.05,
+          "q25": 7.0,
+          "median": 16.0,
+          "q75": 29.0
+        },
+        "rivalPx": {
+          "mean": 102.72,
+          "q25": 95.0,
+          "median": 104.0,
+          "q75": 111.0
+        }
+      },
+      "open": {
+        "n": 1719,
+        "timeWithin80pxMs": {
+          "mean": 226.09,
+          "q25": 100.0,
+          "median": 150.0,
+          "q75": 300.0
+        },
+        "angleDeg": {
+          "mean": 25.94,
+          "q25": 9.0,
+          "median": 19.0,
+          "q75": 37.0
+        },
+        "rivalPx": {
+          "mean": 169.37,
+          "q25": 134.0,
+          "median": 154.0,
+          "q75": 191.0
+        }
+      },
+      "open120to200": {
+        "n": 1347,
+        "timeWithin80pxMs": {
+          "mean": 215.52,
+          "q25": 100.0,
+          "median": 150.0,
+          "q75": 300.0
+        },
+        "angleDeg": {
+          "mean": 26.44,
+          "q25": 9.0,
+          "median": 20.0,
+          "q75": 38.0
+        },
+        "rivalPx": {
+          "mean": 148.51,
+          "q25": 130.0,
+          "median": 145.0,
+          "q75": 164.0
+        }
+      },
+      "open200plus": {
+        "n": 372,
+        "timeWithin80pxMs": {
+          "mean": 264.38,
+          "q25": 100.0,
+          "median": 200.0,
+          "q75": 400.0
+        },
+        "angleDeg": {
+          "mean": 24.14,
+          "q25": 10.0,
+          "median": 19.0,
+          "q75": 34.25
+        },
+        "rivalPx": {
+          "mean": 244.9,
+          "q25": 214.75,
+          "median": 234.5,
+          "q75": 266.0
+        }
+      }
+    },
+    "F1Mirror": {
+      "all": {
+        "n": 2481,
+        "timeWithin80pxMs": {
+          "mean": 229.14,
+          "q25": 100.0,
+          "median": 150.0,
+          "q75": 350.0
+        },
+        "angleDeg": {
+          "mean": 27.15,
+          "q25": 9.0,
+          "median": 21.0,
+          "q75": 39.0
+        },
+        "rivalPx": {
+          "mean": 145.22,
+          "q25": 110.0,
+          "median": 132.0,
+          "q75": 169.0
+        }
+      },
+      "pressure": {
+        "n": 906,
+        "timeWithin80pxMs": {
+          "mean": 203.59,
+          "q25": 50.0,
+          "median": 125.0,
+          "q75": 300.0
+        },
+        "angleDeg": {
+          "mean": 28.25,
+          "q25": 9.0,
+          "median": 20.0,
+          "q75": 40.0
+        },
+        "rivalPx": {
+          "mean": 103.53,
+          "q25": 96.0,
+          "median": 105.0,
+          "q75": 112.0
+        }
+      },
+      "open": {
+        "n": 1575,
+        "timeWithin80pxMs": {
+          "mean": 243.84,
+          "q25": 100.0,
+          "median": 200.0,
+          "q75": 350.0
+        },
+        "angleDeg": {
+          "mean": 26.53,
+          "q25": 10.0,
+          "median": 21.0,
+          "q75": 38.0
+        },
+        "rivalPx": {
+          "mean": 169.21,
+          "q25": 134.5,
+          "median": 156.0,
+          "q75": 194.0
+        }
+      },
+      "open120to200": {
+        "n": 1234,
+        "timeWithin80pxMs": {
+          "mean": 232.66,
+          "q25": 100.0,
+          "median": 150.0,
+          "q75": 337.5
+        },
+        "angleDeg": {
+          "mean": 27.3,
+          "q25": 11.0,
+          "median": 22.0,
+          "q75": 39.0
+        },
+        "rivalPx": {
+          "mean": 150.24,
+          "q25": 132.0,
+          "median": 145.5,
+          "q75": 167.0
+        }
+      },
+      "open200plus": {
+        "n": 341,
+        "timeWithin80pxMs": {
+          "mean": 284.31,
+          "q25": 100.0,
+          "median": 250.0,
+          "q75": 450.0
+        },
+        "angleDeg": {
+          "mean": 23.72,
+          "q25": 8.0,
+          "median": 19.0,
+          "q75": 35.0
+        },
+        "rivalPx": {
+          "mean": 237.82,
+          "q25": 211.0,
+          "median": 229.0,
+          "q75": 258.0
+        }
+      }
+    }
+  }
+}

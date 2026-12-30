@@ -1,0 +1,189 @@
+{
+  "base": "98a4795922321b15d04f2f837e4352f51e6003fa4e0a83200a066e05212d3e11",
+  "weights": "edb6a656ce334f2af2c3dae2ccd6bdc91d4470ce30a43b8b7372a788947bf1b6",
+  "gameplay": "6b24777189a92215e93881270d152cf544548f8ddd33fa96f95e85c925bc181a",
+  "reference": {
+    "source": "match_ticks_20hz.parquet",
+    "sha256": "5cb18d055879cf603b63bc16a0996f491d10e742e97d04615664c7a31d9ba9fc",
+    "inputFrames": 326968,
+    "usableFrames": 154319,
+    "matches": 18,
+    "episodes": 1537,
+    "actions": {
+      "release": 1296,
+      "control": 241
+    },
+    "categories": {
+      "space": 266,
+      "lead": 47,
+      "turn": 248,
+      "lift": 25,
+      "return": 10,
+      "carry": 241,
+      "cut": 79,
+      "prepared": 379
+    }
+  },
+  "heads": {
+    "motion": {
+      "seed": 571977,
+      "train": 9614,
+      "dev": 1213,
+      "steps": 2000,
+      "chosen": {
+        "step": 700,
+        "loss": 2.466905,
+        "motion": 1.933094,
+        "timing": 0.586793,
+        "deviation": 0.588189
+      },
+      "start": {
+        "step": 0,
+        "loss": 3.650479,
+        "motion": 3.256383,
+        "timing": 0.821032,
+        "deviation": 0.731768
+      },
+      "sha": "fad84762ddc915f47bf408753cba6b9d57489a8273e30fcad2d97af3737bb234",
+      "humanEpisodes": 1034,
+      "validationMatches": [
+        "Anj6vIjSbNg",
+        "QDHeBoD9TJc",
+        "hkaTcddBk10"
+      ]
+    },
+    "support": {
+      "seed": 571977,
+      "train": 17439,
+      "dev": 2235,
+      "steps": 2000,
+      "chosen": {
+        "step": 500,
+        "loss": 2.06708,
+        "deviation": 0.585031
+      },
+      "start": {
+        "step": 0,
+        "loss": 2.650003,
+        "deviation": 0.648528
+      },
+      "sha": "1beed8a213a38f80a980b1fdb700c06dee11b1a0c3ea14943a08a54fd3ef1f2d",
+      "humanEpisodes": 1034,
+      "validationMatches": [
+        "Anj6vIjSbNg",
+        "QDHeBoD9TJc",
+        "hkaTcddBk10"
+      ]
+    },
+    "value": {
+      "seed": 571977,
+      "train": 1319962,
+      "dev": 141670,
+      "steps": 13600,
+      "chosen": {
+        "step": 13200,
+        "loss": 0.021359,
+        "gain": 0.159182,
+        "back": 0.190016,
+        "lane": 0.072436,
+        "lead": 0.032552,
+        "lift": 0.057729,
+        "chance": 0.041354
+      },
+      "start": {
+        "step": 0,
+        "loss": 0.240637,
+        "gain": 0.512195,
+        "back": 0.572166,
+        "lane": 0.146761,
+        "lead": 0.10163,
+        "lift": 0.261862,
+        "chance": 0.166122
+      },
+      "sha": "f64c094b2d8e73b9e5b2485da6e1e31f1f6c2e8968b4679321819d4c0699c4b1",
+      "matches": 238,
+      "states": 134075,
+      "devConstantRmse": [
+        0.4986425042152405,
+        0.5431201457977295,
+        0.0489385724067688,
+        0.2724967300891876,
+        0.4983181059360504,
+        0.14344686269760132,
+        0.054276980459690094,
+        0.10047011822462082,
+        0.07557377219200134,
+        0.13194115459918976,
+        0.13449889421463013,
+        0.060204606503248215
+      ]
+    },
+    "wall": {
+      "seed": 571977,
+      "train": 789014,
+      "dev": 82664,
+      "steps": 10000,
+      "chosen": {
+        "step": 9500,
+        "loss": 0.007263,
+        "peakRmse": 0.074401,
+        "missed": 0.011381
+      },
+      "start": {
+        "step": 0,
+        "loss": 0.073108,
+        "peakRmse": 0.221476,
+        "missed": 0.031805
+      },
+      "sha": "fd61dbe834024482556d486c6d306d44952fb814f286833380d66e18d8ca1653",
+      "matches": 238,
+      "states": 176848,
+      "devConstantRmse": 0.15829017758369446
+    }
+  },
+  "matches": 238,
+  "valueLabels": 1461632,
+  "wallLabels": 871678,
+  "holdoutSeeds": [
+    8110004,
+    8110014,
+    8110024,
+    8120004,
+    8120014,
+    8140004,
+    8140014
+  ],
+  "trainingTracesSha": "5206bf596dfe19cf8cd2a84dec910d03a9cac357c785ab097d8cc629fc3ac99f",
+  "bootstrap": "2f84d756d4d8065e7322fb297184f0a682542d001631fe4de63b5124c4d3704b",
+  "config": {
+    "effects": [
+      1.35,
+      -2.14,
+      -1.09,
+      -2.35,
+      -1.28,
+      2.3,
+      7.3,
+      0.81,
+      2.04,
+      1.38,
+      -4.35,
+      0.72
+    ],
+    "style": 0.6,
+    "intent": 4.7,
+    "urgency": 0.11,
+    "cost": 0.042,
+    "memory": 0.25,
+    "temperature": 0.97,
+    "interval": 3,
+    "anchor": 0.72,
+    "crowd": 0.47,
+    "support": 0.75,
+    "pin": 0.92,
+    "wall": 2.75,
+    "guide": 6.4,
+    "opening": 2.45,
+    "escape": 1.1
+  }
+}
