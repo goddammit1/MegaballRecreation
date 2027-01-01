@@ -1,4 +1,5 @@
-import { renderPlayerShowcaseCanvas } from './renderer.js';
+import { renderPlayerShowcaseCanvas, setLocalPlayerSkin } from './renderer.js';
+import { createSkinEditor } from './skin-editor.js';
 import { DEMO_FRIENDS, DEMO_CLUB, INITIAL_CHAT_MESSAGES } from './social_data.js';
 import {
   loadProfile,
@@ -90,7 +91,10 @@ export function createUI(callbacks) {
   const postmatchOverlay = $('postmatch-overlay');
   const roomsOverlay = $('rooms-overlay');
   const profileOverlay = $('profile-overlay');
-  const skinStubOverlay = $('skin-stub-overlay');
+  const skinEditor = createSkinEditor(profile, () => {
+    refreshHudAndProfile();
+    showToast('Скин сохранён');
+  });
   const chatDock = $('chat-dock');
   const uiToast = $('ui-toast');
 
@@ -168,6 +172,7 @@ export function createUI(callbacks) {
     renderPlayerShowcaseCanvas(canvas, profile.theme, {
       name: profile.name,
       presetId: profile.presetId,
+      skin: profile.skin,
       team: 'blue',
       clubTag: profile.clubTag,
       fit: 'badge'
@@ -181,6 +186,7 @@ export function createUI(callbacks) {
 
   // ==================== PROFILE HUD & MODAL ====================
   function refreshHudAndProfile() {
+    setLocalPlayerSkin($('game-canvas'), profile.skin);
     const rank = getRankInfo(profile.pts);
     const fullName = profile.clubTag ? `[${profile.clubTag}] ${profile.name}` : profile.name;
 
@@ -202,10 +208,8 @@ export function createUI(callbacks) {
     }
     $('profile-avatar-clear-btn').classList.toggle('hidden', !profile.avatarDataUrl);
 
-    for (const groupId of ['profile-preset-group', 'skin-stub-preset-group']) {
-      for (const btn of $(groupId).querySelectorAll('[data-preset]')) {
-        btn.classList.toggle('active', btn.dataset.preset === profile.presetId);
-      }
+    for (const btn of $('profile-preset-group').querySelectorAll('[data-preset]')) {
+      btn.classList.toggle('active', !profile.skin && btn.dataset.preset === profile.presetId);
     }
 
     renderProfileAvatars();
@@ -278,6 +282,7 @@ export function createUI(callbacks) {
     renderPlayerShowcaseCanvas($('showcase-canvas'), profile.theme, {
       name: profile.name,
       presetId: profile.presetId,
+      skin: profile.skin,
       team: 'blue',
       clubTag: profile.clubTag
     });
@@ -659,13 +664,13 @@ export function createUI(callbacks) {
   function closeAllMenuModals() {
     roomsOverlay.classList.add('hidden');
     profileOverlay.classList.add('hidden');
-    skinStubOverlay.classList.add('hidden');
+    skinEditor.close();
   }
 
   function handleEscape() {
     if (!roomsOverlay.classList.contains('hidden') ||
         !profileOverlay.classList.contains('hidden') ||
-        !skinStubOverlay.classList.contains('hidden')) {
+        skinEditor.open) {
       closeAllMenuModals();
       return true;
     }
@@ -685,7 +690,7 @@ export function createUI(callbacks) {
     const modalOpen =
       !roomsOverlay.classList.contains('hidden') ||
       !profileOverlay.classList.contains('hidden') ||
-      !skinStubOverlay.classList.contains('hidden');
+      skinEditor.open;
     if (modalOpen) return false;
     setChatExpanded(true, true);
     return true;
@@ -863,12 +868,13 @@ export function createUI(callbacks) {
   // ==================== EVENT BINDINGS ====================
   $('hud-profile-btn').addEventListener('click', () => openMenuModal(profileOverlay));
   $('close-profile-btn').addEventListener('click', closeAllMenuModals);
-  $('center-skin-btn').addEventListener('click', () => openMenuModal(skinStubOverlay));
-  $('close-skin-stub-btn').addEventListener('click', closeAllMenuModals);
-  $('skin-stub-done-btn').addEventListener('click', closeAllMenuModals);
+  $('center-skin-btn').addEventListener('click', () => {
+    closeAllMenuModals();
+    skinEditor.show();
+  });
   $('close-rooms-btn').addEventListener('click', closeAllMenuModals);
 
-  for (const backdrop of [roomsOverlay, profileOverlay, skinStubOverlay]) {
+  for (const backdrop of [roomsOverlay, profileOverlay]) {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeAllMenuModals();
     });
@@ -1077,7 +1083,7 @@ export function createUI(callbacks) {
     });
   });
 
-  // Profile & Skin Stub bindings
+  // Profile bindings
   $('profile-name-input').addEventListener('input', (e) => {
     const val = e.target.value.trim().slice(0, 18);
     profile.name = val || 'Игрок';
@@ -1091,14 +1097,13 @@ export function createUI(callbacks) {
     refreshHudAndProfile();
   });
 
-  for (const groupId of ['profile-preset-group', 'skin-stub-preset-group']) {
-    for (const btn of $(groupId).querySelectorAll('[data-preset]')) {
-      btn.addEventListener('click', () => {
-        profile.presetId = btn.dataset.preset;
-        saveProfile(profile);
-        refreshHudAndProfile();
-      });
-    }
+  for (const btn of $('profile-preset-group').querySelectorAll('[data-preset]')) {
+    btn.addEventListener('click', () => {
+      profile.presetId = btn.dataset.preset;
+      profile.skin = null;
+      saveProfile(profile);
+      refreshHudAndProfile();
+    });
   }
 
   for (const btn of $('profile-avatar-mode-group').querySelectorAll('[data-avatar-mode]')) {
@@ -1211,6 +1216,8 @@ export function createUI(callbacks) {
   syncPlayDock();
   renderRooms();
   renderChat();
+  if (location.hash === '#skin-editor') skinEditor.show();
+  if (location.hash === '#skin-editor/outline') skinEditor.show(true);
 
   return {
     profile,

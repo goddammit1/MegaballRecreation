@@ -1,6 +1,8 @@
 import { DEFAULT_TIER, normalizeBotTag } from './bot_tiers.js';
+import { normalizeSkin } from './skin-art.js';
 
 const STORAGE_KEY = 'megaball_profile_v1';
+export const SAVED_SKIN_LIMIT = 3;
 
 const emptyBucket = () => ({
   matches: 0,
@@ -65,6 +67,8 @@ export function createDefaultProfile() {
     name: 'Игрок',
     clubTag: '',
     presetId: 'kerzhakov',
+    skin: null,
+    savedSkins: [],
     avatarMode: 'skin',
     avatarDataUrl: null,
     theme: MATCH_THEME,
@@ -111,6 +115,10 @@ function mergeProfile(raw) {
     name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 18) : base.name,
     clubTag: typeof raw.clubTag === 'string' ? raw.clubTag.trim().toUpperCase().slice(0, 5) : base.clubTag,
     presetId: ['kerzhakov', 'buffon', 'dida', 'custom'].includes(raw.presetId) ? raw.presetId : base.presetId,
+    skin: normalizeSkin(raw.skin),
+    savedSkins: Array.isArray(raw.savedSkins)
+      ? raw.savedSkins.slice(0, SAVED_SKIN_LIMIT).map(normalizeSkin).filter(Boolean)
+      : [],
     avatarMode,
     avatarDataUrl,
     pts: Number.isFinite(raw.pts) ? Math.max(0, Math.round(raw.pts)) : base.pts,
@@ -169,13 +177,35 @@ export function loadProfile() {
   }
 }
 
-export function saveProfile(profile) {
+function writeProfile(profile) {
   try {
-    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(profile));
+    if (!globalThis.localStorage) return false;
+    globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    return true;
   } catch {
-    // Ignore storage quota / privacy-mode errors.
+    return false;
   }
+}
+
+export function saveProfile(profile) {
+  writeProfile(profile);
   return profile;
+}
+
+// Commit the design and the three most recent distinct looks in one write.
+// Keep the draft open and the current look intact on storage errors.
+export function saveSkin(profile, draft) {
+  const skin = normalizeSkin(draft);
+  let savedSkins = profile.savedSkins;
+  if (skin) {
+    const key = JSON.stringify(skin);
+    savedSkins = [skin, ...savedSkins.filter(s => JSON.stringify(s) !== key)]
+      .slice(0, SAVED_SKIN_LIMIT);
+  }
+  if (!writeProfile({ ...profile, skin, savedSkins })) return false;
+  profile.skin = skin;
+  profile.savedSkins = savedSkins;
+  return true;
 }
 
 export function resetProfileStats(profile) {
