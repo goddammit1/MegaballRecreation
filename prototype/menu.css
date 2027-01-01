@@ -1422,7 +1422,7 @@ html, body {
   pointer-events: none;
 }
 
-/* ==================== DESKTOP MODALS (ROOMS / PROFILE / SKIN STUB) ==================== */
+/* ==================== DESKTOP MODALS (ROOMS / PROFILE) ==================== */
 .pc-modal {
   max-height: 88vh;
   display: flex;
@@ -1682,20 +1682,6 @@ html, body {
 .stats-table td:first-child {
   text-align: left;
   font-weight: 800;
-}
-
-.skin-stub-note {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  font-weight: 600;
-  color: #3a3428;
-}
-
-.skin-stub-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 4px;
 }
 
 /* ==================== IN-MATCH FLOATING BAR ==================== */

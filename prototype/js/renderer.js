@@ -1,6 +1,7 @@
 import { DT, physics } from './arena.js';
 import { FIELD, GOAL_TOP, GOAL_BOTTOM } from './config.js';
 import { THEMES, createAssetStore } from './theme.js';
+import { drawSkin, drawSkinOutline } from './skin-art.js';
 
 // Asset bounds are independent of the camera viewport.
 const VIEW_PAD_X = 128;
@@ -150,6 +151,14 @@ function evalFlightPlan(arena, plan, u) {
   if (!pt) return { x: plan.x, y: plan.y, bounced: false };
   const bounced = Boolean(pt.concedingTeam) || Math.hypot(pt.x - lineX, pt.y - lineY) > 1e-4;
   return { x: pt.x, y: pt.y, bounced };
+}
+
+// Keep the local look scoped to this game canvas, outside match state and replays.
+const localPlayerSkins = new WeakMap();
+
+export function setLocalPlayerSkin(canvas, skin) {
+  if (skin) localPlayerSkins.set(canvas, skin);
+  else localPlayerSkins.delete(canvas);
 }
 
 export class GameRenderer {
@@ -415,8 +424,11 @@ export class GameRenderer {
     for (const player of players) {
       this._drawPlayerTrail(ctx, player);
     }
+    const skin = match?.human && localPlayerSkins.get(this.canvas);
     for (const player of players) {
-      this._drawPlayer(ctx, player, time, !match || (match.human && player === players[0]));
+      const local = match?.human && player === players[0];
+      const shown = local && skin ? { ...player, skin } : player;
+      this._drawPlayer(ctx, shown, time, !match || local);
     }
     this._drawBall(ctx, view.ball);
     this._drawGoals(ctx, true);
@@ -1387,6 +1399,28 @@ function resolvePlayerInitials(name, presetId) {
   return clean.slice(0, 2).toUpperCase() || 'ИГ';
 }
 
+const TEAM_BAND = 5.5;
+const AURA_SIZE = 5;
+
+function skinRadius(radius, skin) {
+  return radius - TEAM_BAND - skin.outlineWidth;
+}
+
+// Only the team supplies the outer colour. A short radial fade keeps it
+// legible on grass without blurring the sprite or changing its play radius.
+function drawTeamAura(ctx, p, color) {
+  const outer = p.r + AURA_SIZE;
+  // Fade on both sides so the team colour does not fill the gap next to the pattern.
+  const glow = ctx.createRadialGradient(p.x, p.y, p.r - TEAM_BAND, p.x, p.y, outer);
+  glow.addColorStop(0, color + '00');
+  glow.addColorStop(0.44, color + '48');
+  glow.addColorStop(0.67, color + '1c');
+  glow.addColorStop(0.84, color + '08');
+  glow.addColorStop(1, color + '00');
+  ctx.fillStyle = glow;
+  ctx.fillRect(p.x - outer, p.y - outer, 2 * outer, 2 * outer);
+}
+
 function drawPlayerMedallion(ctx, tp, assets, p) {
   const isBlue = p.team !== 'red';
   const ringColor = isBlue ? tp.blueRing : tp.redRing;
@@ -1398,11 +1432,17 @@ function drawPlayerMedallion(ctx, tp, assets, p) {
   const avatarImg = avatarSrc && assets ? assets.get(avatarSrc) : null;
 
   ctx.save();
+  if (!p.kickRing && !p.strikeFlash) drawTeamAura(ctx, p, ringColor);
   ctx.beginPath();
-  ctx.arc(p.x, p.y, p.r - 2.5, 0, Math.PI * 2);
+  // Keep oversized layers out of the translucent team band.
+  ctx.arc(p.x, p.y, p.r - TEAM_BAND, 0, Math.PI * 2);
   ctx.clip();
 
-  if (avatarImg) {
+  if (p.skin) {
+    drawSkin(ctx, p.skin, p.x, p.y, skinRadius(p.r, p.skin));
+    drawSkinOutline(ctx, p.skin, p.x, p.y, p.r - TEAM_BAND);
+    drawFacingDot(ctx, p);
+  } else if (avatarImg) {
     ctx.drawImage(avatarImg, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
   } else {
     const bodyGrad = ctx.createRadialGradient(
@@ -1435,11 +1475,7 @@ function drawPlayerMedallion(ctx, tp, assets, p) {
     ctx.ellipse(p.x, p.y - p.r * 0.52, p.r * 0.78, p.r * 0.44, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const faceDist = p.r * 0.69;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-    ctx.beginPath();
-    ctx.arc(p.x + (p.facingX ?? 0) * faceDist, p.y + (p.facingY ?? 1) * faceDist, 3.8, 0, Math.PI * 2);
-    ctx.fill();
+    drawFacingDot(ctx, p);
 
     const initials = resolvePlayerInitials(p.name, p.presetId);
     ctx.fillStyle = '#ffffff';
@@ -1453,23 +1489,38 @@ function drawPlayerMedallion(ctx, tp, assets, p) {
   }
   ctx.restore();
 
+  // A dark separator keeps even a red outline on a blue player unambiguous.
   ctx.beginPath();
-  ctx.arc(p.x, p.y, p.r - 3.4, 0, Math.PI * 2);
-  ctx.lineWidth = 5.4;
-  ctx.strokeStyle = ringColor;
+  ctx.arc(p.x, p.y, p.r - 2.1, 0, Math.PI * 2);
+  ctx.lineWidth = 3.2;
+  ctx.strokeStyle = ringColor + 'a6';
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(p.x, p.y, p.r - 5.8, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, p.r - TEAM_BAND, 0, Math.PI * 2);
   ctx.lineWidth = 1.2;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+  ctx.strokeStyle = p.skin ? '#111927' : 'rgba(255, 255, 255, 0.42)';
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.15;
   ctx.arc(p.x, p.y, p.r - ctx.lineWidth * 0.5, 0, Math.PI * 2);
-  ctx.strokeStyle = darkRing;
+  ctx.strokeStyle = darkRing + 'ad';
   ctx.stroke();
+}
+
+function drawFacingDot(ctx, p) {
+  const faceDist = p.skin ? skinRadius(p.r, p.skin) * 0.8 : p.r * 0.69;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.beginPath();
+  ctx.arc(p.x + (p.facingX ?? 0) * faceDist, p.y + (p.facingY ?? 1) * faceDist, 3.8, 0, Math.PI * 2);
+  if (p.skin) {
+    // Keep the direction marker legible on white patterns.
+    ctx.strokeStyle = 'rgba(10, 23, 40, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+  ctx.fill();
 }
 
 const showcaseAssetStore = createAssetStore();
@@ -1481,6 +1532,7 @@ const showcaseAssetStore = createAssetStore();
 export function renderPlayerShowcaseCanvas(canvas, themeId = 'stadium', {
   name = 'Игрок',
   presetId = 'kerzhakov',
+  skin = null,
   team = 'blue',
   clubTag = '',
   fit = 'stage'
@@ -1508,8 +1560,10 @@ export function renderPlayerShowcaseCanvas(canvas, themeId = 'stadium', {
   const theme = THEMES[themeId] || THEMES.stadium;
   const tp = theme.players;
   const baseRadius = 35.5;
-  const isBadge = fit === 'badge';
-  const targetRadius = Math.min(cssW, cssH) * (isBadge ? 0.49 : 0.39);
+  const isBadge = fit === 'badge' || fit === 'preview';
+  const fitScale = fit === 'preview' ? 0.5 * baseRadius / (baseRadius + AURA_SIZE)
+    : isBadge ? 0.49 : 0.39;
+  const targetRadius = Math.min(cssW, cssH) * fitScale;
   const scale = targetRadius / baseRadius;
 
   ctx.translate(cssW * 0.5, cssH * (isBadge ? 0.5 : 0.47));
@@ -1535,6 +1589,7 @@ export function renderPlayerShowcaseCanvas(canvas, themeId = 'stadium', {
     team,
     name,
     presetId,
+    skin,
     clubTag,
     facingX: 0,
     facingY: 1,
@@ -1542,6 +1597,8 @@ export function renderPlayerShowcaseCanvas(canvas, themeId = 'stadium', {
   });
 
   ctx.restore();
+  // CSS pixels per 100 editor units, for pointer movement on the preview.
+  return skin ? skinRadius(baseRadius, skin) * scale : targetRadius;
 }
 
 const HUD_DARK_OUTLINE = '#262d2c';
